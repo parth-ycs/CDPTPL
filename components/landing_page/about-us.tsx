@@ -1,46 +1,87 @@
-
 "use client";
 
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
 import { aboutSectionData, aboutValues } from "@/data/about";
+import Button from "@/components/ui/button";
 import Container from "../container";
+
+const ASSET_V = "20261208old";
+const SITE_SRC = `/images/about-us/landing_page-site.png?v=${ASSET_V}`;
+const FACTORY_SRC = `/images/about-us/landing_page-factory.png?v=${ASSET_V}`;
+const FOREGROUND_SRC = `/images/about-us/landing_page-foreground.png?v=${ASSET_V}`;
+const RISE_MASK_SRC = `/images/about-us/landing_page-rise-mask.png?v=${ASSET_V}`;
+const FINAL_SRC = "/images/about-us/landing_page.png";
+
+// Tower groups split at skyline gaps (from scripts/build-about-factory.mjs),
+// as left/right insets in % of the image box. Outer edges are opened to 0.
+// `rise` starts each group fully below the tree line (ground 80% - top + margin).
+const TOWERS = [
+  { l: 0, r: 78.1, rise: 62, delay: 0.5 },
+  { l: 21.8, r: 63.8, rise: 64, delay: 1.2 },
+  { l: 36.1, r: 59.6, rise: 35, delay: 1.9 },
+  { l: 40.3, r: 41.1, rise: 79, delay: 0 },
+  { l: 58.8, r: 33.6, rise: 58, delay: 0.8 },
+  { l: 66.3, r: 14.1, rise: 70, delay: 0.3 },
+  { l: 85.8, r: 0, rise: 45, delay: 1.5 },
+];
+const RISE_DURATION_S = 3.6;
+const SETTLE_AT_S =
+  Math.max(...TOWERS.map((tower) => tower.delay)) + RISE_DURATION_S;
+
+const RISE_MASK_STYLE: CSSProperties = {
+  maskImage: `url(${RISE_MASK_SRC})`,
+  WebkitMaskImage: `url(${RISE_MASK_SRC})`,
+  maskSize: "contain",
+  WebkitMaskSize: "contain",
+  maskPosition: "right center",
+  WebkitMaskPosition: "right center",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+};
 
 export default function AboutUsSection() {
   const data = aboutSectionData;
+  const sectionRef = useRef<HTMLElement>(null);
+  const wasInView = useRef(false);
+  const [runId, setRunId] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(sectionRef, {
+    once: false,
+    amount: 0.35,
+  });
+
+  // Restart the rise every time this section scrolls back into view.
+  useEffect(() => {
+    if (inView && !wasInView.current && !reduceMotion) {
+      setRunId((id) => id + 1);
+    }
+    wasInView.current = inView;
+  }, [inView, reduceMotion]);
+
+  // Keep the finished plant visible after leaving; remount on re-entry replays.
+  const play = Boolean(!reduceMotion && runId > 0);
 
   return (
     <section
+      ref={sectionRef}
       id="about-us"
       className="relative w-full overflow-hidden bg-white sm:pb-15 lg:pb-18 xl:pb-25"
     >
-      {/* LEFT CONTENT - SAME ALIGNMENT AS OTHER SECTIONS */}
       <Container className="relative z-10">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-
           <div className="relative min-w-0">
-            {/* LABEL */}
-            <div className="mb-5 flex items-center gap-4">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600">
-                {data.label}
-              </span>
-              <span className="h-[2px] w-12 bg-red-600" />
-            </div>
-
-            {/* HEADING */}
             <h2 className="section-heading max-w-[620px]">
               {data.headingStart}{" "}
-              <span className="text-brand-blue">
-                {data.headingHighlight}
-              </span>
+              <span className="text-brand-blue">{data.headingHighlight}</span>
             </h2>
 
-            {/* DESCRIPTION */}
             <p className="mt-6 max-w-[590px] text-[15px] leading-7 text-slate-600 sm:text-base sm:leading-8">
               {data.description}
             </p>
 
-            {/* VALUES */}
             <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4 xl:gap-6">
               {aboutValues.map(({ title, description, Icon }, index) => (
                 <div
@@ -69,37 +110,110 @@ export default function AboutUsSection() {
               ))}
             </div>
 
-            {/* CTA */}
-            <a
+            <Button
               href={data.cta.href}
-              className="group mt-9 inline-flex items-center gap-3 text-sm font-semibold text-[#102c59] transition-colors duration-300 hover:text-red-600"
+              size="sm"
+              variant="light"
+              className="mt-9 py-1 text-sm font-heading"
+              circleClassName="h-8 w-8"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-600 text-white transition-transform duration-300 group-hover:translate-x-1">
-                <ArrowRight size={19} strokeWidth={1.7} />
-              </span>
-
-              <span>{data.cta.label}</span>
-
-              <span className="h-px w-10 bg-red-500 transition-all duration-300 group-hover:w-16" />
-            </a>
+              {data.cta.label}
+            </Button>
           </div>
 
-          {/* RESERVED SPACE FOR RIGHT IMAGE */}
           <div className="hidden lg:block" />
-
         </div>
       </Container>
 
-      {/* RIGHT IMAGE - UNCHANGED POSITIONING */}
       <div className="absolute inset-y-0 right-[-48px] hidden w-[55%] lg:block">
-        <Image
-          src={data.image.src}
-          alt={data.image.alt}
-          fill
-          priority
-          sizes="50vw"
-          className="object-contain object-right"
-        />
+        {reduceMotion ? (
+          <Image
+            src={FINAL_SRC}
+            alt={data.image.alt}
+            fill
+            priority
+            sizes="50vw"
+            className="object-contain object-right"
+          />
+        ) : (
+          <div className="relative h-full w-full">
+            <Image
+              src={SITE_SRC}
+              alt={data.image.alt}
+              fill
+              priority
+              sizes="50vw"
+              className="object-contain object-right"
+            />
+
+            <div
+              key={`towers-${runId}`}
+              aria-hidden="true"
+              className={`absolute inset-0 ${play ? "about-towers-settle" : ""}`}
+              style={
+                {
+                  ...RISE_MASK_STYLE,
+                  "--settle": `${SETTLE_AT_S}s`,
+                } as CSSProperties
+              }
+            >
+              {TOWERS.map((tower) => (
+                <div
+                  key={`${tower.l}-${runId}`}
+                  className={`about-tower absolute inset-0 ${
+                    play ? "about-tower-build" : ""
+                  }`}
+                  style={
+                    {
+                      "--l": `${tower.l}%`,
+                      "--r": `${tower.r}%`,
+                      "--rise": `${tower.rise}%`,
+                      "--delay": `${tower.delay}s`,
+                    } as CSSProperties
+                  }
+                >
+                  <Image
+                    src={FACTORY_SRC}
+                    alt=""
+                    fill
+                    priority
+                    sizes="50vw"
+                    className="object-contain object-right"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Seamless single plant once every slice has settled. */}
+            <div
+              key={`whole-${runId}`}
+              aria-hidden="true"
+              className={`about-factory-whole absolute inset-0 ${
+                play ? "about-factory-whole-show" : ""
+              }`}
+              style={{ "--settle": `${SETTLE_AT_S}s` } as CSSProperties}
+            >
+              <Image
+                src={FACTORY_SRC}
+                alt=""
+                fill
+                priority
+                sizes="50vw"
+                className="object-contain object-right"
+              />
+            </div>
+
+            <Image
+              src={FOREGROUND_SRC}
+              alt=""
+              aria-hidden="true"
+              fill
+              priority
+              sizes="50vw"
+              className="object-contain object-right"
+            />
+          </div>
+        )}
       </div>
     </section>
   );

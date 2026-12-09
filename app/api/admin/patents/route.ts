@@ -15,7 +15,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ patents: getPatents() });
+  return NextResponse.json({ patents: await getPatents() });
 }
 
 export async function POST(request: Request) {
@@ -37,14 +37,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (patentExists(parsed.data.id)) {
+  if (await patentExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `A patent with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  const patent = createPatent(parsed.data);
+  const patent = await createPatent(parsed.data);
 
   revalidatePath("/patents");
 

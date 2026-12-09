@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const blog = getBlogById((await params).id);
+  const blog = await getBlogById((await params).id);
   return blog ? { title: blog.title, description: blog.excerpt } : {};
 }
 
 export default async function BlogPage({ params }: Props) {
-  const blog = getBlogById((await params).id);
+  const blog = await getBlogById((await params).id);
   if (!blog) notFound();
   return <Blog blog={blog} />;
 }

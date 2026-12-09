@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditCsrPage({ params }: Props) {
   const { id } = await params;
-  const initiative = getCsrInitiativeById(decodeURIComponent(id));
+  const initiative = await getCsrInitiativeById(decodeURIComponent(id));
   if (!initiative) notFound();
 
   return (

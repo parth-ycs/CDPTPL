@@ -16,7 +16,7 @@ export async function POST(
   }
 
   const { id } = await params;
-  const likes = adjustLikes(id, parsed.data.liked ? 1 : -1);
+  const likes = await adjustLikes(id, parsed.data.liked ? 1 : -1);
   if (likes === null) {
     return NextResponse.json({ error: "Blog not found" }, { status: 404 });
   }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Explore Chemdist Group's patented technologies and intellectual property contributions.",
 };
 
-export default function PatentsRoute() {
-  const patents = getPatents();
+export default async function PatentsRoute() {
+  const patents = await getPatents();
   return <PatentsPage patents={patents} />;
 }

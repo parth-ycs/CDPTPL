@@ -3,8 +3,8 @@ import FacilityForm from "@/components/admin/FacilityForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewFacilityPage() {
-  const countries = getCountries();
+export default async function NewFacilityPage() {
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

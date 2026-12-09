@@ -32,27 +32,19 @@ export type NavigationItem =
   | NavigationLinkItem
   | NavigationDropdownConfig;
 
-const SBU_ONE_SLUG = "process-equipment-separation";
-
 export function buildSolutionNavItems(sbus: SBU[]): NavigationDropdownItem[] {
   return sbus.map((sbu) => ({
     label: sbu.name,
     href: sbu.href,
-    children:
-      sbu.slug === SBU_ONE_SLUG
-        ? (sbu.navigationGroups ?? []).map((group) => ({
-            label: group.title,
-            href: `/solutions/${group.slug}`,
-          }))
-        : sbu.navigationGroups?.length
-          ? sbu.navigationGroups.map((group) => ({
-              label: group.title,
-              href: `/solutions/${sbu.slug}/${group.slug}`,
-            }))
-          : sbu.children.map((child) => ({
-              label: child.hero.name,
-              href: solutionHref(sbu.slug, child.slug),
-            })),
+    children: sbu.navigationGroups?.length
+      ? sbu.navigationGroups.map((group) => ({
+          label: group.title,
+          href: `/solutions/${group.slug}`,
+        }))
+      : sbu.children.map((child) => ({
+          label: child.hero.name,
+          href: solutionHref(sbu.slug, child.slug),
+        })),
   }));
 }
 
@@ -172,5 +164,3 @@ export function buildNavigationItems(sbus: SBU[]): NavigationItem[] {
     },
   ];
 }
-
-export const navigationItems: NavigationItem[] = buildNavigationItems([]);

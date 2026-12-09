@@ -18,7 +18,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ countries: getCountries() });
+  return NextResponse.json({ countries: await getCountries() });
 }
 
 export async function POST(request: Request) {
@@ -40,14 +40,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (countryExists(parsed.data.id)) {
+  if (await countryExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `Country ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  const country = createCountry(parsed.data);
+  const country = await createCountry(parsed.data);
   revalidatePath("/global-presence");
 
   return NextResponse.json({ country }, { status: 201 });

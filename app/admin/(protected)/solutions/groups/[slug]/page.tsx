@@ -12,10 +12,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 export default async function EditSbuGroupPage({ params }: Props) {
   const { slug } = await params;
-  const group = getSBUGroupBySlug(slug);
+  const group = await getSBUGroupBySlug(slug);
   if (!group) notFound();
 
-  const sbus = getSBUs().map((s) => ({ slug: s.slug, name: s.name }));
+  const sbus = (await getSBUs()).map((s) => ({ slug: s.slug, name: s.name }));
 
   return (
     <div className="space-y-6">

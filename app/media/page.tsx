@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Stay informed about the latest developments, milestones, announcements and activities from Chemdist Group.",
 };
 
-export default function NewsPage() {
-  const items = getMediaItems();
+export default async function NewsPage() {
+  const items = await getMediaItems();
   return <News items={items} />;
 }

@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditMediaPage({ params }: Props) {
   const { id } = await params;
-  const item = getMediaItemById(decodeURIComponent(id));
+  const item = await getMediaItemById(decodeURIComponent(id));
   if (!item) notFound();
 
   return (

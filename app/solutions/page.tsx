@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Integrated engineering capabilities and technology-driven solutions across six strategic business units.",
 };
 
-export default function SolutionsPage() {
-  const sbus = getSBUListItems();
+export default async function SolutionsPage() {
+  const sbus = await getSBUListItems();
   return <SolutionsIndexClient sbus={sbus} />;
 }

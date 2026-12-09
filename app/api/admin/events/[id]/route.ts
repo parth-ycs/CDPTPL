@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const event = getEventById(id);
+  const event = await getEventById(id);
   if (!event) {
     return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }
@@ -47,7 +47,7 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateEvent(id, parsed.data);
+  const updated = await updateEvent(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }
@@ -62,7 +62,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteEvent(id);
+  const deleted = await deleteEvent(id);
   if (!deleted) {
     return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }

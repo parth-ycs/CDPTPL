@@ -7,8 +7,8 @@ import SbuGroupForm from "@/components/admin/SbuGroupForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewSbuGroupPage() {
-  const sbus = getSBUs().map((s) => ({ slug: s.slug, name: s.name }));
+export default async function NewSbuGroupPage() {
+  const sbus = (await getSBUs()).map((s) => ({ slug: s.slug, name: s.name }));
 
   return (
     <div className="space-y-6">

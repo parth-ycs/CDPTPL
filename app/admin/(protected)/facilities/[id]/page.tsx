@@ -13,10 +13,10 @@ export default async function EditFacilityPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const facility = getFacilityById(id);
+  const facility = await getFacilityById(id);
   if (!facility) notFound();
 
-  const countries = getCountries();
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

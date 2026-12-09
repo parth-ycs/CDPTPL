@@ -15,11 +15,11 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditSolutionPage({ params }: Props) {
   const { id } = await params;
-  const solution = getSolutionById(decodeURIComponent(id));
+  const solution = await getSolutionById(decodeURIComponent(id));
   if (!solution) notFound();
 
-  const sbus = getSBUs().map((s) => ({ slug: s.slug, name: s.name }));
-  const groups = getAllSBUGroups().map((g) => ({
+  const sbus = (await getSBUs()).map((s) => ({ slug: s.slug, name: s.name }));
+  const groups = (await getAllSBUGroups()).map((g) => ({
     slug: g.slug,
     sbuSlug: g.sbuSlug,
     title: g.title,

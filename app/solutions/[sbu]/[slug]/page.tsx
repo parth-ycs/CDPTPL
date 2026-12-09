@@ -19,7 +19,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { sbu, slug } = await params;
-  const solution = getSolution(sbu, slug);
+  const solution = await getSolution(sbu, slug);
   if (!solution) return {};
 
   return {
@@ -30,10 +30,10 @@ export async function generateMetadata({
 
 export default async function SolutionPage({ params }: PageProps) {
   const { sbu, slug } = await params;
-  const solution = getSolution(sbu, slug);
+  const solution = await getSolution(sbu, slug);
   if (!solution) notFound();
 
-  const currentSBU = getSBU(sbu);
+  const currentSBU = await getSBU(sbu);
   if (!currentSBU) notFound();
 
   const currentChild = currentSBU.children.find(

@@ -7,12 +7,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default function BlogsPage() {
+export default async function BlogsPage() {
   return (
     <Blogs
-      blogs={getBlogs()}
-      categories={getBlogCategories()}
-      trending={getTrendingBlogs(3)}
+      blogs={await getBlogs()}
+      categories={await getBlogCategories()}
+      trending={await getTrendingBlogs(3)}
     />
   );
 }

@@ -9,14 +9,14 @@ import { getPatentsCount } from "@/lib/db/queries/patents";
 
 export const dynamic = "force-dynamic";
 
-export default function DashboardPage() {
-  const blogCount = getBlogs().length;
-  const projectCount = getProjectsCount();
-  const solutionCount = getSolutionsCount();
-  const eventCount = getEventsCount();
-  const csrCount = getCsrInitiativesCount();
-  const mediaCount = getMediaItemsCount();
-  const patentCount = getPatentsCount();
+export default async function DashboardPage() {
+  const blogCount = (await getBlogs()).length;
+  const projectCount = await getProjectsCount();
+  const solutionCount = await getSolutionsCount();
+  const eventCount = await getEventsCount();
+  const csrCount = await getCsrInitiativesCount();
+  const mediaCount = await getMediaItemsCount();
+  const patentCount = await getPatentsCount();
 
   return (
     <div className="space-y-6">

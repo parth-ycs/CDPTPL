@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const item = getMediaItemById(id);
+  const item = await getMediaItemById(id);
   if (!item) {
     return NextResponse.json(
       { error: "Media article not found" },
@@ -50,7 +50,7 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateMediaItem(id, parsed.data);
+  const updated = await updateMediaItem(id, parsed.data);
   if (!updated) {
     return NextResponse.json(
       { error: "Media article not found" },
@@ -69,7 +69,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteMediaItem(id);
+  const deleted = await deleteMediaItem(id);
   if (!deleted) {
     return NextResponse.json(
       { error: "Media article not found" },

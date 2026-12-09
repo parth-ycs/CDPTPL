@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const patent = getPatentById(id);
+  const patent = await getPatentById(id);
   if (!patent) {
     return NextResponse.json({ error: "Patent not found" }, { status: 404 });
   }
@@ -47,7 +47,7 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updatePatent(id, parsed.data);
+  const updated = await updatePatent(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Patent not found" }, { status: 404 });
   }
@@ -62,7 +62,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deletePatent(id);
+  const deleted = await deletePatent(id);
   if (!deleted) {
     return NextResponse.json({ error: "Patent not found" }, { status: 404 });
   }

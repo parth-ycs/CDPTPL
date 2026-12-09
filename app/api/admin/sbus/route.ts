@@ -8,5 +8,5 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ sbus: getSBUs() });
+  return NextResponse.json({ sbus: await getSBUs() });
 }

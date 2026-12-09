@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Discover the exhibitions, industry events and engagements where Chemdist Group connects with ideas, innovations and opportunities.",
 };
 
-export default function EventsPage() {
-  const events = getEvents();
+export default async function EventsPage() {
+  const events = await getEvents();
   return <Events items={events} />;
 }

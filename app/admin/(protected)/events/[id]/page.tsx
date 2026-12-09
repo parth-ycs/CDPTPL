@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditEventPage({ params }: Props) {
   const { id } = await params;
-  const event = getEventById(decodeURIComponent(id));
+  const event = await getEventById(decodeURIComponent(id));
   if (!event) notFound();
 
   return (

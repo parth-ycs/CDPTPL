@@ -27,8 +27,8 @@ export const aboutPageData = {
       alt: "Chemdist industrial process plant",
     },
     cta: {
-      label: "Our Journey",
-      href: "/about-us",
+      label: "Global Presence",
+      href: "/global-presence",
     },
   },
 

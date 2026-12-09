@@ -19,7 +19,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ offices: getOffices() });
+  return NextResponse.json({ offices: await getOffices() });
 }
 
 export async function POST(request: Request) {
@@ -41,21 +41,21 @@ export async function POST(request: Request) {
     );
   }
 
-  if (officeExists(parsed.data.id)) {
+  if (await officeExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `An office with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  if (!countryExists(parsed.data.countryId)) {
+  if (!(await countryExists(parsed.data.countryId))) {
     return NextResponse.json(
       { error: "Selected country does not exist" },
       { status: 400 },
     );
   }
 
-  const office = createOffice(parsed.data);
+  const office = await createOffice(parsed.data);
 
   revalidatePath("/contact");
   revalidatePath("/global-presence");

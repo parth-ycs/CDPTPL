@@ -5,8 +5,8 @@ import { getSBUs } from "@/lib/db/queries/solutions";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminSBUsPage() {
-  const sbus = getSBUs();
+export default async function AdminSBUsPage() {
+  const sbus = await getSBUs();
 
   return (
     <div className="space-y-6">

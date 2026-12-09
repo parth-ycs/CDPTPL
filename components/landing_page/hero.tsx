@@ -1,125 +1,167 @@
-"use client"
-import { ArrowDown } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
 import Navbar from "@/components/navbar";
+import Button from "@/components/ui/button";
 import Container from "../container";
-import ButtonLink from "../ui/button-link";
-import { useEffect, useRef } from "react";
-import IndustrialEcosystemHero from "../landing_page/ecosystem_vis/IndustrialEcosystemHero";
 
-import ScrollExpandVideo from "../ui/ScrollExpandVideo";
-
+const TYPING_WORDS = [
+  { text: "Molecules", className: "text-white" },
+  { text: "Industries", className: "text-white" },
+] as const;
 
 export default function Hero() {
-  const backgroundRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [navbarVariant, setNavbarVariant] = useState<"light" | "dark">("dark");
+  const [wordIndex, setWordIndex] = useState(0);
+  const [typedText, setTypedText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
+  // Keep the header dark while it sits over the video, then flip to light.
   useEffect(() => {
-    const background = backgroundRef.current;
-    if (!background) return;
+    const hero = heroRef.current;
+    if (!hero) return;
 
-    let ticking = false;
-
-    const updateBackground = () => {
-      const rect = background.parentElement?.getBoundingClientRect();
-      if (!rect) {
-        ticking = false;
-        return;
-      }
-
-      // Move the image subtly as the hero scrolls out of view.
-      const scrollProgress = Math.max(
-        0,
-        Math.min(1, -rect.top / rect.height)
-      );
-
-      const offset = scrollProgress * 250;
-
-      background.style.transform = `scale(1.18) translate3d(0, ${offset}px, 0)`;
-      ticking = false;
+    const updateNavbar = () => {
+      const heroBottom = hero.getBoundingClientRect().bottom;
+      setNavbarVariant((current) => {
+        const next = heroBottom <= 96 ? "light" : "dark";
+        return current === next ? current : next;
+      });
     };
 
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateBackground);
-        ticking = true;
-      }
+    updateNavbar();
+    const observer = new IntersectionObserver(updateNavbar, {
+      threshold: [0, 0.08, 0.2, 1],
+    });
+    observer.observe(hero);
+    window.addEventListener("scroll", updateNavbar, { passive: true });
+    window.addEventListener("resize", updateNavbar);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateNavbar);
+      window.removeEventListener("resize", updateNavbar);
     };
-
-    updateBackground();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
-
-  return () => {
-    window.removeEventListener("scroll", handleScroll);
-    window.removeEventListener("resize", handleScroll);
-  };
-
   }, []);
+
+  // Autoplay can fail on some browsers until the element is ready.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const play = () => {
+      void video.play().catch(() => {
+        // Autoplay blocked — poster remains visible.
+      });
+    };
+
+    if (video.readyState >= 2) play();
+    else video.addEventListener("loadeddata", play, { once: true });
+  }, []);
+
+  // Type / delete Molecules & Industries while "Transforming" stays fixed.
+  useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reduceMotion) {
+      setTypedText(TYPING_WORDS[wordIndex].text);
+      return;
+    }
+
+    const fullWord = TYPING_WORDS[wordIndex].text;
+    const typingSpeed = isDeleting ? 45 : 95;
+    const pauseAtEnd = 1600;
+    const pauseAtStart = 280;
+
+    let timeout: ReturnType<typeof setTimeout>;
+
+    if (!isDeleting && typedText === fullWord) {
+      timeout = setTimeout(() => setIsDeleting(true), pauseAtEnd);
+    } else if (isDeleting && typedText === "") {
+      timeout = setTimeout(() => {
+        setIsDeleting(false);
+        setWordIndex((current) => (current + 1) % TYPING_WORDS.length);
+      }, pauseAtStart);
+    } else {
+      timeout = setTimeout(() => {
+        setTypedText(
+          fullWord.slice(
+            0,
+            typedText.length + (isDeleting ? -1 : 1),
+          ),
+        );
+      }, typingSpeed);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [typedText, isDeleting, wordIndex]);
+
+  const activeWord = TYPING_WORDS[wordIndex];
+
   return (
-    <div>
+    <>
+      <Navbar variant={navbarVariant} />
+
       <section
+        ref={heroRef}
         id="home"
-        className="relative flex min-h-[820px] flex-col justify-center overflow-hidden bg-[#0a223e] pb-16 text-white sm:min-h-[92vh] xl:pb-0"
+        className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0a223e] text-white"
       >
-        <div
-          ref={backgroundRef}
-          className="absolute inset-0 bg-cover bg-center will-change-transform"
-          style={{
-            backgroundImage: "url('/images/landing-page/Hero_BG.png')",
-            transform: "scale(1.18) translate3d(0, 0, 0)",
-          }}
+        {/* Full-bleed brand video */}
+        <video
+          ref={videoRef}
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+          src="/videos/CD%20WEBSITE%20VIDEO.mp4"
+          poster="/images/landing-page/Chemdist-poster.jpg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,37,.96)_0%,rgba(4,29,57,.78)_44%,rgba(5,26,50,.2)_100%),linear-gradient(0deg,rgba(3,16,31,.5),transparent_55%)]" />
 
-        <Navbar />
+        {/* Light overlays — keep text readable without washing out the video */}
+        <div className="absolute inset-0 -z-10 bg-[#07162d]/20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#031225]/55 via-[#041d39]/25 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#03101f]/40 via-transparent to-[#03101f]/10" />
 
-        <Container className="relative z-10 pt-[70px] lg:pt-[88px]">
-          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">
-            <span className="h-0.5 w-[34px] bg-brand-red" />
-            Science · Engineering · Technology
-          </p>
-
-          <h1 className="section-heading mt-[25px] mb-6 max-w-[800px]">
-            Transforming Molecules,
-            <br />
-            Transforming
-            <em className="not-italic text-brand-red-light"> Industries</em>
+        <Container className="relative z-10 flex flex-1 flex-col justify-center pb-16 pt-[110px] lg:pt-[120px]">
+          <h1 className="section-heading mb-6 max-w-[820px] text-balance">
+            <span className="inline">Transforming </span>
+            <span className={`inline ${activeWord.className}`}>
+              {typedText}
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-[0.85em] w-[3px] translate-y-[0.08em] bg-white align-baseline animate-pulse"
+              />
+            </span>
+            <span className="sr-only">Molecules and Industries</span>
           </h1>
 
           <p className="max-w-[470px] text-base leading-[1.65] text-white/80">
-          Integrated process engineering, advanced technologies, and sustainable industrial solutions-engineered in India for global industries.
+            Integrated process engineering, advanced technologies, and sustainable
+            industrial solutions—engineered in India for global industries.
           </p>
 
-          <div className="mt-[34px] flex flex-col items-start gap-3.5 sm:flex-row">
-            <ButtonLink href="#solutions" variant="red">
-              Explore our solutions
-            </ButtonLink>
-            <ButtonLink href="#enquiry" variant="ghost" arrow={false}>
+          <div className="mt-8">
+            <Button
+              href="/contact"
+              size="sm"
+              variant="light"
+              className="py-1 text-sm font-heading"
+              circleClassName="h-8 w-8"
+            >
               Discuss a project
-            </ButtonLink>
+            </Button>
           </div>
         </Container>
-
-        {/* Ecosystem visual: stacked below the text under xl, sits in the free right space from xl up */}
-        {/* <div className="relative z-10 mt-10 w-full px-4 sm:px-6 xl:absolute xl:right-16 xl:top-1/2 xl:mt-0 xl:w-[50vw] xl:max-w-[860px] xl:-translate-y-1/2 xl:px-0">
-          <div className="mx-auto max-w-[900px] overflow-hidden rounded-2xl bg-white shadow-[0_20px_60px_rgba(3,16,31,.45)] ring-1 ring-white/10">
-            <IndustrialEcosystemHero />
-          </div>
-        </div> */}
-
-        <a
-          href="#solutions"
-          className="absolute right-[18px] bottom-[34px] z-10 flex items-center gap-3 text-[10px] uppercase tracking-[0.17em] text-white/70 [writing-mode:vertical-rl] lg:right-10"
-        >
-          <span>Scroll to explore</span>
-          <ArrowDown size={16} />
-        </a>
       </section>
-      <div className="hidden lg:block">
-        <ScrollExpandVideo
-          src="/videos/Chemdist-Group-Video.mp4"
-          poster="/images/Chemdist-poster.jpg"
-        />
-      </div>
-    </div>
+    </>
   );
 }

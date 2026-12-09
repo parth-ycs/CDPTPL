@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   if (denied) return denied;
 
   const { id } = await params;
-  const blog = getBlogById(id);
+  const blog = await getBlogById(id);
   if (!blog) return NextResponse.json({ error: "Blog not found" }, { status: 404 });
   return NextResponse.json({ blog });
 }
@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
   }
 
-  const blog = updateBlog(id, parsed.data);
+  const blog = await updateBlog(id, parsed.data);
   if (!blog) return NextResponse.json({ error: "Blog not found" }, { status: 404 });
 
   revalidatePath("/blogs");
@@ -41,7 +41,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   if (denied) return denied;
 
   const { id } = await params;
-  if (!deleteBlog(id)) {
+  if (!(await deleteBlog(id))) {
     return NextResponse.json({ error: "Blog not found" }, { status: 404 });
   }
 

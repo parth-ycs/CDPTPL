@@ -21,7 +21,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { sbu: slug } = await params;
 
-  const groupPage = getSBUGroup(slug);
+  const groupPage = await getSBUGroup(slug);
   if (groupPage) {
     return {
       title: `${groupPage.group.title} | Chemdist Group`,
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const sbu = getSBU(slug);
+  const sbu = await getSBU(slug);
   if (!sbu) {
     return { title: "Page Not Found" };
   }
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SBUPage({ params }: Props) {
   const { sbu: slug } = await params;
 
-  const groupPage = getSBUGroup(slug);
+  const groupPage = await getSBUGroup(slug);
 
   if (groupPage) {
     const { sbu, group, children } = groupPage;
@@ -138,8 +138,11 @@ export default async function SBUPage({ params }: Props) {
     );
   }
 
-  const sbu = getSBU(slug);
+  const sbu = await getSBU(slug);
   if (!sbu) notFound();
+
+  const groups = sbu.navigationGroups ?? [];
+  const showGroups = groups.length > 0;
 
   return (
     <>
@@ -167,51 +170,94 @@ export default async function SBUPage({ params }: Props) {
               </p>
 
               <h2 className="mt-3 font-heading text-3xl font-semibold text-brand-deep sm:text-4xl">
-                Our Solutions & Capabilities
+                {showGroups
+                  ? "Categories & Capabilities"
+                  : "Our Solutions & Capabilities"}
               </h2>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {sbu.children.map((child) => (
-                <Link
-                  key={child.slug}
-                  href={solutionHref(sbu.slug, child.slug)}
-                  className="group overflow-hidden rounded-xl border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-brand-deep">
-                    {child.hero.image && (
-                      <Image
-                        src={child.hero.image}
-                        alt={child.hero.name}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
+              {showGroups
+                ? groups.map((group) => (
+                    <Link
+                      key={group.slug}
+                      href={`/solutions/${group.slug}`}
+                      className="group overflow-hidden rounded-xl border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div className="relative aspect-[16/10] overflow-hidden bg-brand-deep">
+                        {group.image && (
+                          <Image
+                            src={group.image}
+                            alt={group.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        )}
+                      </div>
 
-                  <div className="p-6">
-                    <h3 className="font-heading text-xl font-semibold text-brand-deep transition-colors group-hover:text-brand-blue">
-                      {child.hero.name}
-                    </h3>
+                      <div className="p-6">
+                        <h3 className="font-heading text-xl font-semibold text-brand-deep transition-colors group-hover:text-brand-blue">
+                          {group.title}
+                        </h3>
 
-                    <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted">
-                      {child.hero.description}
-                    </p>
+                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted">
+                          {group.description}
+                        </p>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-                      <span className="text-sm font-semibold text-brand-deep">
-                        Explore Solution
-                      </span>
+                        <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+                          <span className="text-sm font-semibold text-brand-deep">
+                            Explore Category
+                          </span>
 
-                      <ArrowUpRight
-                        size={18}
-                        className="text-brand-red transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                      />
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                          <ArrowUpRight
+                            size={18}
+                            className="text-brand-red transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  ))
+                : sbu.children.map((child) => (
+                    <Link
+                      key={child.slug}
+                      href={solutionHref(sbu.slug, child.slug)}
+                      className="group overflow-hidden rounded-xl border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div className="relative aspect-[16/10] overflow-hidden bg-brand-deep">
+                        {child.hero.image && (
+                          <Image
+                            src={child.hero.image}
+                            alt={child.hero.name}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        )}
+                      </div>
+
+                      <div className="p-6">
+                        <h3 className="font-heading text-xl font-semibold text-brand-deep transition-colors group-hover:text-brand-blue">
+                          {child.hero.name}
+                        </h3>
+
+                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted">
+                          {child.hero.description}
+                        </p>
+
+                        <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+                          <span className="text-sm font-semibold text-brand-deep">
+                            Explore Solution
+                          </span>
+
+                          <ArrowUpRight
+                            size={18}
+                            className="text-brand-red transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
             </div>
           </Container>
         </section>

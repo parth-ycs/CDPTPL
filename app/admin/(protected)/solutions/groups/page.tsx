@@ -6,9 +6,9 @@ import DeleteSbuGroupButton from "@/components/admin/DeleteSbuGroupButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminSbuGroupsPage() {
-  const groups = getAllSBUGroups();
-  const sbuMap = new Map(getSBUs().map((s) => [s.slug, s.name]));
+export default async function AdminSbuGroupsPage() {
+  const groups = await getAllSBUGroups();
+  const sbuMap = new Map((await getSBUs()).map((s) => [s.slug, s.name]));
 
   return (
     <div className="space-y-6">

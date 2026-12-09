@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Our offices and projects around the world: a growing international network for technology, engineering and manufacturing.",
 };
 
-export default function GlobalPresencePage() {
-  const locations = getGlobalLocations();
+export default async function GlobalPresencePage() {
+  const locations = await getGlobalLocations();
   return <GlobalPresence locations={locations} />;
 }

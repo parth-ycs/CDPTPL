@@ -10,7 +10,7 @@ export default async function EditCountryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const country = getCountryById(id);
+  const country = await getCountryById(id);
   if (!country) notFound();
 
   return (

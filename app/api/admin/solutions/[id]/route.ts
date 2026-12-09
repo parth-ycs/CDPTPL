@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const solution = getSolutionById(id);
+  const solution = await getSolutionById(id);
   if (!solution) {
     return NextResponse.json({ error: "Solution not found" }, { status: 404 });
   }
@@ -35,7 +35,7 @@ export async function PATCH(request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const existing = getSolutionById(id);
+  const existing = await getSolutionById(id);
   if (!existing) {
     return NextResponse.json({ error: "Solution not found" }, { status: 404 });
   }
@@ -59,7 +59,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const nextSlug = parsed.data.slug ?? existing.slug;
   if (
     (nextSbu !== existing.sbuSlug || nextSlug !== existing.slug) &&
-    solutionExists(nextSbu, nextSlug)
+    (await solutionExists(nextSbu, nextSlug))
   ) {
     return NextResponse.json(
       { error: `Solution "${nextSlug}" already exists under ${nextSbu}` },
@@ -67,11 +67,12 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateSolution(id, parsed.data);
+  const updated = await updateSolution(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Solution not found" }, { status: 404 });
   }
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${existing.sbuSlug}`);
   revalidatePath(`/solutions/${updated.sbuSlug}`);
@@ -88,13 +89,14 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const existing = getSolutionById(id);
+  const existing = await getSolutionById(id);
   if (!existing) {
     return NextResponse.json({ error: "Solution not found" }, { status: 404 });
   }
 
-  deleteSolution(id);
+  await deleteSolution(id);
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${existing.sbuSlug}`);
   if (existing.groupSlug) revalidatePath(`/solutions/${existing.groupSlug}`);

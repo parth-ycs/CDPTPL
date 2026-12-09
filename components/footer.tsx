@@ -1,47 +1,304 @@
+import type { ReactNode } from "react";
+
+import Image from "next/image";
+import Link from "next/link";
+
 import Container from "./container";
-import Logo from "./ui/logo";
-import Button from "./ui/button";
-import { navigationItems } from "@/data/navigation";
-import type { ReactElement } from "react";
-/* ------------------------------------------------------------------ */
-/* EDIT YOUR COMPANY DETAILS HERE (currently placeholder values)       */
-/* ------------------------------------------------------------------ */
-const company = {
-  addressTitle: "Corporate Office Address",
-  address: [
-    "Chemdist HQ,",
-    "Opposite Empire Estate, Old Mumbai–Pune Highway,",
-    "Pimpri Colony, Pune-411019, Maharashtra , India",
-  ],
-  socials: [
-    { label: "Instagram", href: "https://www.instagram.com/chemdistgroup/" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/chemdistgroup/" },
-    { label: "Facebook", href: "https://www.facebook.com/chemdistgroup/" },
-    { label: "YouTube", href: "https://www.youtube.com/@chemdistgroup" },
-  ],
+
+const QUICK_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Solutions", href: "/solutions" },
+  { label: "CSR", href: "/csr" },
+  { label: "Projects", href: "/projects" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "R&D", href: "/research-development" },
+  { label: "Patents", href: "/patents" },
+  { label: "Careers", href: "/under-development" },
+  { label: "Media", href: "/media" },
+  { label: "Contact", href: "/contact" },
+  { label: "Global Presence", href: "/global-presence" },
+] as const;
+
+const SOCIALS = [
+  { label: "Facebook", href: "https://www.facebook.com/chemdistgroup/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/chemdistgroup/" },
+  { label: "Instagram", href: "https://www.instagram.com/chemdistgroup/" },
+  { label: "YouTube", href: "https://www.youtube.com/@chemdistgroup" },
+] as const;
+
+type Office = {
+  country: string;
+  flag: string;
+  href: string;
+  lines: string[];
+  notes?: Array<{ label: string; text: string }>;
 };
 
-const heading =
-  "mb-4 text-small font-semibold uppercase tracking-[0.16em] text-white";
+const OFFICES: Office[] = [
+  {
+    country: "India Office HQ",
+    flag: "🇮🇳",
+    href: "https://maps.app.goo.gl/Rd5LgyZfLzB6FfQW8",
+    lines: [
+      "Kohinoor World Towers, Phase I, Tower 2, 2nd Floor, Unit No. 204, 205, 206, Opp. Empire Estate, Old Mumbai-Pune Road, Pimpri Colony, Pimpri Chinchwad, Pune – 411018, Maharashtra, India",
+    ],
+    notes: [
+      {
+        label: "Factory Unit 1:",
+        text: "Plot No. 174/1, J-Block, MIDC Bhosari, Pune, Maharashtra, India 411026",
+      },
+      {
+        label: "Factory Unit 2:",
+        text: "A/P Kuruli Murhewasti, Near Siddhibaba Mandir, Gate No. 95/4, Tal Khed, Dist. Pune – 410501, Maharashtra, India",
+      },
+    ],
+  },
+  {
+    country: "Japan",
+    flag: "🇯🇵",
+    href: "https://chemdistjp.com/",
+    lines: ["5-2-10 Seryoudai Tarumi, Kobe-city Japan, 655-0038"],
+  },
+  {
+    country: "USA",
+    flag: "🇺🇸",
+    href: "https://www.google.com/maps/search/?api=1&query=116+Village+Boulevard+%23200,+Princeton,+NJ+08540",
+    lines: ["116 Village Boulevard #200, Princeton, NJ 08540"],
+  },
+  {
+    country: "South Korea",
+    flag: "🇰🇷",
+    href: "https://www.google.com/maps/search/?api=1&query=43+Changeop-ro,+Sujeong-gu,+Seongnam-si,+Gyeonggi-do,+13449",
+    lines: [
+      "10F, Building A, 43, Changeop-ro, Sujeong-gu, Seongnam-si, Gyeonggi-do, 13449, Republic of Korea",
+    ],
+  },
+  {
+    country: "Germany",
+    flag: "🇩🇪",
+    href: "https://www.google.com/maps/search/?api=1&query=Konrad-Zuse-Straße+98,+71034+Böblingen",
+    lines: ["Konrad-Zuse-Straße 98, D-71034 Böblingen"],
+  },
+];
 
-const link =
-  "mb-2.5 block w-fit text-caption leading-snug text-white/65 transition-colors duration-200 hover:text-white";
+const titleClass =
+  "mb-3 font-heading text-[15px] font-light tracking-[0.18em] text-white";
 
-// Sub-headings / text inside the brand column
-const infoTitle = "mb-2 text-[13px] font-semibold text-white";
-const infoText = "text-[12px] leading-[1.8] text-white/55";
+export default function Footer() {
+  return (
+    <footer className="relative text-white">
+      <div className="relative">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src="/images/footer/footer.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[rgba(7,26,49,0.55)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#041326]/30 via-transparent to-[#041326]/70" />
+        </div>
 
-/* ------------------------------------------------------------------ */
-/* SOCIAL ICONS (all rendered inside the same fixed-size box)          */
-/* ------------------------------------------------------------------ */
+        <Container className="relative z-10 !py-0">
+          <div className="grid lg:grid-cols-3">
+            <FooterColumn>
+              <Link
+                href="/"
+                aria-label="Chemdist Group home"
+                className="mb-5 block w-[148px] sm:w-[160px]"
+              >
+                <Image
+                  src="/images/logo.png"
+                  alt="CHEMDIST GROUP"
+                  width={320}
+                  height={120}
+                  className="h-auto w-full object-contain brightness-150 contrast-110"
+                />
+              </Link>
+              <h2 className={titleClass}>Quick links</h2>
+              <ul className="w-full columns-2 gap-x-8 text-[13px] leading-7 text-white/80">
+                {QUICK_LINKS.map((item) => (
+                  <li key={item.href} className="break-inside-avoid">
+                    <Link href={item.href} className="transition-colors duration-200 hover:text-white">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterColumn>
+
+            <FooterColumn>
+              <h2 className={titleClass}>Get in touch</h2>
+              <div className="space-y-3 text-[13px] leading-5 text-white/85">
+                <ContactRow icon={<PhoneIcon />}>
+                  <a href="tel:+919545557224" className="block transition-colors hover:text-white">
+                    +91 9545557224
+                  </a>
+                  <a href="tel:+912068143300" className="block transition-colors hover:text-white">
+                    020-68143300
+                  </a>
+                </ContactRow>
+                <ContactRow icon={<MailIcon />}>
+                  <a href="mailto:info@chemdistgroup.com" className="transition-colors hover:text-white">
+                    info@chemdistgroup.com
+                  </a>
+                </ContactRow>
+                <ul className="flex items-center gap-1.5 pt-0.5">
+                  {SOCIALS.map((social) => (
+                    <li key={social.label}>
+                      <a
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={social.label}
+                        className="flex h-8 w-8 items-center justify-center bg-white/[0.04] text-white transition-colors duration-200 hover:bg-white/12"
+                      >
+                        {socialIcons[social.label]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </FooterColumn>
+
+            <FooterColumn last>
+              <h2 className={titleClass}>Meet us here</h2>
+              <div className="space-y-2.5">
+                {OFFICES.filter((office) => office.notes).map((office) => (
+                  <OfficeBlock key={office.country} office={office} />
+                ))}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {OFFICES.filter((office) => !office.notes).map((office) => (
+                    <OfficeBlock key={office.country} office={office} />
+                  ))}
+                </div>
+              </div>
+            </FooterColumn>
+          </div>
+        </Container>
+
+      </div>
+
+      <div className="relative z-10 bg-[#5e8d9f] py-2">
+        <Container className="!py-0 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] text-white sm:flex-row sm:justify-between sm:text-left">
+          <p>© {new Date().getFullYear()}. Chemdist Group. All Rights Reserved.</p>
+          <div className="flex gap-5 text-white/90">
+            <Link href="/privacy-policy" className="transition-colors hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-and-conditions" className="transition-colors hover:text-white">
+              Terms & Conditions
+            </Link>
+          </div>
+        </Container>
+      </div>
+    </footer>
+  );
+}
+
+function FooterColumn({
+  children,
+  last = false,
+}: {
+  children: ReactNode;
+  last?: boolean;
+}) {
+  return (
+    <div
+      className={`border-white/10 py-5 lg:px-7 lg:py-6 lg:pb-8 ${
+        last ? "lg:border-r-0" : "lg:border-r"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function OfficeBlock({ office }: { office: Office }) {
+  return (
+    <ContactRow icon={<PinIcon />} align="start">
+      <a
+        href={office.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block text-[12px] leading-snug text-white/80 transition-colors hover:text-white"
+      >
+        <span className="mb-0.5 flex items-center gap-1.5 text-[12px] font-medium text-[#54c1e5]">
+          {office.country}
+          <span aria-hidden="true">{office.flag}</span>
+        </span>
+        {office.lines.map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
+      </a>
+      {office.notes?.map((note) => (
+        <p key={note.label} className="mt-1 text-[12px] leading-snug text-white/80">
+          <span className="font-semibold text-[#54c1e5]">{note.label} </span>
+          {note.text}
+        </p>
+      ))}
+    </ContactRow>
+  );
+}
+
+function ContactRow({
+  icon,
+  children,
+  align = "center",
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+  align?: "center" | "start";
+}) {
+  return (
+    <div className={`flex gap-2.5 ${align === "start" ? "items-start" : "items-center"}`}>
+      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center text-white">
+        {icon}
+      </span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6.6 3.8h2.2c.5 0 .9.3 1 .8l.7 2.5c.1.5 0 1-.4 1.3L8.8 9.7a12.2 12.2 0 0 0 5.5 5.5l1.3-1.3c.3-.4.8-.5 1.3-.4l2.5.7c.5.1.8.5.8 1v2.2c0 .6-.5 1.1-1.1 1.1C10.8 18.5 5.5 13.2 5.5 6.9c0-.6.5-1.1 1.1-1.1Z"
+      />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <rect x="3.5" y="5.5" width="17" height="13" rx="1.6" />
+      <path d="m4.2 7.2 7.8 6.2 7.8-6.2" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 12.7 6.5 12.7s6.5-8 6.5-12.7c0-3.5-2.9-6.3-6.5-6.3Zm0 8.6a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" />
+    </svg>
+  );
+}
+
 const iconClass = "h-[18px] w-[18px]";
 
-const socialIcons: Record<string, ReactElement> = {
-  Instagram: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={iconClass} aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+const socialIcons: Record<string, ReactNode> = {
+  Facebook: (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={iconClass} aria-hidden="true">
+      <path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.92.26-1.55 1.58-1.55h1.68V3.38A22 22 0 0 0 14.3 3.3c-2.43 0-4.1 1.48-4.1 4.2v2.3H7.5V13h2.7v8h3.3Z" />
     </svg>
   ),
   LinkedIn: (
@@ -49,9 +306,11 @@ const socialIcons: Record<string, ReactElement> = {
       <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.05c.53-.96 1.84-1.97 3.78-1.97 4.04 0 4.79 2.56 4.79 5.9V21h-4v-5.09c0-1.22-.02-2.78-1.8-2.78-1.8 0-2.08 1.32-2.08 2.69V21h-4V9.75Z" />
     </svg>
   ),
-  Facebook: (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={iconClass} aria-hidden="true">
-      <path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.92.26-1.55 1.58-1.55h1.68V3.38A22 22 0 0 0 14.3 3.3c-2.43 0-4.1 1.48-4.1 4.2v2.3H7.5V13h2.7v8h3.3Z" />
+  Instagram: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={iconClass} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
     </svg>
   ),
   YouTube: (
@@ -60,143 +319,3 @@ const socialIcons: Record<string, ReactElement> = {
     </svg>
   ),
 };
-
-export default function Footer() {
-  // Extract dropdowns and direct links from the main navigation.
-  const about = navigationItems.find((item) => item.label === "About");
-  const solutions = navigationItems.find((item) => item.label === "Solutions");
-  const resources = navigationItems.find((item) => item.label === "Resources");
-
-  const explore = [
-    { label: "Projects", href: "/projects" },
-    { label: "Global Presence", href: "/global-presence" },
-    { label: "Careers", href: "/under-development" },
-    { label: "Contact", href: "/contact" },
-  ];
-
-  const aboutItems = about?.type === "dropdown" ? about.items : [];
-  const solutionItems = solutions?.type === "dropdown" ? solutions.items : [];
-  const resourceItems = resources?.type === "dropdown" ? resources.items : [];
-
-  return (
-    <footer className="bg-[#041326] text-white">
-      <div className="pb-10 pt-10 sm:pt-12">
-        <Container className="!py-0 grid gap-10 lg:grid-cols-[1.35fr_3.9fr] lg:gap-x-10">
-          {/* LEFT: BRAND + COMPANY DETAILS */}
-          <div className="lg:max-w-[400px]">
-            <a href="/" aria-label="Chemdist Group home" className="block w-[180px] sm:w-[200px]">
-              <div className="brightness-150 [&_img]:h-auto [&_img]:w-full [&_svg]:h-auto [&_svg]:w-full">
-                <Logo light />
-              </div>
-            </a>
-
-            <div className="mt-6 space-y-5">
-              {/* Corporate office address */}
-              <div>
-                <p className={infoTitle}>{company.addressTitle}</p>
-                <address className={`${infoText} not-italic`}>
-                  {company.address.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </address>
-              </div>
-
-              {/* Social links: equal-width boxes keep icons evenly spaced */}
-              <div className="-ml-2 flex items-center">
-                {company.socials.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.label}
-                    className="flex h-9 w-9 items-center justify-center text-white/80 transition-colors duration-200 hover:text-white hover:scale-120"
-                  >
-                    {socialIcons[social.label]}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT: NAVIGATION + BUTTONS */}
-          <div className="flex flex-col justify-between gap-10">
-            {/* Navigation columns (short, so they don't stretch to the left column's height) */}
-            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.1fr_1fr_1fr_0.8fr] lg:gap-x-10">
-              {/* SOLUTIONS */}
-              <div className="lg:pt-1">
-                <p className={heading}>Solutions</p>
-
-                {solutionItems.map((item) => (
-                  <a key={item.href} href={item.href} className={link}>
-                    {item.label}
-                  </a>
-                ))}
-
-                <a
-                  href={solutions?.type === "dropdown" ? solutions.visualHref : "/solutions"}
-                  className="mt-2 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-red-light transition-colors hover:text-white"
-                >
-                  All Solutions <span>↗</span>
-                </a>
-              </div>
-
-              {/* ABOUT US */}
-              <div className="lg:pt-1">
-                <p className={heading}>About Us</p>
-
-                {aboutItems.map((item) => (
-                  <a key={item.label} href={item.href} className={link}>
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-
-              {/* RESOURCES */}
-              <div className="lg:pt-1">
-                <p className={heading}>Resources</p>
-
-                {resourceItems.map((item) => (
-                  <a key={item.label} href={item.href} className={link}>
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-
-              {/* EXPLORE */}
-              <div className="lg:pt-1">
-                <p className={heading}>Explore</p>
-
-                {explore.map((item) => (
-                  <a key={item.label} href={item.href} className={link}>
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-
-            </div>
-          </div>
-        </Container>
-      </div>
-
-      {/* BOTTOM BAR */}
-      <div className="border-t border-white/[0.10] py-5">
-        <Container className="!py-0 flex flex-col gap-3 text-[10px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} CHEMDIST GROUP. All rights reserved.</p>
-
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="/privacy-policy" className="transition-colors hover:text-white">
-              Privacy Policy
-            </a>
-
-            <a href="/terms-and-conditions" className="transition-colors hover:text-white">
-              Terms & Conditions
-            </a>
-          </div>
-        </Container>
-      </div>
-    </footer>
-  );
-}

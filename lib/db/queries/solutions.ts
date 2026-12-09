@@ -1,6 +1,11 @@
 import "server-only";
 
-import db from "@/lib/db";
+import type {
+  Sbu,
+  SbuNavigationGroup,
+  Solution,
+} from "@prisma/client";
+import prisma from "@/lib/db";
 import {
   sbuHref,
   type NavigationGroup,
@@ -23,44 +28,6 @@ export type {
   SBUGroupRecord,
 };
 
-type SbuRow = {
-  slug: string;
-  number: string;
-  name: string;
-  eyebrow: string;
-  offerings: string;
-  image: string;
-  image_alt: string;
-  capabilities: string;
-  display_order: number;
-};
-
-type GroupRow = {
-  slug: string;
-  sbu_slug: string;
-  title: string;
-  eyebrow: string;
-  tagline: string;
-  description: string;
-  overview: string;
-  image: string;
-  display_order: number;
-};
-
-type SolutionRow = {
-  id: string;
-  sbu_slug: string;
-  group_slug: string | null;
-  slug: string;
-  hero_name: string;
-  hero_tagline: string;
-  hero_description: string;
-  hero_image: string | null;
-  hero_image_alt: string | null;
-  sections: string;
-  display_order: number;
-};
-
 function parseJsonArray<T>(raw: string | null): T[] {
   if (!raw) return [];
   try {
@@ -71,42 +38,42 @@ function parseJsonArray<T>(raw: string | null): T[] {
   }
 }
 
-function toGroup(row: GroupRow): SBUGroupRecord {
+function toGroup(row: SbuNavigationGroup): SBUGroupRecord {
   return {
     slug: row.slug,
-    sbuSlug: row.sbu_slug,
+    sbuSlug: row.sbuSlug,
     title: row.title,
     eyebrow: row.eyebrow,
     tagline: row.tagline,
     description: row.description,
     overview: row.overview,
     image: row.image,
-    displayOrder: row.display_order,
+    displayOrder: row.displayOrder,
   };
 }
 
-function toSolutionRecord(row: SolutionRow): SolutionRecord {
+function toSolutionRecord(row: Solution): SolutionRecord {
   return {
     id: row.id,
-    sbuSlug: row.sbu_slug,
+    sbuSlug: row.sbuSlug,
     slug: row.slug,
-    ...(row.group_slug ? { groupSlug: row.group_slug } : {}),
-    displayOrder: row.display_order,
+    ...(row.groupSlug ? { groupSlug: row.groupSlug } : {}),
+    displayOrder: row.displayOrder,
     hero: {
-      name: row.hero_name,
-      tagline: row.hero_tagline,
-      description: row.hero_description,
-      ...(row.hero_image ? { image: row.hero_image } : {}),
-      ...(row.hero_image_alt ? { imageAlt: row.hero_image_alt } : {}),
+      name: row.heroName,
+      tagline: row.heroTagline,
+      description: row.heroDescription,
+      ...(row.heroImage ? { image: row.heroImage } : {}),
+      ...(row.heroImageAlt ? { imageAlt: row.heroImageAlt } : {}),
     },
     sections: parseJsonArray<ServiceSection>(row.sections),
   };
 }
 
 function hydrateSbu(
-  row: SbuRow,
-  groups: GroupRow[],
-  solutions: SolutionRow[],
+  row: Sbu,
+  groups: SbuNavigationGroup[],
+  solutions: Solution[],
 ): SBU {
   const sbuGroups: NavigationGroup[] = groups.map((g) => ({
     slug: g.slug,
@@ -120,13 +87,13 @@ function hydrateSbu(
 
   const children: SolutionChild[] = solutions.map((s) => ({
     slug: s.slug,
-    ...(s.group_slug ? { groupSlug: s.group_slug } : {}),
+    ...(s.groupSlug ? { groupSlug: s.groupSlug } : {}),
     hero: {
-      name: s.hero_name,
-      tagline: s.hero_tagline,
-      description: s.hero_description,
-      ...(s.hero_image ? { image: s.hero_image } : {}),
-      ...(s.hero_image_alt ? { imageAlt: s.hero_image_alt } : {}),
+      name: s.heroName,
+      tagline: s.heroTagline,
+      description: s.heroDescription,
+      ...(s.heroImage ? { image: s.heroImage } : {}),
+      ...(s.heroImageAlt ? { imageAlt: s.heroImageAlt } : {}),
     },
     sections: parseJsonArray<ServiceSection>(s.sections),
   }));
@@ -138,7 +105,7 @@ function hydrateSbu(
     number: row.number,
     eyebrow: row.eyebrow,
     image: row.image,
-    imageAlt: row.image_alt,
+    imageAlt: row.imageAlt,
     capabilities: parseJsonArray<string>(row.capabilities),
     href: sbuHref({ slug: row.slug }),
     ...(sbuGroups.length > 0 ? { navigationGroups: sbuGroups } : {}),
@@ -150,30 +117,31 @@ function hydrateSbu(
 // SBUs
 // =============================================
 
-export function getSBUs(): SBU[] {
-  const sbuRows = db
-    .prepare(`SELECT * FROM sbus ORDER BY display_order ASC, rowid ASC`)
-    .all() as SbuRow[];
-  const groupRows = db
-    .prepare(
-      `SELECT * FROM sbu_navigation_groups ORDER BY display_order ASC, rowid ASC`,
-    )
-    .all() as GroupRow[];
-  const solutionRows = db
-    .prepare(`SELECT * FROM solutions ORDER BY display_order ASC, rowid ASC`)
-    .all() as SolutionRow[];
+export async function getSBUs(): Promise<SBU[]> {
+  const [sbuRows, groupRows, solutionRows] = await Promise.all([
+    prisma.sbu.findMany({
+      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+    }),
+    prisma.sbuNavigationGroup.findMany({
+      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+    }),
+    prisma.solution.findMany({
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    }),
+  ]);
 
   return sbuRows.map((sbu) =>
     hydrateSbu(
       sbu,
-      groupRows.filter((g) => g.sbu_slug === sbu.slug),
-      solutionRows.filter((s) => s.sbu_slug === sbu.slug),
+      groupRows.filter((g) => g.sbuSlug === sbu.slug),
+      solutionRows.filter((s) => s.sbuSlug === sbu.slug),
     ),
   );
 }
 
-export function getSBUListItems(): SBUListItem[] {
-  return getSBUs().map((sbu) => ({
+export async function getSBUListItems(): Promise<SBUListItem[]> {
+  const sbus = await getSBUs();
+  return sbus.map((sbu) => ({
     number: sbu.number,
     title: sbu.name,
     slug: sbu.slug,
@@ -186,27 +154,25 @@ export function getSBUListItems(): SBUListItem[] {
   }));
 }
 
-export function getSBU(slug: string): SBU | null {
-  const sbuRow = db
-    .prepare(`SELECT * FROM sbus WHERE slug = ?`)
-    .get(slug) as SbuRow | undefined;
+export async function getSBU(slug: string): Promise<SBU | null> {
+  const sbuRow = await prisma.sbu.findUnique({
+    where: { slug },
+    include: {
+      navigationGroups: {
+        orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+      },
+      solutions: {
+        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      },
+    },
+  });
   if (!sbuRow) return null;
 
-  const groupRows = db
-    .prepare(
-      `SELECT * FROM sbu_navigation_groups WHERE sbu_slug = ? ORDER BY display_order ASC, rowid ASC`,
-    )
-    .all(slug) as GroupRow[];
-  const solutionRows = db
-    .prepare(
-      `SELECT * FROM solutions WHERE sbu_slug = ? ORDER BY display_order ASC, rowid ASC`,
-    )
-    .all(slug) as SolutionRow[];
-
-  return hydrateSbu(sbuRow, groupRows, solutionRows);
+  const { navigationGroups, solutions, ...sbu } = sbuRow;
+  return hydrateSbu(sbu, navigationGroups, solutions);
 }
 
-export function updateSBU(
+export async function updateSBU(
   slug: string,
   patch: Partial<{
     number: string;
@@ -218,50 +184,26 @@ export function updateSBU(
     capabilities: string[];
     displayOrder: number;
   }>,
-): SBU | null {
-  const sets: string[] = [];
-  const params: Record<string, string | number> = { slug };
+): Promise<SBU | null> {
+  const data = {
+    ...(patch.number !== undefined && { number: patch.number }),
+    ...(patch.name !== undefined && { name: patch.name }),
+    ...(patch.eyebrow !== undefined && { eyebrow: patch.eyebrow }),
+    ...(patch.offerings !== undefined && { offerings: patch.offerings }),
+    ...(patch.image !== undefined && { image: patch.image }),
+    ...(patch.imageAlt !== undefined && { imageAlt: patch.imageAlt }),
+    ...(patch.capabilities !== undefined && {
+      capabilities: JSON.stringify(patch.capabilities),
+    }),
+    ...(patch.displayOrder !== undefined && {
+      displayOrder: patch.displayOrder,
+    }),
+  };
 
-  if (patch.number !== undefined) {
-    sets.push("number = @number");
-    params.number = patch.number;
-  }
-  if (patch.name !== undefined) {
-    sets.push("name = @name");
-    params.name = patch.name;
-  }
-  if (patch.eyebrow !== undefined) {
-    sets.push("eyebrow = @eyebrow");
-    params.eyebrow = patch.eyebrow;
-  }
-  if (patch.offerings !== undefined) {
-    sets.push("offerings = @offerings");
-    params.offerings = patch.offerings;
-  }
-  if (patch.image !== undefined) {
-    sets.push("image = @image");
-    params.image = patch.image;
-  }
-  if (patch.imageAlt !== undefined) {
-    sets.push("image_alt = @image_alt");
-    params.image_alt = patch.imageAlt;
-  }
-  if (patch.capabilities !== undefined) {
-    sets.push("capabilities = @capabilities");
-    params.capabilities = JSON.stringify(patch.capabilities);
-  }
-  if (patch.displayOrder !== undefined) {
-    sets.push("display_order = @display_order");
-    params.display_order = patch.displayOrder;
-  }
+  if (Object.keys(data).length === 0) return getSBU(slug);
 
-  if (sets.length === 0) return getSBU(slug);
-
-  const info = db
-    .prepare(`UPDATE sbus SET ${sets.join(", ")} WHERE slug = @slug`)
-    .run(params);
-
-  if (info.changes === 0) return null;
+  const result = await prisma.sbu.updateMany({ where: { slug }, data });
+  if (result.count === 0) return null;
   return getSBU(slug);
 }
 
@@ -269,34 +211,32 @@ export function updateSBU(
 // NAVIGATION GROUPS
 // =============================================
 
-export function getAllSBUGroups(): SBUGroupRecord[] {
-  const rows = db
-    .prepare(
-      `SELECT * FROM sbu_navigation_groups ORDER BY display_order ASC, rowid ASC`,
-    )
-    .all() as GroupRow[];
+export async function getAllSBUGroups(): Promise<SBUGroupRecord[]> {
+  const rows = await prisma.sbuNavigationGroup.findMany({
+    orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+  });
   return rows.map(toGroup);
 }
 
-export function getSBUGroupBySlug(slug: string): SBUGroupRecord | null {
-  const row = db
-    .prepare(`SELECT * FROM sbu_navigation_groups WHERE slug = ?`)
-    .get(slug) as GroupRow | undefined;
+export async function getSBUGroupBySlug(
+  slug: string,
+): Promise<SBUGroupRecord | null> {
+  const row = await prisma.sbuNavigationGroup.findUnique({ where: { slug } });
   return row ? toGroup(row) : null;
 }
 
-export function getSBUGroup(groupSlug: string): {
+export async function getSBUGroup(groupSlug: string): Promise<{
   sbu: SBU;
   group: NavigationGroup;
   children: SolutionChild[];
-} | null {
-  const groupRow = db
-    .prepare(`SELECT * FROM sbu_navigation_groups WHERE slug = ?`)
-    .get(groupSlug) as GroupRow | undefined;
+} | null> {
+  const groupRow = await prisma.sbuNavigationGroup.findUnique({
+    where: { slug: groupSlug },
+  });
 
   if (!groupRow) return null;
 
-  const sbu = getSBU(groupRow.sbu_slug);
+  const sbu = await getSBU(groupRow.sbuSlug);
   if (!sbu) return null;
 
   const group: NavigationGroup = {
@@ -316,127 +256,96 @@ export function getSBUGroup(groupSlug: string): {
   };
 }
 
-export function sbuGroupExists(slug: string): boolean {
-  return Boolean(
-    db.prepare(`SELECT 1 FROM sbu_navigation_groups WHERE slug = ?`).get(slug),
-  );
-}
-
-export function createSBUGroup(data: SBUGroupRecord): SBUGroupRecord {
-  db.prepare(`
-    INSERT INTO sbu_navigation_groups (
-      slug, sbu_slug, title, eyebrow, tagline, description, overview, image, display_order
-    ) VALUES (
-      @slug, @sbu_slug, @title, @eyebrow, @tagline, @description, @overview, @image, @display_order
-    )
-  `).run({
-    slug: data.slug,
-    sbu_slug: data.sbuSlug,
-    title: data.title,
-    eyebrow: data.eyebrow,
-    tagline: data.tagline,
-    description: data.description,
-    overview: data.overview,
-    image: data.image,
-    display_order: data.displayOrder ?? 0,
+export async function sbuGroupExists(slug: string): Promise<boolean> {
+  const row = await prisma.sbuNavigationGroup.findUnique({
+    where: { slug },
+    select: { slug: true },
   });
-
-  return getSBUGroupBySlug(data.slug)!;
+  return row !== null;
 }
 
-export function updateSBUGroup(
+export async function createSBUGroup(
+  data: SBUGroupRecord,
+): Promise<SBUGroupRecord> {
+  const row = await prisma.sbuNavigationGroup.create({
+    data: {
+      slug: data.slug,
+      sbuSlug: data.sbuSlug,
+      title: data.title,
+      eyebrow: data.eyebrow,
+      tagline: data.tagline,
+      description: data.description,
+      overview: data.overview,
+      image: data.image,
+      displayOrder: data.displayOrder ?? 0,
+    },
+  });
+  return toGroup(row);
+}
+
+export async function updateSBUGroup(
   slug: string,
   patch: Partial<Omit<SBUGroupRecord, "slug">>,
-): SBUGroupRecord | null {
-  const sets: string[] = [];
-  const params: Record<string, string | number> = { slug };
+): Promise<SBUGroupRecord | null> {
+  const data = {
+    ...(patch.sbuSlug !== undefined && { sbuSlug: patch.sbuSlug }),
+    ...(patch.title !== undefined && { title: patch.title }),
+    ...(patch.eyebrow !== undefined && { eyebrow: patch.eyebrow }),
+    ...(patch.tagline !== undefined && { tagline: patch.tagline }),
+    ...(patch.description !== undefined && { description: patch.description }),
+    ...(patch.overview !== undefined && { overview: patch.overview }),
+    ...(patch.image !== undefined && { image: patch.image }),
+    ...(patch.displayOrder !== undefined && {
+      displayOrder: patch.displayOrder,
+    }),
+  };
 
-  if (patch.sbuSlug !== undefined) {
-    sets.push("sbu_slug = @sbu_slug");
-    params.sbu_slug = patch.sbuSlug;
-  }
-  if (patch.title !== undefined) {
-    sets.push("title = @title");
-    params.title = patch.title;
-  }
-  if (patch.eyebrow !== undefined) {
-    sets.push("eyebrow = @eyebrow");
-    params.eyebrow = patch.eyebrow;
-  }
-  if (patch.tagline !== undefined) {
-    sets.push("tagline = @tagline");
-    params.tagline = patch.tagline;
-  }
-  if (patch.description !== undefined) {
-    sets.push("description = @description");
-    params.description = patch.description;
-  }
-  if (patch.overview !== undefined) {
-    sets.push("overview = @overview");
-    params.overview = patch.overview;
-  }
-  if (patch.image !== undefined) {
-    sets.push("image = @image");
-    params.image = patch.image;
-  }
-  if (patch.displayOrder !== undefined) {
-    sets.push("display_order = @display_order");
-    params.display_order = patch.displayOrder;
-  }
+  if (Object.keys(data).length === 0) return getSBUGroupBySlug(slug);
 
-  if (sets.length === 0) return getSBUGroupBySlug(slug);
-
-  const info = db
-    .prepare(
-      `UPDATE sbu_navigation_groups SET ${sets.join(", ")} WHERE slug = @slug`,
-    )
-    .run(params);
-
-  if (info.changes === 0) return null;
+  const result = await prisma.sbuNavigationGroup.updateMany({
+    where: { slug },
+    data,
+  });
+  if (result.count === 0) return null;
   return getSBUGroupBySlug(slug);
 }
 
-export function deleteSBUGroup(slug: string): boolean {
-  const info = db
-    .prepare(`DELETE FROM sbu_navigation_groups WHERE slug = ?`)
-    .run(slug);
-  return info.changes > 0;
+export async function deleteSBUGroup(slug: string): Promise<boolean> {
+  const result = await prisma.sbuNavigationGroup.deleteMany({
+    where: { slug },
+  });
+  return result.count > 0;
 }
 
 // =============================================
 // SOLUTIONS
 // =============================================
 
-export function getAllSolutions(): SolutionRecord[] {
-  const rows = db
-    .prepare(
-      `SELECT * FROM solutions ORDER BY sbu_slug ASC, display_order ASC, rowid ASC`,
-    )
-    .all() as SolutionRow[];
+export async function getAllSolutions(): Promise<SolutionRecord[]> {
+  const rows = await prisma.solution.findMany({
+    orderBy: [{ sbuSlug: "asc" }, { displayOrder: "asc" }, { id: "asc" }],
+  });
   return rows.map(toSolutionRecord);
 }
 
-export function getSolutionsCount(): number {
-  const row = db
-    .prepare(`SELECT COUNT(*) as count FROM solutions`)
-    .get() as { count: number };
-  return row.count;
+export async function getSolutionsCount(): Promise<number> {
+  return prisma.solution.count();
 }
 
-export function getSolutionById(id: string): SolutionRecord | null {
-  const row = db
-    .prepare(`SELECT * FROM solutions WHERE id = ?`)
-    .get(id) as SolutionRow | undefined;
+export async function getSolutionById(
+  id: string,
+): Promise<SolutionRecord | null> {
+  const row = await prisma.solution.findUnique({ where: { id } });
   return row ? toSolutionRecord(row) : null;
 }
 
-export function getSolution(
+export async function getSolution(
   sbuSlug: string,
   solutionSlug: string,
-): SolutionConfig | null {
-  const row = db
-    .prepare(`SELECT * FROM solutions WHERE sbu_slug = ? AND slug = ?`)
-    .get(sbuSlug, solutionSlug) as SolutionRow | undefined;
+): Promise<SolutionConfig | null> {
+  const row = await prisma.solution.findUnique({
+    where: { sbuSlug_slug: { sbuSlug, slug: solutionSlug } },
+  });
 
   if (!row) return null;
   const parsed = toSolutionRecord(row);
@@ -448,52 +357,46 @@ export function getSolution(
   };
 }
 
-export function solutionExists(sbuSlug: string, slug: string): boolean {
-  return Boolean(
-    db
-      .prepare(`SELECT 1 FROM solutions WHERE sbu_slug = ? AND slug = ?`)
-      .get(sbuSlug, slug),
-  );
+export async function solutionExists(
+  sbuSlug: string,
+  slug: string,
+): Promise<boolean> {
+  const row = await prisma.solution.findUnique({
+    where: { sbuSlug_slug: { sbuSlug, slug } },
+    select: { id: true },
+  });
+  return row !== null;
 }
 
-export function createSolution(data: {
+export async function createSolution(data: {
   sbuSlug: string;
   groupSlug?: string;
   slug: string;
   hero: SolutionChild["hero"];
   sections: ServiceSection[];
   displayOrder?: number;
-}): SolutionRecord {
+}): Promise<SolutionRecord> {
   const id = `${data.sbuSlug}--${data.slug}`;
 
-  db.prepare(`
-    INSERT INTO solutions (
-      id, sbu_slug, group_slug, slug,
-      hero_name, hero_tagline, hero_description, hero_image, hero_image_alt,
-      sections, display_order
-    ) VALUES (
-      @id, @sbu_slug, @group_slug, @slug,
-      @hero_name, @hero_tagline, @hero_description, @hero_image, @hero_image_alt,
-      @sections, @display_order
-    )
-  `).run({
-    id,
-    sbu_slug: data.sbuSlug,
-    group_slug: data.groupSlug || null,
-    slug: data.slug,
-    hero_name: data.hero.name,
-    hero_tagline: data.hero.tagline,
-    hero_description: data.hero.description,
-    hero_image: data.hero.image || null,
-    hero_image_alt: data.hero.imageAlt || null,
-    sections: JSON.stringify(data.sections ?? []),
-    display_order: data.displayOrder ?? 0,
+  const row = await prisma.solution.create({
+    data: {
+      id,
+      sbuSlug: data.sbuSlug,
+      groupSlug: data.groupSlug || null,
+      slug: data.slug,
+      heroName: data.hero.name,
+      heroTagline: data.hero.tagline,
+      heroDescription: data.hero.description,
+      heroImage: data.hero.image || null,
+      heroImageAlt: data.hero.imageAlt || null,
+      sections: JSON.stringify(data.sections ?? []),
+      displayOrder: data.displayOrder ?? 0,
+    },
   });
-
-  return getSolutionById(id)!;
+  return toSolutionRecord(row);
 }
 
-export function updateSolution(
+export async function updateSolution(
   id: string,
   patch: Partial<{
     sbuSlug: string;
@@ -503,62 +406,42 @@ export function updateSolution(
     sections: ServiceSection[];
     displayOrder: number;
   }>,
-): SolutionRecord | null {
-  const current = getSolutionById(id);
+): Promise<SolutionRecord | null> {
+  const current = await getSolutionById(id);
   if (!current) return null;
 
   const nextSbu = patch.sbuSlug ?? current.sbuSlug;
   const nextSlug = patch.slug ?? current.slug;
   const nextId = `${nextSbu}--${nextSlug}`;
 
-  const sets: string[] = ["id = @next_id"];
-  const params: Record<string, string | number | null> = {
-    old_id: id,
-    next_id: nextId,
-  };
+  const result = await prisma.solution.updateMany({
+    where: { id },
+    data: {
+      id: nextId,
+      ...(patch.sbuSlug !== undefined && { sbuSlug: patch.sbuSlug }),
+      ...("groupSlug" in patch && { groupSlug: patch.groupSlug || null }),
+      ...(patch.slug !== undefined && { slug: patch.slug }),
+      ...(patch.hero !== undefined && {
+        heroName: patch.hero.name,
+        heroTagline: patch.hero.tagline,
+        heroDescription: patch.hero.description,
+        heroImage: patch.hero.image || null,
+        heroImageAlt: patch.hero.imageAlt || null,
+      }),
+      ...(patch.sections !== undefined && {
+        sections: JSON.stringify(patch.sections),
+      }),
+      ...(patch.displayOrder !== undefined && {
+        displayOrder: patch.displayOrder,
+      }),
+    },
+  });
 
-  if (patch.sbuSlug !== undefined) {
-    sets.push("sbu_slug = @sbu_slug");
-    params.sbu_slug = patch.sbuSlug;
-  }
-  if ("groupSlug" in patch) {
-    sets.push("group_slug = @group_slug");
-    params.group_slug = patch.groupSlug || null;
-  }
-  if (patch.slug !== undefined) {
-    sets.push("slug = @slug");
-    params.slug = patch.slug;
-  }
-  if (patch.hero !== undefined) {
-    sets.push("hero_name = @hero_name");
-    params.hero_name = patch.hero.name;
-    sets.push("hero_tagline = @hero_tagline");
-    params.hero_tagline = patch.hero.tagline;
-    sets.push("hero_description = @hero_description");
-    params.hero_description = patch.hero.description;
-    sets.push("hero_image = @hero_image");
-    params.hero_image = patch.hero.image || null;
-    sets.push("hero_image_alt = @hero_image_alt");
-    params.hero_image_alt = patch.hero.imageAlt || null;
-  }
-  if (patch.sections !== undefined) {
-    sets.push("sections = @sections");
-    params.sections = JSON.stringify(patch.sections);
-  }
-  if (patch.displayOrder !== undefined) {
-    sets.push("display_order = @display_order");
-    params.display_order = patch.displayOrder;
-  }
-
-  const info = db
-    .prepare(`UPDATE solutions SET ${sets.join(", ")} WHERE id = @old_id`)
-    .run(params);
-
-  if (info.changes === 0) return null;
+  if (result.count === 0) return null;
   return getSolutionById(nextId);
 }
 
-export function deleteSolution(id: string): boolean {
-  const info = db.prepare(`DELETE FROM solutions WHERE id = ?`).run(id);
-  return info.changes > 0;
+export async function deleteSolution(id: string): Promise<boolean> {
+  const result = await prisma.solution.deleteMany({ where: { id } });
+  return result.count > 0;
 }

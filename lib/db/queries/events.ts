@@ -1,6 +1,6 @@
 import "server-only";
 
-import db from "@/lib/db";
+import prisma from "@/lib/db";
 import type { EventItem, EventRecord } from "@/data/events";
 
 export type { EventItem, EventRecord };
@@ -15,9 +15,9 @@ type EventRow = {
   stand: string | null;
   description: string;
   image: string;
-  image_alt: string;
+  imageAlt: string;
   url: string | null;
-  display_order: number;
+  displayOrder: number;
 };
 
 function toEventRecord(row: EventRow): EventRecord {
@@ -31,38 +31,37 @@ function toEventRecord(row: EventRow): EventRecord {
     ...(row.stand ? { stand: row.stand } : {}),
     description: row.description,
     image: row.image,
-    imageAlt: row.image_alt,
+    imageAlt: row.imageAlt,
     ...(row.url ? { url: row.url } : {}),
-    displayOrder: row.display_order,
+    displayOrder: row.displayOrder,
   };
 }
 
-export function getEvents(): EventRecord[] {
-  const rows = db
-    .prepare(`SELECT * FROM events ORDER BY display_order ASC, rowid ASC`)
-    .all() as EventRow[];
+export async function getEvents(): Promise<EventRecord[]> {
+  const rows = await prisma.event.findMany({
+    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+  });
   return rows.map(toEventRecord);
 }
 
-export function getEventsCount(): number {
-  const row = db.prepare(`SELECT COUNT(*) as count FROM events`).get() as {
-    count: number;
-  };
-  return row.count;
+export async function getEventsCount(): Promise<number> {
+  return prisma.event.count();
 }
 
-export function getEventById(id: string): EventRecord | null {
-  const row = db
-    .prepare(`SELECT * FROM events WHERE id = ?`)
-    .get(id) as EventRow | undefined;
+export async function getEventById(id: string): Promise<EventRecord | null> {
+  const row = await prisma.event.findUnique({ where: { id } });
   return row ? toEventRecord(row) : null;
 }
 
-export function eventExists(id: string): boolean {
-  return Boolean(db.prepare(`SELECT 1 FROM events WHERE id = ?`).get(id));
+export async function eventExists(id: string): Promise<boolean> {
+  const row = await prisma.event.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  return row !== null;
 }
 
-export function createEvent(data: {
+export async function createEvent(data: {
   id: string;
   title: string;
   category: string;
@@ -75,32 +74,27 @@ export function createEvent(data: {
   imageAlt: string;
   url?: string | null;
   displayOrder?: number;
-}): EventRecord {
-  db.prepare(`
-    INSERT INTO events (
-      id, title, category, date, location, venue, stand, description, image, image_alt, url, display_order
-    ) VALUES (
-      @id, @title, @category, @date, @location, @venue, @stand, @description, @image, @image_alt, @url, @display_order
-    )
-  `).run({
-    id: data.id,
-    title: data.title,
-    category: data.category,
-    date: data.date,
-    location: data.location,
-    venue: data.venue,
-    stand: data.stand || null,
-    description: data.description,
-    image: data.image,
-    image_alt: data.imageAlt,
-    url: data.url || null,
-    display_order: data.displayOrder ?? 0,
+}): Promise<EventRecord> {
+  const row = await prisma.event.create({
+    data: {
+      id: data.id,
+      title: data.title,
+      category: data.category,
+      date: data.date,
+      location: data.location,
+      venue: data.venue,
+      stand: data.stand || null,
+      description: data.description,
+      image: data.image,
+      imageAlt: data.imageAlt,
+      url: data.url || null,
+      displayOrder: data.displayOrder ?? 0,
+    },
   });
-
-  return getEventById(data.id)!;
+  return toEventRecord(row);
 }
 
-export function updateEvent(
+export async function updateEvent(
   id: string,
   patch: Partial<{
     title: string;
@@ -115,66 +109,31 @@ export function updateEvent(
     url: string | null;
     displayOrder: number;
   }>,
-): EventRecord | null {
-  const sets: string[] = [];
-  const params: Record<string, string | number | null> = { id };
+): Promise<EventRecord | null> {
+  const data = {
+    ...(patch.title !== undefined && { title: patch.title }),
+    ...(patch.category !== undefined && { category: patch.category }),
+    ...(patch.date !== undefined && { date: patch.date }),
+    ...(patch.location !== undefined && { location: patch.location }),
+    ...(patch.venue !== undefined && { venue: patch.venue }),
+    ...("stand" in patch && { stand: patch.stand || null }),
+    ...(patch.description !== undefined && { description: patch.description }),
+    ...(patch.image !== undefined && { image: patch.image }),
+    ...(patch.imageAlt !== undefined && { imageAlt: patch.imageAlt }),
+    ...("url" in patch && { url: patch.url || null }),
+    ...(patch.displayOrder !== undefined && {
+      displayOrder: patch.displayOrder,
+    }),
+  };
 
-  if (patch.title !== undefined) {
-    sets.push("title = @title");
-    params.title = patch.title;
-  }
-  if (patch.category !== undefined) {
-    sets.push("category = @category");
-    params.category = patch.category;
-  }
-  if (patch.date !== undefined) {
-    sets.push("date = @date");
-    params.date = patch.date;
-  }
-  if (patch.location !== undefined) {
-    sets.push("location = @location");
-    params.location = patch.location;
-  }
-  if (patch.venue !== undefined) {
-    sets.push("venue = @venue");
-    params.venue = patch.venue;
-  }
-  if ("stand" in patch) {
-    sets.push("stand = @stand");
-    params.stand = patch.stand || null;
-  }
-  if (patch.description !== undefined) {
-    sets.push("description = @description");
-    params.description = patch.description;
-  }
-  if (patch.image !== undefined) {
-    sets.push("image = @image");
-    params.image = patch.image;
-  }
-  if (patch.imageAlt !== undefined) {
-    sets.push("image_alt = @image_alt");
-    params.image_alt = patch.imageAlt;
-  }
-  if ("url" in patch) {
-    sets.push("url = @url");
-    params.url = patch.url || null;
-  }
-  if (patch.displayOrder !== undefined) {
-    sets.push("display_order = @display_order");
-    params.display_order = patch.displayOrder;
-  }
+  if (Object.keys(data).length === 0) return getEventById(id);
 
-  if (sets.length === 0) return getEventById(id);
-
-  const info = db
-    .prepare(`UPDATE events SET ${sets.join(", ")} WHERE id = @id`)
-    .run(params);
-
-  if (info.changes === 0) return null;
+  const result = await prisma.event.updateMany({ where: { id }, data });
+  if (result.count === 0) return null;
   return getEventById(id);
 }
 
-export function deleteEvent(id: string): boolean {
-  const info = db.prepare(`DELETE FROM events WHERE id = ?`).run(id);
-  return info.changes > 0;
+export async function deleteEvent(id: string): Promise<boolean> {
+  const result = await prisma.event.deleteMany({ where: { id } });
+  return result.count > 0;
 }

@@ -4,8 +4,8 @@ import DeleteResourceButton from "@/components/admin/DeleteResourceButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminCountriesPage() {
-  const countries = getCountries();
+export default async function AdminCountriesPage() {
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

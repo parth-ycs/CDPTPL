@@ -21,6 +21,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -104,6 +105,52 @@
 
   to {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Business units — molecule motion prefers-reduced-motion is handled in JS */
+
+/* Who We Are — each tower group rises whole from behind the tree line */
+.about-tower {
+  clip-path: inset(0 var(--r) 0 var(--l));
+  transform: translateY(var(--rise));
+  will-change: transform;
+}
+
+.about-tower-build {
+  animation: about-tower-rise 3.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+}
+
+.about-factory-whole {
+  opacity: 0;
+}
+
+.about-factory-whole-show {
+  animation: about-show 0s linear var(--settle) forwards;
+}
+
+.about-towers-settle {
+  animation: about-hide 0s linear var(--settle) forwards;
+}
+
+@keyframes about-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes about-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes about-tower-rise {
+  from {
+    transform: translateY(var(--rise));
+  }
+  to {
     transform: translateY(0);
   }
 }

@@ -6,8 +6,8 @@ import DeleteEventButton from "@/components/admin/DeleteEventButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminEventsPage() {
-  const events = getEvents();
+export default async function AdminEventsPage() {
+  const events = await getEvents();
 
   return (
     <div className="space-y-6">

@@ -19,7 +19,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ solutions: getAllSolutions() });
+  return NextResponse.json({ solutions: await getAllSolutions() });
 }
 
 export async function POST(request: Request) {
@@ -41,11 +41,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!getSBU(parsed.data.sbuSlug)) {
+  if (!(await getSBU(parsed.data.sbuSlug))) {
     return NextResponse.json({ error: "Selected SBU does not exist" }, { status: 400 });
   }
 
-  if (solutionExists(parsed.data.sbuSlug, parsed.data.slug)) {
+  if (await solutionExists(parsed.data.sbuSlug, parsed.data.slug)) {
     return NextResponse.json(
       {
         error: `Solution "${parsed.data.slug}" already exists under ${parsed.data.sbuSlug}`,
@@ -54,8 +54,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const solution = createSolution(parsed.data);
+  const solution = await createSolution(parsed.data);
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${solution.sbuSlug}`);
   if (solution.groupSlug) {

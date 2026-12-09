@@ -7,9 +7,9 @@ import ProjectForm from "@/components/admin/ProjectForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProjectPage() {
-  const categories = getProjectCategories();
-  const countries = getCountries();
+export default async function NewProjectPage() {
+  const categories = await getProjectCategories();
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

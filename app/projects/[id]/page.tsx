@@ -12,7 +12,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const project = getProjectById(id);
+  const project = await getProjectById(id);
 
   if (!project) {
     return { title: "Project Not Found | Chemdist Group" };
@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectRoute({ params }: Props) {
   const { id } = await params;
-  const project = getProjectById(id);
+  const project = await getProjectById(id);
 
   if (!project) notFound();
 
-  const related = getRelatedProjects(project.id, 3);
+  const related = await getRelatedProjects(project.id, 3);
 
   return <ProjectPage project={project} related={related} />;
 }

@@ -21,7 +21,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const country = getCountryById(id);
+  const country = await getCountryById(id);
   if (!country) {
     return NextResponse.json({ error: "Country not found" }, { status: 404 });
   }
@@ -50,7 +50,7 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateCountry(id, parsed.data);
+  const updated = await updateCountry(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Country not found" }, { status: 404 });
   }
@@ -65,7 +65,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const result = deleteCountry(id);
+  const result = await deleteCountry(id);
   if (!result.ok) {
     return NextResponse.json(
       { error: result.error || "Country not found" },

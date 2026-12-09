@@ -1,6 +1,6 @@
 import "server-only";
 
-import db from "@/lib/db";
+import prisma from "@/lib/db";
 import type { CSRInitiative, CSRInitiativeRecord } from "@/data/csr";
 
 export type { CSRInitiative, CSRInitiativeRecord };
@@ -12,8 +12,8 @@ type CsrRow = {
   location: string;
   description: string;
   image: string;
-  image_alt: string;
-  display_order: number;
+  imageAlt: string;
+  displayOrder: number;
 };
 
 function toCsrRecord(row: CsrRow): CSRInitiativeRecord {
@@ -24,41 +24,38 @@ function toCsrRecord(row: CsrRow): CSRInitiativeRecord {
     location: row.location,
     description: row.description,
     image: row.image,
-    imageAlt: row.image_alt,
-    displayOrder: row.display_order,
+    imageAlt: row.imageAlt,
+    displayOrder: row.displayOrder,
   };
 }
 
-export function getCsrInitiatives(): CSRInitiativeRecord[] {
-  const rows = db
-    .prepare(
-      `SELECT * FROM csr_initiatives ORDER BY display_order ASC, rowid ASC`,
-    )
-    .all() as CsrRow[];
+export async function getCsrInitiatives(): Promise<CSRInitiativeRecord[]> {
+  const rows = await prisma.csrInitiative.findMany({
+    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+  });
   return rows.map(toCsrRecord);
 }
 
-export function getCsrInitiativesCount(): number {
-  const row = db
-    .prepare(`SELECT COUNT(*) as count FROM csr_initiatives`)
-    .get() as { count: number };
-  return row.count;
+export async function getCsrInitiativesCount(): Promise<number> {
+  return prisma.csrInitiative.count();
 }
 
-export function getCsrInitiativeById(id: string): CSRInitiativeRecord | null {
-  const row = db
-    .prepare(`SELECT * FROM csr_initiatives WHERE id = ?`)
-    .get(id) as CsrRow | undefined;
+export async function getCsrInitiativeById(
+  id: string,
+): Promise<CSRInitiativeRecord | null> {
+  const row = await prisma.csrInitiative.findUnique({ where: { id } });
   return row ? toCsrRecord(row) : null;
 }
 
-export function csrInitiativeExists(id: string): boolean {
-  return Boolean(
-    db.prepare(`SELECT 1 FROM csr_initiatives WHERE id = ?`).get(id),
-  );
+export async function csrInitiativeExists(id: string): Promise<boolean> {
+  const row = await prisma.csrInitiative.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  return row !== null;
 }
 
-export function createCsrInitiative(data: {
+export async function createCsrInitiative(data: {
   id: string;
   title: string;
   category: string;
@@ -67,28 +64,23 @@ export function createCsrInitiative(data: {
   image: string;
   imageAlt: string;
   displayOrder?: number;
-}): CSRInitiativeRecord {
-  db.prepare(`
-    INSERT INTO csr_initiatives (
-      id, title, category, location, description, image, image_alt, display_order
-    ) VALUES (
-      @id, @title, @category, @location, @description, @image, @image_alt, @display_order
-    )
-  `).run({
-    id: data.id,
-    title: data.title,
-    category: data.category,
-    location: data.location,
-    description: data.description,
-    image: data.image,
-    image_alt: data.imageAlt,
-    display_order: data.displayOrder ?? 0,
+}): Promise<CSRInitiativeRecord> {
+  const row = await prisma.csrInitiative.create({
+    data: {
+      id: data.id,
+      title: data.title,
+      category: data.category,
+      location: data.location,
+      description: data.description,
+      image: data.image,
+      imageAlt: data.imageAlt,
+      displayOrder: data.displayOrder ?? 0,
+    },
   });
-
-  return getCsrInitiativeById(data.id)!;
+  return toCsrRecord(row);
 }
 
-export function updateCsrInitiative(
+export async function updateCsrInitiative(
   id: string,
   patch: Partial<{
     title: string;
@@ -99,52 +91,27 @@ export function updateCsrInitiative(
     imageAlt: string;
     displayOrder: number;
   }>,
-): CSRInitiativeRecord | null {
-  const sets: string[] = [];
-  const params: Record<string, string | number> = { id };
+): Promise<CSRInitiativeRecord | null> {
+  const data = {
+    ...(patch.title !== undefined && { title: patch.title }),
+    ...(patch.category !== undefined && { category: patch.category }),
+    ...(patch.location !== undefined && { location: patch.location }),
+    ...(patch.description !== undefined && { description: patch.description }),
+    ...(patch.image !== undefined && { image: patch.image }),
+    ...(patch.imageAlt !== undefined && { imageAlt: patch.imageAlt }),
+    ...(patch.displayOrder !== undefined && {
+      displayOrder: patch.displayOrder,
+    }),
+  };
 
-  if (patch.title !== undefined) {
-    sets.push("title = @title");
-    params.title = patch.title;
-  }
-  if (patch.category !== undefined) {
-    sets.push("category = @category");
-    params.category = patch.category;
-  }
-  if (patch.location !== undefined) {
-    sets.push("location = @location");
-    params.location = patch.location;
-  }
-  if (patch.description !== undefined) {
-    sets.push("description = @description");
-    params.description = patch.description;
-  }
-  if (patch.image !== undefined) {
-    sets.push("image = @image");
-    params.image = patch.image;
-  }
-  if (patch.imageAlt !== undefined) {
-    sets.push("image_alt = @image_alt");
-    params.image_alt = patch.imageAlt;
-  }
-  if (patch.displayOrder !== undefined) {
-    sets.push("display_order = @display_order");
-    params.display_order = patch.displayOrder;
-  }
+  if (Object.keys(data).length === 0) return getCsrInitiativeById(id);
 
-  if (sets.length === 0) return getCsrInitiativeById(id);
-
-  const info = db
-    .prepare(`UPDATE csr_initiatives SET ${sets.join(", ")} WHERE id = @id`)
-    .run(params);
-
-  if (info.changes === 0) return null;
+  const result = await prisma.csrInitiative.updateMany({ where: { id }, data });
+  if (result.count === 0) return null;
   return getCsrInitiativeById(id);
 }
 
-export function deleteCsrInitiative(id: string): boolean {
-  const info = db
-    .prepare(`DELETE FROM csr_initiatives WHERE id = ?`)
-    .run(id);
-  return info.changes > 0;
+export async function deleteCsrInitiative(id: string): Promise<boolean> {
+  const result = await prisma.csrInitiative.deleteMany({ where: { id } });
+  return result.count > 0;
 }

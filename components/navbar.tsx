@@ -6,8 +6,8 @@ import { ChevronRight, Menu, X } from "lucide-react";
 
 import Logo from "./ui/logo";
 import NavDropdown from "./ui/NavDropdown";
-import { navigationItems } from "@/data/navigation";
 import Button from "@/components/ui/button";
+import { useNavigationItems } from "@/components/navigation-provider";
 
 type NavbarProps = {
   variant?: "light" | "dark";
@@ -19,6 +19,7 @@ const focusRing =
 export default function Navbar({
   variant: baseVariant = "light",
 }: NavbarProps) {
+  const navigationItems = useNavigationItems();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // True while the pointer is anywhere over the header (including dropdown panels,
@@ -117,11 +118,9 @@ export default function Navbar({
   // background layers and the text colours so they never get out of sync.
   const speed = isActive ? "duration-500" : "duration-700";
 
-  // Gradient and solid backgrounds are separate layers cross-fading with
-  // opacity. (A gradient is a background-image, which CSS can't transition,
-  // so swapping it for bg-white used to snap instantly.)
-  const whiteOpacity = isActive ? "opacity-100" : dark ? "opacity-0" : "opacity-80";
-  const gradientOpacity = dark ? "opacity-100" : "opacity-0";
+  // Solid white wash fades in on light / hover. Over the hero (dark) it stays
+  // fully transparent so the original logo sits cleanly on the video.
+  const whiteOpacity = dark && !isActive ? "opacity-0" : "opacity-100";
 
   function closeMobileMenu() {
     setMobileOpen(false);
@@ -137,13 +136,9 @@ export default function Navbar({
         if (!hovered) setHovered(true);
       }}
       onMouseLeave={() => setHovered(false)}
-      className="fixed inset-x-0 top-0 z-50 text-[#102c59] backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-[100] text-[#102c59]"
     >
-      {/* Background layers */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#051a35]/95 via-[#051a35]/30 to-[#051a35]/0 transition-opacity ease-in-out ${speed} ${gradientOpacity}`}
-      />
+      {/* White wash only when light / hovered — no blur, no blue tint over logo */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 -z-10 bg-white transition-opacity ease-in-out ${speed} ${whiteOpacity}`}
@@ -159,11 +154,9 @@ export default function Navbar({
           href="/"
           aria-label="Chemdist Group home"
           onClick={closeMobileMenu}
-          className={`inline-flex shrink-0 items-center transition-[filter] ease-in-out ${speed} ${focusRing} ${
-            dark ? "brightness-0 invert" : ""
-          }`}
+          className={`inline-flex shrink-0 items-center ${focusRing}`}
         >
-          <Logo light />
+          <Logo />
         </Link>
 
         {/* Desktop navigation */}

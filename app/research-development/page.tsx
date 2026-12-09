@@ -13,8 +13,8 @@ export const metadata: Metadata = {
     "Explore research approaches, process innovation, engineering development and sustainable industrial technologies at Chemdist.",
 };
 
-export default function ResearchDevelopmentPage() {
-  const showcaseProjects = getInnovationShowcaseProjects();
+export default async function ResearchDevelopmentPage() {
+  const showcaseProjects = await getInnovationShowcaseProjects();
 
   return (
     <>

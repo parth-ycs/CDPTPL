@@ -15,7 +15,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ items: getMediaItems() });
+  return NextResponse.json({ items: await getMediaItems() });
 }
 
 export async function POST(request: Request) {
@@ -37,14 +37,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (mediaItemExists(parsed.data.id)) {
+  if (await mediaItemExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `A media article with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  const item = createMediaItem(parsed.data);
+  const item = await createMediaItem(parsed.data);
 
   revalidatePath("/media");
   revalidatePath("/");

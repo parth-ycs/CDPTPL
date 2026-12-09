@@ -17,7 +17,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ settings: getContactSettings() });
+  return NextResponse.json({ settings: await getContactSettings() });
 }
 
 export async function PATCH(request: Request) {
@@ -39,7 +39,7 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const settings = updateContactSettings(parsed.data);
+  const settings = await updateContactSettings(parsed.data);
   revalidatePath("/contact");
 
   return NextResponse.json({ settings });

@@ -3,7 +3,11 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { inter, baiJamjuree, noaVoren } from "./fonts";
 import SmoothScroll from "@/components/smooth-scroll"
+import { NavigationProvider } from "@/components/navigation-provider";
+import { buildNavigationItems } from "@/data/navigation";
+import { getSBUs } from "@/lib/db/queries/solutions";
 
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: 'CHEMDIST GROUP | Science · Engineering · Technology',
@@ -36,21 +40,25 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const navigationItems = buildNavigationItems(await getSBUs());
+
   return (
     <html
       lang="en"
       className={`${inter.variable} ${baiJamjuree.variable} ${noaVoren.variable}`}
     >
-      <body className="antialiased overflow-x-clip">
-        <SmoothScroll>
-        {children}
-        </SmoothScroll>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+      <body className="antialiased">
+        <NavigationProvider items={navigationItems}>
+          <SmoothScroll>
+            {children}
+          </SmoothScroll>
+          {process.env.NODE_ENV === 'production' && <Analytics />}
+        </NavigationProvider>
       </body>
     </html>
   )

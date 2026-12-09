@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { slug } = await params;
-  const sbu = getSBU(slug);
+  const sbu = await getSBU(slug);
   if (!sbu) {
     return NextResponse.json({ error: "SBU not found" }, { status: 404 });
   }
@@ -43,11 +43,12 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateSBU(slug, parsed.data);
+  const updated = await updateSBU(slug, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "SBU not found" }, { status: 404 });
   }
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${slug}`);
 

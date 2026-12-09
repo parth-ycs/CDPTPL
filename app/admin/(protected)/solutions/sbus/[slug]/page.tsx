@@ -11,7 +11,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export default async function EditSBUPage({ params }: Props) {
   const { slug } = await params;
-  const sbu = getSBU(slug);
+  const sbu = await getSBU(slug);
   if (!sbu) notFound();
 
   return (

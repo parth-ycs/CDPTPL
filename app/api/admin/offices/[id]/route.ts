@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const office = getOfficeById(id);
+  const office = await getOfficeById(id);
   if (!office) {
     return NextResponse.json({ error: "Office not found" }, { status: 404 });
   }
@@ -51,14 +51,14 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  if (parsed.data.countryId && !countryExists(parsed.data.countryId)) {
+  if (parsed.data.countryId && !(await countryExists(parsed.data.countryId))) {
     return NextResponse.json(
       { error: "Selected country does not exist" },
       { status: 400 },
     );
   }
 
-  const updated = updateOffice(id, parsed.data);
+  const updated = await updateOffice(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Office not found" }, { status: 404 });
   }
@@ -74,7 +74,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteOffice(id);
+  const deleted = await deleteOffice(id);
   if (!deleted) {
     return NextResponse.json({ error: "Office not found" }, { status: 404 });
   }

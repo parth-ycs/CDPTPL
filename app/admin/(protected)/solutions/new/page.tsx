@@ -6,9 +6,9 @@ import SolutionForm from "@/components/admin/SolutionForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewSolutionPage() {
-  const sbus = getSBUs().map((s) => ({ slug: s.slug, name: s.name }));
-  const groups = getAllSBUGroups().map((g) => ({
+export default async function NewSolutionPage() {
+  const sbus = (await getSBUs()).map((s) => ({ slug: s.slug, name: s.name }));
+  const groups = (await getAllSBUGroups()).map((g) => ({
     slug: g.slug,
     sbuSlug: g.sbuSlug,
     title: g.title,

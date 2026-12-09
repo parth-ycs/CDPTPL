@@ -17,9 +17,9 @@ type Props = {
 
 export default async function AdminSolutionsPage({ searchParams }: Props) {
   const { sbu: selectedSbu } = await searchParams;
-  const sbus = getSBUs();
-  const groups = getAllSBUGroups();
-  const allSolutions = getAllSolutions();
+  const sbus = await getSBUs();
+  const groups = await getAllSBUGroups();
+  const allSolutions = await getAllSolutions();
 
   const filtered = selectedSbu
     ? allSolutions.filter((s) => s.sbuSlug === selectedSbu)

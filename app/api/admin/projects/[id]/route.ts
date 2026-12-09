@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const project = getProjectById(id);
+  const project = await getProjectById(id);
 
   if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
@@ -55,7 +55,7 @@ export async function PATCH(request: Request, { params }: Context) {
 
   const { globalPresence, ...projectData } = parsed.data;
 
-  const updated = updateProject(id, {
+  const updated = await updateProject(id, {
     ...projectData,
     ...(globalPresence
       ? {
@@ -87,7 +87,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteProject(id);
+  const deleted = await deleteProject(id);
 
   if (!deleted) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });

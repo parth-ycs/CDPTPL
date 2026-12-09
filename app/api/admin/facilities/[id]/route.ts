@@ -22,7 +22,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const facility = getFacilityById(id);
+  const facility = await getFacilityById(id);
   if (!facility) {
     return NextResponse.json({ error: "Facility not found" }, { status: 404 });
   }
@@ -51,14 +51,14 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  if (parsed.data.countryId && !countryExists(parsed.data.countryId)) {
+  if (parsed.data.countryId && !(await countryExists(parsed.data.countryId))) {
     return NextResponse.json(
       { error: "Selected country does not exist" },
       { status: 400 },
     );
   }
 
-  const updated = updateFacility(id, parsed.data);
+  const updated = await updateFacility(id, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Facility not found" }, { status: 404 });
   }
@@ -73,7 +73,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteFacility(id);
+  const deleted = await deleteFacility(id);
   if (!deleted) {
     return NextResponse.json({ error: "Facility not found" }, { status: 404 });
   }

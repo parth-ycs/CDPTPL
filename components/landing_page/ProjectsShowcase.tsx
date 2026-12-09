@@ -198,7 +198,7 @@ export default function ProjectsShowcase({
                           key={`${project.id}-plant-${expanded}`}
                           style={detailStyle(180)}
                         >
-                          <p className="mb-1 font-semibold text-sky-300">
+                          <p className="mb-1 font-semibold text-brand-blue">
                             Plant
                           </p>
                           <p>{details.plant}</p>
@@ -210,7 +210,7 @@ export default function ProjectsShowcase({
                         key={`${project.id}-description-${expanded}`}
                         style={detailStyle(300)}
                       >
-                        <p className="mb-1 font-semibold text-sky-300">
+                        <p className="mb-1 font-semibold text-brand-blue">
                           Project Description
                         </p>
                         <p>{project.hero.description}</p>
@@ -222,7 +222,7 @@ export default function ProjectsShowcase({
                           key={`${project.id}-contract-${expanded}`}
                           style={detailStyle(420)}
                         >
-                          <p className="mb-1 font-semibold text-sky-300">
+                          <p className="mb-1 font-semibold text-brand-blue">
                             Overall Contract Value
                           </p>
                           <p className="font-semibold">
@@ -240,7 +240,7 @@ export default function ProjectsShowcase({
                         >
                           {details?.yearOfAward && (
                             <div>
-                              <p className="mb-1 font-semibold text-sky-300">
+                              <p className="mb-1 font-semibold text-brand-blue">
                                 Year of Award
                               </p>
                               <p>{details.yearOfAward}</p>
@@ -249,7 +249,7 @@ export default function ProjectsShowcase({
 
                           {details?.yearOfCompletion && (
                             <div>
-                              <p className="mb-1 font-semibold text-sky-300">
+                              <p className="mb-1 font-semibold text-brand-blue">
                                 Year of Completion
                               </p>
                               <p>{details.yearOfCompletion}</p>
@@ -265,7 +265,7 @@ export default function ProjectsShowcase({
                     <Link
                       href={getProjectHref(project.id)}
                       tabIndex={expanded ? 0 : -1}
-                      className="inline-flex items-center gap-2 font-semibold text-white transition-colors duration-200 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300"
+                      className="inline-flex items-center gap-2 font-semibold text-white transition-colors duration-200 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue"
                       style={detailStyle(620)}
                     >
                       View project

@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function EditPatentPage({ params }: Props) {
   const { id } = await params;
-  const patent = getPatentById(decodeURIComponent(id));
+  const patent = await getPatentById(decodeURIComponent(id));
   if (!patent) notFound();
 
   return (

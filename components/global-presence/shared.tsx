@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { globalPresenceLocations } from "@/data/global-presence";
 import type { GlobalLocation } from "@/data/global-presence";
 
 export type Office = GlobalLocation["offices"][number];
@@ -21,8 +20,11 @@ export function getPoint(location: GlobalLocation, pointId: string): AnyPoint | 
   );
 }
 
-export function findLocationByPoint(pointId: string): GlobalLocation | undefined {
-  return globalPresenceLocations.find((location) => getPoint(location, pointId));
+export function findLocationByPoint(
+  locations: GlobalLocation[],
+  pointId: string,
+): GlobalLocation | undefined {
+  return locations.find((location) => getPoint(location, pointId));
 }
 
 /** Link that opens the globe explorer on a country, and optionally on one office or project. */

@@ -15,7 +15,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ events: getEvents() });
+  return NextResponse.json({ events: await getEvents() });
 }
 
 export async function POST(request: Request) {
@@ -37,14 +37,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (eventExists(parsed.data.id)) {
+  if (await eventExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `An event with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  const event = createEvent(parsed.data);
+  const event = await createEvent(parsed.data);
 
   revalidatePath("/events");
 

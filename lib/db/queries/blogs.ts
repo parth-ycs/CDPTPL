@@ -1,27 +1,25 @@
-import db from "@/lib/db";
+import "server-only";
+
+import type { Prisma } from "@prisma/client";
+import prisma from "@/lib/db";
 import type { BlogPost } from "@/data/blogs";
 import type { CreateBlogInput, UpdateBlogInput } from "@/lib/validation/blogs";
+
+// The shape is defined once, in data/blogs.ts
+export type Blog = BlogPost;
 
 type BlogRow = {
   id: string;
   title: string;
   excerpt: string;
   category: string;
-  author_name: string;
-  published_at: string;
+  authorName: string;
+  publishedAt: string;
   image: string;
-  image_alt: string;
+  imageAlt: string;
   likes: number;
   content: string;
 };
-
-// The shape is defined once, in data/blogs.ts
-export type Blog = BlogPost;
-
-const SELECT_COLUMNS = `
-  id, title, excerpt, category, author_name, published_at,
-  image, image_alt, likes, content
-`;
 
 function toBlog(row: BlogRow): Blog {
   return {
@@ -29,134 +27,155 @@ function toBlog(row: BlogRow): Blog {
     title: row.title,
     excerpt: row.excerpt,
     category: row.category,
-    author: { name: row.author_name },
-    publishedAt: row.published_at,
+    author: { name: row.authorName },
+    publishedAt: row.publishedAt,
     image: row.image,
-    imageAlt: row.image_alt,
+    imageAlt: row.imageAlt,
     likes: row.likes,
     content: row.content,
   };
 }
 
-export function getBlogs(): Blog[] {
-  const rows = db
-    .prepare(
-      `SELECT ${SELECT_COLUMNS} FROM blogs ORDER BY published_at DESC, rowid DESC`
-    )
-    .all() as BlogRow[];
+export async function getBlogs(): Promise<Blog[]> {
+  const rows = await prisma.blog.findMany({
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+  });
   return rows.map(toBlog);
 }
 
-export function getBlogById(id: string): Blog | null {
-  const row = db
-    .prepare(`SELECT ${SELECT_COLUMNS} FROM blogs WHERE id = ?`)
-    .get(id) as BlogRow | undefined;
+export async function getBlogById(id: string): Promise<Blog | null> {
+  const row = await prisma.blog.findUnique({ where: { id } });
   return row ? toBlog(row) : null;
 }
 
-export function getBlogCategories(): string[] {
-  const rows = db
-    .prepare("SELECT DISTINCT category FROM blogs ORDER BY category")
-    .all() as { category: string }[];
+export async function getBlogCategories(): Promise<string[]> {
+  const rows = await prisma.blog.findMany({
+    select: { category: true },
+    distinct: ["category"],
+    orderBy: { category: "asc" },
+  });
   return rows.map((r) => r.category);
 }
 
-export function blogExists(id: string): boolean {
-  return !!db.prepare("SELECT 1 FROM blogs WHERE id = ?").get(id);
-}
-
-export function createBlog(input: CreateBlogInput): Blog {
-  db.prepare(
-    `INSERT INTO blogs (
-       id, title, excerpt, category, author_name,
-       published_at, image, image_alt, likes, content
-     ) VALUES (
-       @id, @title, @excerpt, @category, @author_name,
-       @published_at, @image, @image_alt, 0, @content
-     )`
-  ).run({
-    id: input.id,
-    title: input.title,
-    excerpt: input.excerpt,
-    category: input.category,
-    author_name: input.authorName,
-    published_at: input.publishedAt,
-    image: input.image,
-    image_alt: input.imageAlt,
-    content: input.content,
+export async function blogExists(id: string): Promise<boolean> {
+  const row = await prisma.blog.findUnique({
+    where: { id },
+    select: { id: true },
   });
-  return getBlogById(input.id)!;
+  return row !== null;
 }
 
-// Whitelist of updatable columns (API field -> SQL column).
-const UPDATABLE: Record<keyof UpdateBlogInput, string> = {
-  title: "title",
-  excerpt: "excerpt",
-  category: "category",
-  authorName: "author_name",
-  publishedAt: "published_at",
-  image: "image",
-  imageAlt: "image_alt",
-  content: "content",
-};
+export async function createBlog(input: CreateBlogInput): Promise<Blog> {
+  const row = await prisma.blog.create({
+    data: {
+      id: input.id,
+      title: input.title,
+      excerpt: input.excerpt,
+      category: input.category,
+      authorName: input.authorName,
+      publishedAt: input.publishedAt,
+      image: input.image,
+      imageAlt: input.imageAlt,
+      likes: 0,
+      content: input.content,
+    },
+  });
+  return toBlog(row);
+}
 
-export function updateBlog(id: string, patch: UpdateBlogInput): Blog | null {
-  const sets: string[] = [];
-  const params: Record<string, unknown> = { id };
+// Whitelist of updatable fields.
+const UPDATABLE_KEYS: (keyof UpdateBlogInput)[] = [
+  "title",
+  "excerpt",
+  "category",
+  "authorName",
+  "publishedAt",
+  "image",
+  "imageAlt",
+  "content",
+];
 
-  for (const key of Object.keys(UPDATABLE) as (keyof UpdateBlogInput)[]) {
-    if (patch[key] !== undefined) {
-      sets.push(`${UPDATABLE[key]} = @${key}`);
-      params[key] = patch[key];
+export async function updateBlog(
+  id: string,
+  patch: UpdateBlogInput,
+): Promise<Blog | null> {
+  const data: Prisma.BlogUpdateManyMutationInput = {};
+  for (const key of UPDATABLE_KEYS) {
+    const value = patch[key];
+    if (value !== undefined) {
+      data[key] = value;
     }
   }
 
-  if (sets.length > 0) {
-    const result = db
-      .prepare(`UPDATE blogs SET ${sets.join(", ")} WHERE id = @id`)
-      .run(params);
-    if (result.changes === 0) return null;
+  if (Object.keys(data).length > 0) {
+    const result = await prisma.blog.updateMany({ where: { id }, data });
+    if (result.count === 0) return null;
   }
   return getBlogById(id);
 }
 
-export function deleteBlog(id: string): boolean {
-  return db.prepare("DELETE FROM blogs WHERE id = ?").run(id).changes > 0;
+export async function deleteBlog(id: string): Promise<boolean> {
+  const result = await prisma.blog.deleteMany({ where: { id } });
+  return result.count > 0;
 }
 
 /* ----------------------------- public site ------------------------------ */
 
 /** Most-liked posts (sidebar on /blogs). */
-export function getTrendingBlogs(limit = 3): Blog[] {
-  const rows = db
-    .prepare(
-      `SELECT ${SELECT_COLUMNS} FROM blogs
-       ORDER BY likes DESC, published_at DESC
-       LIMIT ?`
-    )
-    .all(limit) as BlogRow[];
+export async function getTrendingBlogs(limit = 3): Promise<Blog[]> {
+  const rows = await prisma.blog.findMany({
+    orderBy: [{ likes: "desc" }, { publishedAt: "desc" }, { id: "desc" }],
+    take: limit,
+  });
   return rows.map(toBlog);
 }
 
 /** Same-category posts first, then the latest others to fill the list. */
-export function getRelatedBlogs(id: string, category: string, limit = 3): Blog[] {
-  const rows = db
-    .prepare(
-      `SELECT ${SELECT_COLUMNS} FROM blogs
-       WHERE id != ?
-       ORDER BY (category = ?) DESC, published_at DESC
-       LIMIT ?`
-    )
-    .all(id, category, limit) as BlogRow[];
-  return rows.map(toBlog);
+export async function getRelatedBlogs(
+  id: string,
+  category: string,
+  limit = 3,
+): Promise<Blog[]> {
+  const sameCategory = await prisma.blog.findMany({
+    where: { id: { not: id }, category },
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: limit,
+  });
+
+  const remaining = limit - sameCategory.length;
+  if (remaining <= 0) return sameCategory.map(toBlog);
+
+  const others = await prisma.blog.findMany({
+    where: { id: { not: id }, category: { not: category } },
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: remaining,
+  });
+
+  return [...sameCategory, ...others].map(toBlog);
 }
 
 /** delta is +1 (like) or -1 (unlike). Returns the new count, or null if the blog doesn't exist. */
-export function adjustLikes(id: string, delta: 1 | -1): number | null {
-  const result = db
-    .prepare("UPDATE blogs SET likes = MAX(likes + ?, 0) WHERE id = ?")
-    .run(delta, id);
-  if (result.changes === 0) return null;
-  const row = db.prepare("SELECT likes FROM blogs WHERE id = ?").get(id) as { likes: number };
-  return row.likes;
+export async function adjustLikes(
+  id: string,
+  delta: 1 | -1,
+): Promise<number | null> {
+  if (delta === 1) {
+    const result = await prisma.blog.updateMany({
+      where: { id },
+      data: { likes: { increment: 1 } },
+    });
+    if (result.count === 0) return null;
+  } else {
+    // Clamp at zero: only decrement when likes > 0.
+    await prisma.blog.updateMany({
+      where: { id, likes: { gt: 0 } },
+      data: { likes: { decrement: 1 } },
+    });
+  }
+
+  const row = await prisma.blog.findUnique({
+    where: { id },
+    select: { likes: true },
+  });
+  return row ? row.likes : null;
 }

@@ -2,8 +2,8 @@ import Link from "next/link";
 import DeleteBlogButton from "@/components/admin/DeleteBlogButton";
 import { getBlogs } from "@/lib/db/queries/blogs";
 
-export default function AdminBlogsPage() {
-  const blogs = getBlogs();
+export default async function AdminBlogsPage() {
+  const blogs = await getBlogs();
 
   return (
     <div className="space-y-6">

@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const initiative = getCsrInitiativeById(id);
+  const initiative = await getCsrInitiativeById(id);
   if (!initiative) {
     return NextResponse.json(
       { error: "CSR initiative not found" },
@@ -50,7 +50,7 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateCsrInitiative(id, parsed.data);
+  const updated = await updateCsrInitiative(id, parsed.data);
   if (!updated) {
     return NextResponse.json(
       { error: "CSR initiative not found" },
@@ -68,7 +68,7 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
-  const deleted = deleteCsrInitiative(id);
+  const deleted = await deleteCsrInitiative(id);
   if (!deleted) {
     return NextResponse.json(
       { error: "CSR initiative not found" },

@@ -18,7 +18,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  const projects = getProjects();
+  const projects = await getProjects();
   return NextResponse.json({ projects });
 }
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (projectExists(parsed.data.id)) {
+  if (await projectExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `A project with slug "${parsed.data.id}" already exists` },
       { status: 409 },
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
   const { globalPresence, ...projectData } = parsed.data;
 
-  const project = createProject({
+  const project = await createProject({
     ...projectData,
     countryId: globalPresence?.countryId ?? null,
     city: globalPresence?.city ?? null,

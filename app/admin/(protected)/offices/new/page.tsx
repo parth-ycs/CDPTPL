@@ -3,8 +3,8 @@ import OfficeForm from "@/components/admin/OfficeForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewOfficePage() {
-  const countries = getCountries();
+export default async function NewOfficePage() {
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

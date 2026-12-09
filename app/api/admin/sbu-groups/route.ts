@@ -18,7 +18,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ groups: getAllSBUGroups() });
+  return NextResponse.json({ groups: await getAllSBUGroups() });
 }
 
 export async function POST(request: Request) {
@@ -40,15 +40,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (sbuGroupExists(parsed.data.slug)) {
+  if (await sbuGroupExists(parsed.data.slug)) {
     return NextResponse.json(
       { error: `Group "${parsed.data.slug}" already exists` },
       { status: 409 },
     );
   }
 
-  const group = createSBUGroup(parsed.data);
+  const group = await createSBUGroup(parsed.data);
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${group.sbuSlug}`);
   revalidatePath(`/solutions/${group.slug}`);

@@ -21,7 +21,7 @@ export async function GET(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { slug } = await params;
-  const group = getSBUGroupBySlug(slug);
+  const group = await getSBUGroupBySlug(slug);
   if (!group) {
     return NextResponse.json({ error: "Group not found" }, { status: 404 });
   }
@@ -50,14 +50,18 @@ export async function PATCH(request: Request, { params }: Context) {
     );
   }
 
-  const updated = updateSBUGroup(slug, parsed.data);
+  const updated = await updateSBUGroup(slug, parsed.data);
   if (!updated) {
     return NextResponse.json({ error: "Group not found" }, { status: 404 });
   }
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${updated.sbuSlug}`);
   revalidatePath(`/solutions/${slug}`);
+  if (updated.slug !== slug) {
+    revalidatePath(`/solutions/${updated.slug}`);
+  }
 
   return NextResponse.json({ group: updated });
 }
@@ -67,13 +71,14 @@ export async function DELETE(_request: Request, { params }: Context) {
   if (unauthorized) return unauthorized;
 
   const { slug } = await params;
-  const existing = getSBUGroupBySlug(slug);
+  const existing = await getSBUGroupBySlug(slug);
   if (!existing) {
     return NextResponse.json({ error: "Group not found" }, { status: 404 });
   }
 
-  deleteSBUGroup(slug);
+  await deleteSBUGroup(slug);
 
+  revalidatePath("/", "layout");
   revalidatePath("/solutions");
   revalidatePath(`/solutions/${existing.sbuSlug}`);
   revalidatePath(`/solutions/${slug}`);

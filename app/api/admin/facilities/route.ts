@@ -19,7 +19,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ facilities: getFacilities() });
+  return NextResponse.json({ facilities: await getFacilities() });
 }
 
 export async function POST(request: Request) {
@@ -41,21 +41,21 @@ export async function POST(request: Request) {
     );
   }
 
-  if (facilityExists(parsed.data.id)) {
+  if (await facilityExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `A facility with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  if (!countryExists(parsed.data.countryId)) {
+  if (!(await countryExists(parsed.data.countryId))) {
     return NextResponse.json(
       { error: "Selected country does not exist" },
       { status: 400 },
     );
   }
 
-  const facility = createFacility(parsed.data);
+  const facility = await createFacility(parsed.data);
   revalidatePath("/global-presence");
 
   return NextResponse.json({ facility }, { status: 201 });

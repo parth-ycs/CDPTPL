@@ -6,8 +6,8 @@ import DeleteCsrButton from "@/components/admin/DeleteCsrButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminCsrPage() {
-  const initiatives = getCsrInitiatives();
+export default async function AdminCsrPage() {
+  const initiatives = await getCsrInitiatives();
 
   return (
     <div className="space-y-6">

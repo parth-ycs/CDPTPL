@@ -17,12 +17,12 @@ type Props = {
 
 export default async function EditProjectPage({ params }: Props) {
   const { id } = await params;
-  const project = getProjectById(id);
+  const project = await getProjectById(id);
 
   if (!project) notFound();
 
-  const categories = getProjectCategories();
-  const countries = getCountries();
+  const categories = await getProjectCategories();
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

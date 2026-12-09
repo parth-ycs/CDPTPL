@@ -6,8 +6,8 @@ import DeleteMediaButton from "@/components/admin/DeleteMediaButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminMediaPage() {
-  const items = getMediaItems();
+export default async function AdminMediaPage() {
+  const items = await getMediaItems();
 
   return (
     <div className="space-y-6">

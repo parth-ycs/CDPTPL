@@ -15,7 +15,7 @@ export async function GET() {
   const unauthorized = await requireAdminApi();
   if (unauthorized) return unauthorized;
 
-  return NextResponse.json({ initiatives: getCsrInitiatives() });
+  return NextResponse.json({ initiatives: await getCsrInitiatives() });
 }
 
 export async function POST(request: Request) {
@@ -37,14 +37,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (csrInitiativeExists(parsed.data.id)) {
+  if (await csrInitiativeExists(parsed.data.id)) {
     return NextResponse.json(
       { error: `A CSR initiative with ID "${parsed.data.id}" already exists` },
       { status: 409 },
     );
   }
 
-  const initiative = createCsrInitiative(parsed.data);
+  const initiative = await createCsrInitiative(parsed.data);
 
   revalidatePath("/csr");
 

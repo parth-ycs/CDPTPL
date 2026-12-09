@@ -10,10 +10,10 @@ export default async function EditOfficePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const office = getOfficeById(id);
+  const office = await getOfficeById(id);
   if (!office) notFound();
 
-  const countries = getCountries();
+  const countries = await getCountries();
 
   return (
     <div className="space-y-6">

@@ -6,8 +6,8 @@ import DeletePatentButton from "@/components/admin/DeletePatentButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPatentsPage() {
-  const patents = getPatents();
+export default async function AdminPatentsPage() {
+  const patents = await getPatents();
 
   return (
     <div className="space-y-6">

@@ -4,8 +4,8 @@ import DeleteResourceButton from "@/components/admin/DeleteResourceButton";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminFacilitiesPage() {
-  const facilities = getFacilities();
+export default async function AdminFacilitiesPage() {
+  const facilities = await getFacilities();
 
   return (
     <div className="space-y-6">

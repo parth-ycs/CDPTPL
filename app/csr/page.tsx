@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Creating meaningful impact through environmental responsibility, community participation and a commitment to a sustainable future.",
 };
 
-export default function CSRPage() {
-  const initiatives = getCsrInitiatives();
+export default async function CSRPage() {
+  const initiatives = await getCsrInitiatives();
   return <CSR initiatives={initiatives} />;
 }

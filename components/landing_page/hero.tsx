@@ -116,7 +116,7 @@ export default function Hero() {
         <video
           ref={videoRef}
           className="absolute inset-0 -z-20 h-full w-full object-cover"
-          src="/videos/CD%20WEBSITE%20VIDEO.mp4"
+          src="/videos/CD%20WEBSITE%20VIDEO%20new.mp4"
           poster="/images/landing-page/Chemdist-poster.jpg"
           autoPlay
           muted

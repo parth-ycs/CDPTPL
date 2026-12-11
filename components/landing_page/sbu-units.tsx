@@ -22,8 +22,7 @@ type Geometry = {
   corner: number;
 };
 
-const DARK = "#204890";
-const LIGHT = "#5088C0";
+const HEX_FILL = "#204890";
 
 const DESKTOP = geometry(340, 208, 6.5, 8);
 const MOBILE = geometry(168, 102, 3.5, 6);
@@ -243,7 +242,7 @@ export default function SbuUnitsSection({ sbus }: Props) {
                         ? "scale-[1.05] border-brand-blue bg-white text-[#102c59] shadow-md"
                         : "scale-100 border-slate-200 bg-white/70 text-[#102c59]/70"
                     }`}
-                    style={{ borderLeftWidth: 4, borderLeftColor: index % 2 === 0 ? DARK : LIGHT }}
+                    style={{ borderLeftWidth: 4, borderLeftColor: HEX_FILL }}
                   >
                     {FACETS[index]?.lines.join(" ")}
                   </Link>
@@ -305,19 +304,27 @@ function SbuBackdrop({
             "linear-gradient(90deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.62) 18%, rgba(238,244,251,0.32) 40%, rgba(255,255,255,0.1) 62%, transparent 82%)",
         }}
       />
+      {/* Brighten from hex vertical center toward the right edge */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(1200px 420px at 78% 42%, rgba(18,83,155,0.05), transparent 58%), radial-gradient(80% 70% at 50% 100%, rgba(255,255,255,0.28), transparent 70%)",
+            "linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.22) 58%, rgba(255,255,255,0.42) 74%, rgba(255,255,255,0.58) 100%)",
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(1200px 420px at 78% 42%, rgba(18,83,155,0.04), transparent 58%), radial-gradient(80% 70% at 50% 100%, rgba(255,255,255,0.28), transparent 70%)",
         }}
       />
       <div className="sbu-grain" />
       <style>{`
         .sbu-kenburns {
-          opacity: 0.58;
+          opacity: 0.62;
           transform: scale(1.06);
-          filter: saturate(0.82) contrast(0.96) brightness(1.12);
+          filter: saturate(0.9) contrast(0.98) brightness(1.26);
         }
         .sbu-kenburns-run {
           animation: sbuKenBurns 9s ease-in-out infinite alternate;
@@ -512,14 +519,14 @@ function BrandHex({
               style={{
                 transformBox: "view-box",
                 transformOrigin: `${(x / g.vw) * 100}% ${(y / g.vh) * 100}%`,
-                transform: `rotate(${mid}deg) scale(${on ? 1.22 : 0.78}, ${on ? 1.06 : 0.88}) rotate(${-mid}deg)`,
+                transform: `rotate(${mid}deg) scale(${on ? 1.22 : 0.88}, ${on ? 1.06 : 0.94}) rotate(${-mid}deg)`,
                 filter: on ? "drop-shadow(0 10px 18px rgba(7, 26, 49, 0.34)) brightness(1.14)" : "none",
                 transition: "transform 550ms cubic-bezier(0.22, 1, 0.36, 1), filter 550ms ease",
               }}
             >
               <path
                 d={segmentPath(g, index)}
-                fill={on ? (index % 2 === 0 ? DARK : LIGHT) : DARK}
+                fill={HEX_FILL}
                 stroke={on ? "rgba(255,255,255,0.92)" : "transparent"}
                 strokeWidth={on ? stroke : 0}
                 className="cursor-pointer"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { geoArea, geoMercator, geoPath } from "d3-geo";
@@ -217,14 +217,12 @@ function ProjectModal({
   onClose,
   onPointerOutside,
   onPointerInside,
-  sectionRef,
 }: {
   project: CountryProject;
   open: boolean;
   onClose: () => void;
   onPointerOutside: () => void;
   onPointerInside: () => void;
-  sectionRef: RefObject<HTMLElement | null>;
 }) {
   const [entered, setEntered] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -248,18 +246,16 @@ function ProjectModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // Close as soon as the pointer leaves the modal card itself.
   useEffect(() => {
     if (!open) return;
 
-    function isOverCardOrSection(x: number, y: number) {
-      return (
-        pointerInBox(dialogRef.current?.getBoundingClientRect(), x, y) ||
-        pointerInBox(sectionRef.current?.getBoundingClientRect(), x, y)
-      );
+    function isOverModal(x: number, y: number) {
+      return pointerInBox(dialogRef.current?.getBoundingClientRect(), x, y);
     }
 
     function onMove(event: PointerEvent) {
-      if (isOverCardOrSection(event.clientX, event.clientY)) onPointerInside();
+      if (isOverModal(event.clientX, event.clientY)) onPointerInside();
       else onPointerOutside();
     }
 
@@ -273,7 +269,7 @@ function ProjectModal({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerout", onLeave);
     };
-  }, [open, sectionRef, onPointerInside, onPointerOutside]);
+  }, [open, onPointerInside, onPointerOutside]);
 
   const shown = open && entered;
   const photoCount = project.gallery.length;
@@ -684,7 +680,7 @@ export default function FeaturedCountryProjects() {
                     type="button"
                     onMouseEnter={() => showProject(project.id)}
                     onClick={() => showProject(project.id)}
-                    className={`text-[1.35rem] font-medium leading-none transition-colors ${
+                    className={`cursor-pointer text-[1.35rem] font-medium leading-none transition-colors ${
                       on ? "text-white" : "text-brand-light/70 hover:text-white"
                     }`}
                     aria-pressed={on}
@@ -704,7 +700,6 @@ export default function FeaturedCountryProjects() {
           onClose={closeModal}
           onPointerOutside={scheduleClose}
           onPointerInside={cancelClose}
-          sectionRef={sectionRef}
         />
       ) : null}
     </section>

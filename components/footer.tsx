@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import Container from "./container";
+import FooterGlobe from "./footer-globe";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
@@ -88,21 +89,14 @@ const titleClass =
 export default function Footer() {
   return (
     <footer className="relative text-white">
-      <div className="relative">
-        <div className="absolute inset-0 overflow-hidden">
-          <Image
-            src="/images/footer/footer.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-[rgba(7,26,49,0.55)]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#041326]/30 via-transparent to-[#041326]/70" />
-        </div>
+      <div className="relative overflow-hidden bg-[#041326]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_0%,rgba(28,64,120,0.22),transparent_50%)]" />
+
+        {/* Earth + ship behind columns — only under the black-mark arc */}
+        <FooterGlobe />
 
         <Container className="relative z-10 !py-0">
-          <div className="grid lg:grid-cols-3">
+          <div className="grid pb-20 lg:grid-cols-3 lg:pb-24">
             <FooterColumn>
               <Link
                 href="/"
@@ -178,7 +172,6 @@ export default function Footer() {
             </FooterColumn>
           </div>
         </Container>
-
       </div>
 
       <div className="relative z-10 bg-[#5e8d9f] py-2">

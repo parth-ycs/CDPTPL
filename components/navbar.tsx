@@ -156,7 +156,7 @@ export default function Navbar({
           onClick={closeMobileMenu}
           className={`inline-flex shrink-0 items-center ${focusRing}`}
         >
-          <Logo />
+          <Logo light={dark} />
         </Link>
 
         {/* Desktop navigation */}

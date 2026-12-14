@@ -5,7 +5,7 @@ import { getRelatedBlogs } from "@/lib/db/queries/blogs";
 
 export default async function RelatedBlogs({ blog }: { blog: BlogPost }) {
   const { detail } = blogsPageData;
-  const related = await getRelatedBlogs(blog.id, blog.category, 3);
+  const related = await getRelatedBlogs(blog.id, 3);
 
   if (related.length === 0) return null;
 

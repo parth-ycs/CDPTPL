@@ -1,17 +1,12 @@
 export type NewsItem = {
   id: string;
-  category: string;
-  date: string;
   title: string;
   location: string;
   description: string;
   image: string;
-  href: string;
 };
 
-export type NewsItemRecord = NewsItem & {
-  displayOrder: number;
-};
+export type NewsItemRecord = NewsItem;
 
 export const newsPageData = {
   hero: {

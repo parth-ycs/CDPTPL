@@ -7,7 +7,7 @@ import {
   getSBUs,
 } from "@/lib/db/queries/solutions";
 import { solutionHref } from "@/data/sbus";
-import DeleteSolutionButton from "@/components/admin/DeleteSolutionButton";
+import DeleteSolutionButton from "@/components/admin/solutions/DeleteSolutionButton";
 
 export const dynamic = "force-dynamic";
 

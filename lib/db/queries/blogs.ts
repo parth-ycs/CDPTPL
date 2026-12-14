@@ -5,20 +5,19 @@ import prisma from "@/lib/db";
 import type { BlogPost } from "@/data/blogs";
 import type { CreateBlogInput, UpdateBlogInput } from "@/lib/validation/blogs";
 
-// The shape is defined once, in data/blogs.ts
 export type Blog = BlogPost;
 
 type BlogRow = {
   id: string;
   title: string;
   excerpt: string;
-  category: string;
-  authorName: string;
   publishedAt: string;
   image: string;
   imageAlt: string;
   likes: number;
+  isTrending: boolean;
   content: string;
+  createdAt: Date;
 };
 
 function toBlog(row: BlogRow): Blog {
@@ -26,19 +25,19 @@ function toBlog(row: BlogRow): Blog {
     id: row.id,
     title: row.title,
     excerpt: row.excerpt,
-    category: row.category,
-    author: { name: row.authorName },
     publishedAt: row.publishedAt,
     image: row.image,
     imageAlt: row.imageAlt,
     likes: row.likes,
+    isTrending: row.isTrending,
     content: row.content,
   };
 }
 
+/** Latest published blog first (tie-broken by upload time). */
 export async function getBlogs(): Promise<Blog[]> {
   const rows = await prisma.blog.findMany({
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
   });
   return rows.map(toBlog);
 }
@@ -46,15 +45,6 @@ export async function getBlogs(): Promise<Blog[]> {
 export async function getBlogById(id: string): Promise<Blog | null> {
   const row = await prisma.blog.findUnique({ where: { id } });
   return row ? toBlog(row) : null;
-}
-
-export async function getBlogCategories(): Promise<string[]> {
-  const rows = await prisma.blog.findMany({
-    select: { category: true },
-    distinct: ["category"],
-    orderBy: { category: "asc" },
-  });
-  return rows.map((r) => r.category);
 }
 
 export async function blogExists(id: string): Promise<boolean> {
@@ -71,27 +61,24 @@ export async function createBlog(input: CreateBlogInput): Promise<Blog> {
       id: input.id,
       title: input.title,
       excerpt: input.excerpt,
-      category: input.category,
-      authorName: input.authorName,
       publishedAt: input.publishedAt,
       image: input.image,
       imageAlt: input.imageAlt,
       likes: 0,
+      isTrending: input.isTrending ?? false,
       content: input.content,
     },
   });
   return toBlog(row);
 }
 
-// Whitelist of updatable fields.
 const UPDATABLE_KEYS: (keyof UpdateBlogInput)[] = [
   "title",
   "excerpt",
-  "category",
-  "authorName",
   "publishedAt",
   "image",
   "imageAlt",
+  "isTrending",
   "content",
 ];
 
@@ -103,7 +90,7 @@ export async function updateBlog(
   for (const key of UPDATABLE_KEYS) {
     const value = patch[key];
     if (value !== undefined) {
-      data[key] = value;
+      (data as Record<string, unknown>)[key] = value;
     }
   }
 
@@ -121,37 +108,27 @@ export async function deleteBlog(id: string): Promise<boolean> {
 
 /* ----------------------------- public site ------------------------------ */
 
-/** Most-liked posts (sidebar on /blogs). */
-export async function getTrendingBlogs(limit = 3): Promise<Blog[]> {
+/** Only blogs marked as trending, ordered by latest upload time. */
+export async function getTrendingBlogs(limit = 5): Promise<Blog[]> {
   const rows = await prisma.blog.findMany({
-    orderBy: [{ likes: "desc" }, { publishedAt: "desc" }, { id: "desc" }],
+    where: { isTrending: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit,
   });
   return rows.map(toBlog);
 }
 
-/** Same-category posts first, then the latest others to fill the list. */
+/** Latest posts excluding the current one. */
 export async function getRelatedBlogs(
   id: string,
-  category: string,
   limit = 3,
 ): Promise<Blog[]> {
-  const sameCategory = await prisma.blog.findMany({
-    where: { id: { not: id }, category },
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+  const rows = await prisma.blog.findMany({
+    where: { id: { not: id } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit,
   });
-
-  const remaining = limit - sameCategory.length;
-  if (remaining <= 0) return sameCategory.map(toBlog);
-
-  const others = await prisma.blog.findMany({
-    where: { id: { not: id }, category: { not: category } },
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: remaining,
-  });
-
-  return [...sameCategory, ...others].map(toBlog);
+  return rows.map(toBlog);
 }
 
 /** delta is +1 (like) or -1 (unlike). Returns the new count, or null if the blog doesn't exist. */
@@ -166,7 +143,6 @@ export async function adjustLikes(
     });
     if (result.count === 0) return null;
   } else {
-    // Clamp at zero: only decrement when likes > 0.
     await prisma.blog.updateMany({
       where: { id, likes: { gt: 0 } },
       data: { likes: { decrement: 1 } },

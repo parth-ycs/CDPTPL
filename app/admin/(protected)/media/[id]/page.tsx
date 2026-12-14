@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { getMediaItemById } from "@/lib/db/queries/media";
-import MediaForm from "@/components/admin/MediaForm";
+import MediaForm from "@/components/admin/media/MediaForm";
 
 export const dynamic = "force-dynamic";
 

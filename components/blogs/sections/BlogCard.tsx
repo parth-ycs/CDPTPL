@@ -85,9 +85,6 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
-            <span className="rounded-full bg-pale px-3 py-1 text-caption font-semibold text-brand-blue">
-              {blog.category}
-            </span>
             <span className="text-caption text-muted">{readTime}</span>
             <Stats blog={blog} />
           </div>
@@ -109,10 +106,6 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </div>
-
-        <p className="mb-2 text-caption font-semibold uppercase tracking-wider text-brand-blue">
-          {blog.category}
-        </p>
 
         <h3 className="font-heading text-h3 font-bold text-brand-deep transition-colors group-hover:text-brand-blue">
           {blog.title}
@@ -147,9 +140,6 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
         </p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="rounded-full bg-pale px-3 py-1 text-caption font-semibold text-brand-blue">
-            {blog.category}
-          </span>
           <span className="text-caption text-muted">{readTime}</span>
           <Stats blog={blog} />
         </div>

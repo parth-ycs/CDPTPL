@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { getEventById } from "@/lib/db/queries/events";
-import EventForm from "@/components/admin/EventForm";
+import EventForm from "@/components/admin/events/EventForm";
 
 export const dynamic = "force-dynamic";
 

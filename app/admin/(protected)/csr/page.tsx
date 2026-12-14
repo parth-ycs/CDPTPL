@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { getCsrInitiatives } from "@/lib/db/queries/csr";
-import DeleteCsrButton from "@/components/admin/DeleteCsrButton";
+import DeleteCsrButton from "@/components/admin/csr/DeleteCsrButton";
 
 export const dynamic = "force-dynamic";
 
@@ -80,12 +80,6 @@ export default async function AdminCsrPage() {
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-stone-700">
-                      {item.category}
-                    </td>
-                    <td className="px-4 py-3.5 text-stone-600">
-                      {item.location}
                     </td>
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-3">

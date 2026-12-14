@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { getEvents } from "@/lib/db/queries/events";
-import DeleteEventButton from "@/components/admin/DeleteEventButton";
+import DeleteEventButton from "@/components/admin/events/DeleteEventButton";
 
 export const dynamic = "force-dynamic";
 

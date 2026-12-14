@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import CsrForm from "@/components/admin/CsrForm";
+import CsrForm from "@/components/admin/csr/CsrForm";
 
 export const dynamic = "force-dynamic";
 

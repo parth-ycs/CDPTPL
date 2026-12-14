@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { getMediaItems } from "@/lib/db/queries/media";
-import DeleteMediaButton from "@/components/admin/DeleteMediaButton";
+import DeleteMediaButton from "@/components/admin/media/DeleteMediaButton";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +51,6 @@ export default async function AdminMediaPage() {
               <thead className="border-b border-stone-200 bg-stone-50 text-xs font-medium uppercase tracking-wider text-stone-500">
                 <tr>
                   <th className="px-4 py-3">Article</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Location</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -66,7 +64,7 @@ export default async function AdminMediaPage() {
                         <img
                           src={item.image}
                           alt={item.title}
-                          className="h-12 w-16 shrink-0 rounded border border-stone-200 object-cover bg-stone-100"
+                          className="h-12 w-16 shrink-0 rounded border border-stone-200 bg-stone-100 object-cover"
                         />
                         <div>
                           <div className="font-medium text-stone-900">
@@ -77,12 +75,6 @@ export default async function AdminMediaPage() {
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-stone-700">
-                      {item.category}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-stone-700">
-                      {item.date}
                     </td>
                     <td className="px-4 py-3.5 text-stone-600">
                       {item.location}

@@ -21,7 +21,7 @@ export default function TrendingBlogs({ blogs }: { blogs: BlogPost[] }) {
 
               <span className="block">
                 <span className="mb-1 block text-caption text-muted">
-                  {blog.author.name} · {formatBlogDate(blog.publishedAt)}
+                  {formatBlogDate(blog.publishedAt)}
                 </span>
                 <span className="block font-heading text-small font-bold leading-snug text-brand-deep transition-colors group-hover:text-brand-blue">
                   {blog.title}

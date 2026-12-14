@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { getSBUGroupBySlug, getSBUs } from "@/lib/db/queries/solutions";
-import SbuGroupForm from "@/components/admin/SbuGroupForm";
+import SbuGroupForm from "@/components/admin/solutions/SbuGroupForm";
 
 export const dynamic = "force-dynamic";
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { getAllSBUGroups, getSBUs } from "@/lib/db/queries/solutions";
-import SolutionForm from "@/components/admin/SolutionForm";
+import SolutionForm from "@/components/admin/solutions/SolutionForm";
 
 export const dynamic = "force-dynamic";
 

@@ -1,8 +1,14 @@
 import { notFound } from "next/navigation";
-import BlogForm from "@/components/admin/BlogForm";
-import { getBlogById, getBlogCategories } from "@/lib/db/queries/blogs";
+import BlogForm from "@/components/admin/blog/BlogForm";
+import { getBlogById } from "@/lib/db/queries/blogs";
 
-export default async function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {
+export const dynamic = "force-dynamic";
+
+export default async function EditBlogPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const blog = await getBlogById(id);
   if (!blog) notFound();
@@ -10,7 +16,7 @@ export default async function EditBlogPage({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Edit blog</h1>
-      <BlogForm mode="edit" blog={blog} categories={await getBlogCategories()} />
+      <BlogForm mode="edit" blog={blog} />
     </div>
   );
 }

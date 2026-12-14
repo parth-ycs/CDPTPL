@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { getCsrInitiativeById } from "@/lib/db/queries/csr";
-import CsrForm from "@/components/admin/CsrForm";
+import CsrForm from "@/components/admin/csr/CsrForm";
 
 export const dynamic = "force-dynamic";
 

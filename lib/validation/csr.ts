@@ -4,12 +4,9 @@ const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const baseCsrFields = {
   title: z.string().trim().min(1, "Title is required").max(200),
-  category: z.string().trim().min(1, "Category is required").max(100),
-  location: z.string().trim().min(1, "Location is required").max(150),
   description: z.string().trim().min(1, "Description is required"),
   image: z.string().trim().min(1, "Image is required"),
   imageAlt: z.string().trim().min(1, "Image alt text is required"),
-  displayOrder: z.number().int().default(0),
 };
 
 export const createCsrSchema = z

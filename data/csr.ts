@@ -1,16 +1,12 @@
 export interface CSRInitiative {
   id: string;
   title: string;
-  category: string;
-  location: string;
   description: string;
   image: string;
   imageAlt: string;
 }
 
-export type CSRInitiativeRecord = CSRInitiative & {
-  displayOrder: number;
-};
+export type CSRInitiativeRecord = CSRInitiative;
 
 export const csrPageData = {
   hero: {

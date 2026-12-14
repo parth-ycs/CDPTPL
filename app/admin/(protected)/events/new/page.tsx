@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import EventForm from "@/components/admin/EventForm";
+import EventForm from "@/components/admin/events/EventForm";
 
 export const dynamic = "force-dynamic";
 

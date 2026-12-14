@@ -6,6 +6,11 @@ import { getEventsCount } from "@/lib/db/queries/events";
 import { getCsrInitiativesCount } from "@/lib/db/queries/csr";
 import { getMediaItemsCount } from "@/lib/db/queries/media";
 import { getPatentsCount } from "@/lib/db/queries/patents";
+import {
+  getCountries,
+  getFacilities,
+  getOffices,
+} from "@/lib/db/queries/global-presence";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +22,9 @@ export default async function DashboardPage() {
   const csrCount = await getCsrInitiativesCount();
   const mediaCount = await getMediaItemsCount();
   const patentCount = await getPatentsCount();
-
+  const officeCount = (await getOffices()).length;
+  const facilityCount = (await getFacilities()).length;
+  const countryCount = (await getCountries()).length;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
@@ -77,6 +84,30 @@ export default async function DashboardPage() {
         >
           <div className="text-3xl font-semibold">{patentCount}</div>
           <div className="mt-1 text-sm text-stone-600">Patents</div>
+        </Link>
+
+        <Link
+          href="/admin/offices"
+          className="block w-56 rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400"
+        >
+          <div className="text-3xl font-semibold">{officeCount}</div>
+          <div className="mt-1 text-sm text-stone-600">Offices</div>
+        </Link>
+
+        <Link
+          href="/admin/facilities"
+          className="block w-56 rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400"
+        >
+          <div className="text-3xl font-semibold">{facilityCount}</div>
+          <div className="mt-1 text-sm text-stone-600">Facilities</div>
+        </Link>
+
+        <Link
+          href="/admin/countries"
+          className="block w-56 rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400"
+        >
+          <div className="text-3xl font-semibold">{countryCount}</div>
+          <div className="mt-1 text-sm text-stone-600">Global Countries</div>
         </Link>
       </div>
     </div>

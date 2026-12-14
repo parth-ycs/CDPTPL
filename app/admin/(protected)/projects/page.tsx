@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 
 import { getProjects } from "@/lib/db/queries/projects";
 import { getProjectCategory, getProjectHref } from "@/data/projects/projects";
-import DeleteProjectButton from "@/components/admin/DeleteProjectButton";
+import DeleteProjectButton from "@/components/admin/projects/DeleteProjectButton";
 
 export const dynamic = "force-dynamic";
 

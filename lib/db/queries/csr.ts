@@ -8,30 +8,25 @@ export type { CSRInitiative, CSRInitiativeRecord };
 type CsrRow = {
   id: string;
   title: string;
-  category: string;
-  location: string;
   description: string;
   image: string;
   imageAlt: string;
-  displayOrder: number;
+  createdAt: Date;
 };
 
 function toCsrRecord(row: CsrRow): CSRInitiativeRecord {
   return {
     id: row.id,
     title: row.title,
-    category: row.category,
-    location: row.location,
     description: row.description,
     image: row.image,
     imageAlt: row.imageAlt,
-    displayOrder: row.displayOrder,
   };
 }
 
 export async function getCsrInitiatives(): Promise<CSRInitiativeRecord[]> {
   const rows = await prisma.csrInitiative.findMany({
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
   return rows.map(toCsrRecord);
 }
@@ -58,23 +53,17 @@ export async function csrInitiativeExists(id: string): Promise<boolean> {
 export async function createCsrInitiative(data: {
   id: string;
   title: string;
-  category: string;
-  location: string;
   description: string;
   image: string;
   imageAlt: string;
-  displayOrder?: number;
 }): Promise<CSRInitiativeRecord> {
   const row = await prisma.csrInitiative.create({
     data: {
       id: data.id,
       title: data.title,
-      category: data.category,
-      location: data.location,
       description: data.description,
       image: data.image,
       imageAlt: data.imageAlt,
-      displayOrder: data.displayOrder ?? 0,
     },
   });
   return toCsrRecord(row);
@@ -84,24 +73,16 @@ export async function updateCsrInitiative(
   id: string,
   patch: Partial<{
     title: string;
-    category: string;
-    location: string;
     description: string;
     image: string;
     imageAlt: string;
-    displayOrder: number;
   }>,
 ): Promise<CSRInitiativeRecord | null> {
   const data = {
     ...(patch.title !== undefined && { title: patch.title }),
-    ...(patch.category !== undefined && { category: patch.category }),
-    ...(patch.location !== undefined && { location: patch.location }),
     ...(patch.description !== undefined && { description: patch.description }),
     ...(patch.image !== undefined && { image: patch.image }),
     ...(patch.imageAlt !== undefined && { imageAlt: patch.imageAlt }),
-    ...(patch.displayOrder !== undefined && {
-      displayOrder: patch.displayOrder,
-    }),
   };
 
   if (Object.keys(data).length === 0) return getCsrInitiativeById(id);

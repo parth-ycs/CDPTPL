@@ -7,7 +7,7 @@ import {
   getSBUs,
   getSolutionById,
 } from "@/lib/db/queries/solutions";
-import SolutionForm from "@/components/admin/SolutionForm";
+import SolutionForm from "@/components/admin/solutions/SolutionForm";
 
 export const dynamic = "force-dynamic";
 

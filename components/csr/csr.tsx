@@ -44,17 +44,7 @@ function InitiativeCard({
           isReversed ? "md:order-1" : "md:order-2"
         }`}
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-caption font-semibold uppercase tracking-[0.16em] text-brand-blue">
-            {item.category}
-          </span>
-
-          <span className="h-1 w-1 rounded-full bg-muted" />
-
-          <span className="text-small text-muted">{item.location}</span>
-        </div>
-
-        <h3 className="mt-5 max-w-xl font-heading text-h2 font-bold tracking-tight text-brand-deep">
+        <h3 className="max-w-xl font-heading text-h2 font-bold tracking-tight text-brand-deep">
           {item.title}
         </h3>
 

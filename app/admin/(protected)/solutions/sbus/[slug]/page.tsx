@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { getSBU } from "@/lib/db/queries/solutions";
-import SbuForm from "@/components/admin/SbuForm";
+import SbuForm from "@/components/admin/solutions/SbuForm";
 
 export const dynamic = "force-dynamic";
 

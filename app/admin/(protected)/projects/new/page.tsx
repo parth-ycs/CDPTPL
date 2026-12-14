@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { getProjectCategories } from "@/lib/db/queries/projects";
 import { getCountries } from "@/lib/db/queries/global-presence";
-import ProjectForm from "@/components/admin/ProjectForm";
+import ProjectForm from "@/components/admin/projects/ProjectForm";
 
 export const dynamic = "force-dynamic";
 

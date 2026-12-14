@@ -78,11 +78,6 @@ export function buildNavigationItems(sbus: SBU[]): NavigationItem[] {
           children: [],
         },
         {
-          label: "Awards and Recognition",
-          href: "/awards",
-          children: [],
-        },
-        {
           label: "Research and Development",
           href: "/research-development",
           children: [],

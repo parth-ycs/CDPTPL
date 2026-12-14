@@ -9,20 +9,19 @@ datasource db {
 }
 
 model Blog {
-  id          String @id
+  id          String   @id
   title       String
   excerpt     String
-  category    String
-  authorName  String @map("author_name")
-  publishedAt String @map("published_at")
+  publishedAt String   @map("published_at")
   image       String
-  imageAlt    String @map("image_alt")
-  likes       Int    @default(0)
+  imageAlt    String   @map("image_alt")
+  likes       Int      @default(0)
+  isTrending  Boolean  @default(false) @map("is_trending")
   content     String
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  @@index([publishedAt], map: "idx_blogs_published_at")
-  @@index([category], map: "idx_blogs_category")
-
+  @@index([createdAt], map: "idx_blogs_created_at")
+  @@index([isTrending], map: "idx_blogs_is_trending")
   @@map("blogs")
 }
 
@@ -103,32 +102,29 @@ model Event {
 }
 
 model CsrInitiative {
-  id           String @id
-  title        String
-  category     String
-  location     String
-  description  String
-  image        String
-  imageAlt     String @map("image_alt")
-  displayOrder Int    @default(0) @map("display_order")
+  id          String   @id
+  title       String
+  description String
+  image       String
+  imageAlt    String   @map("image_alt")
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  @@index([displayOrder], map: "idx_csr_initiatives_display_order")
+  @@index([createdAt], map: "idx_csr_initiatives_created_at")
   @@map("csr_initiatives")
 }
-model MediaItem {
-  id           String @id
-  category     String
-  date         String
-  title        String
-  location     String
-  description  String
-  image        String
-  href         String @default("#enquiry")
-  displayOrder Int    @default(0) @map("display_order")
 
-  @@index([displayOrder], map: "idx_media_items_display_order")
+model MediaItem {
+  id          String   @id
+  title       String
+  location    String
+  description String
+  image       String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt], map: "idx_media_items_created_at")
   @@map("media_items")
 }
+
 model Patent {
   id                String  @id
   title             String

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
 
 import { getAllSBUGroups, getSBUs } from "@/lib/db/queries/solutions";
-import DeleteSbuGroupButton from "@/components/admin/DeleteSbuGroupButton";
+import DeleteSbuGroupButton from "@/components/admin/solutions/DeleteSbuGroupButton";
 
 export const dynamic = "force-dynamic";
 

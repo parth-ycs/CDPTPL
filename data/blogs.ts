@@ -7,19 +7,17 @@ export interface BlogAuthor {
 }
 
 /** A blog post as stored in SQLite (see lib/db/queries/blogs.ts). */
-export interface BlogPost {
-  id: string; // used as the URL slug: /blogs/[id]
+export type BlogPost = {
+  id: string;
   title: string;
   excerpt: string;
-  category: string;
-  author: BlogAuthor;
-  publishedAt: string; // ISO date
+  publishedAt: string;
   image: string;
   imageAlt: string;
   likes: number;
-  /** Markdown (GitHub-flavoured). Rendered by components/blogs/sections/BlogMarkdown */
+  isTrending: boolean;
   content: string;
-}
+};
 
 export interface BlogComment {
   id: string;

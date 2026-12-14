@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import MediaForm from "@/components/admin/MediaForm";
+import MediaForm from "@/components/admin/media/MediaForm";
 
 export const dynamic = "force-dynamic";
 

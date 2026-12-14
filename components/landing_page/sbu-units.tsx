@@ -4,6 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Atom,
+  Droplets,
+  Factory,
+  Layers,
+  Leaf,
+  Settings2,
+  type LucideIcon,
+} from "lucide-react";
 
 import Container from "@/components/container";
 import type { SBUListItem } from "@/data/sbus";
@@ -22,32 +31,22 @@ type Geometry = {
   corner: number;
 };
 
-const HEX_FILL = "#204890";
-
-const DESKTOP = geometry(340, 208, 6.5, 8);
-const MOBILE = geometry(168, 102, 3.5, 6);
-
-const SBU_BACKGROUNDS: Record<string, string> = {
-  "process-equipment-separation": "/images/solutions/sbu1/hero/image.png",
-  "process-plants-and-epc": "/images/solutions/sbu2/hero/image.png",
-  "green-process-technologies": "/images/solutions/sbu3/hero/image.png",
-  "membranes-and-advanced-separation": "/images/solutions/sbu4/hero/image.png",
-  "hydrogen-and-new-energy": "/images/solutions/sbu5/hero/image.png",
-  "water-and-wastewater-treatment": "/images/solutions/sbu6/hero/image.png",
-};
-
-function backgroundOf(unit: SBUListItem) {
-  return unit.image || SBU_BACKGROUNDS[unit.slug] || "/images/landing-page/Industry.jpeg";
-}
+const DESKTOP = geometry(352, 214, 12, 10);
+const MOBILE = geometry(168, 102, 7, 6);
 
 /** Clockwise from the top-left edge, matching the brand diagram. */
-const FACETS: Array<{ slug: string; lines: [string, string]; rotate: number }> = [
-  { slug: "process-equipment-separation", lines: ["Process Equipment", "& Separation"], rotate: -30 },
-  { slug: "process-plants-and-epc", lines: ["Process Plants", "& EPC"], rotate: 30 },
-  { slug: "green-process-technologies", lines: ["Green Process", "Technologies"], rotate: -90 },
-  { slug: "membranes-and-advanced-separation", lines: ["Membranes &", "Advanced Separation"], rotate: -30 },
-  { slug: "hydrogen-and-new-energy", lines: ["Hydrogen &", "New Energy"], rotate: 30 },
-  { slug: "water-and-wastewater-treatment", lines: ["Water &", "Wastewater"], rotate: 90 },
+const FACETS: Array<{
+  slug: string;
+  lines: [string, string];
+  rotate: number;
+  Icon: LucideIcon;
+}> = [
+  { slug: "process-equipment-separation", lines: ["Process Equipment", "& Separation"], rotate: -30, Icon: Settings2 },
+  { slug: "process-plants-and-epc", lines: ["Process Plants", "& EPC"], rotate: 30, Icon: Factory },
+  { slug: "green-process-technologies", lines: ["Green Process", "Technologies"], rotate: -90, Icon: Leaf },
+  { slug: "membranes-and-advanced-separation", lines: ["Membranes &", "Advanced Separation"], rotate: -30, Icon: Layers },
+  { slug: "hydrogen-and-new-energy", lines: ["Hydrogen &", "New Energy"], rotate: 30, Icon: Atom },
+  { slug: "water-and-wastewater-treatment", lines: ["Water &", "Wastewater"], rotate: 90, Icon: Droplets },
 ];
 
 /** Outer-edge start/end angles, degrees, clockwise. 0° = east, increasing clockwise in SVG. */
@@ -123,6 +122,18 @@ function segmentPath(g: Geometry, edge: number) {
   return roundedPath(segmentCorners(g, edge), g.corner);
 }
 
+/** Same perpendicular gutter as the seams between the six outer boxes. */
+function innerHexRadius(g: Geometry) {
+  return g.rIn - (g.gap * 2) / Math.sqrt(3);
+}
+
+function innerHexPath(g: Geometry) {
+  const verts: Point[] = [270, 330, 30, 90, 150, 210].map((deg) =>
+    polar(g, innerHexRadius(g), deg),
+  );
+  return roundedPath(verts, g.corner);
+}
+
 /** Area center of the facet, so the label sits in the middle of the box. */
 function segmentCenter(g: Geometry, edge: number): Point {
   const corners = segmentCorners(g, edge);
@@ -186,24 +197,23 @@ export default function SbuUnitsSection({ sbus }: Props) {
     <section
       id="business-units"
       aria-labelledby="sbu-heading"
-      className="relative isolate overflow-hidden bg-[#eef4fb] text-[#102c59]"
+      className="relative isolate flex min-h-[calc(100svh-88px)] items-center overflow-hidden bg-[#061018] text-white"
     >
-      <SbuBackdrop units={units} activeSlug={activeUnit.slug} />
-      <MoleculeField />
+      <SbuBackdrop />
 
-      <Container className="relative z-10 py-14 md:py-20 lg:py-24">
+      <Container className="relative z-10 w-full py-10 md:py-12 lg:py-14">
         <h2
           id="sbu-heading"
-          className="section-heading mb-8 text-left text-[clamp(1.85rem,3.2vw,3.25rem)] sm:mb-10 lg:mb-12"
+          className="section-heading mb-8 text-left text-[clamp(1.85rem,3.2vw,3.25rem)] text-white sm:mb-10 lg:mb-12"
         >
-          Strategic <span className="text-brand-blue">Business Units</span>
+          Strategic Business Units
         </h2>
 
         <div
-          className="flex flex-col items-center gap-8"
+          className="flex flex-col items-center gap-5"
           onMouseLeave={() => setPaused(false)}
         >
-          <div className="relative hidden w-full max-w-[500px] lg:block">
+          <div className="sbu-hex-stage relative hidden w-full max-w-[460px] lg:block">
             <BrandHex
               g={DESKTOP}
               units={units}
@@ -214,7 +224,7 @@ export default function SbuUnitsSection({ sbus }: Props) {
               }}
             />
           </div>
-          <div className="relative w-[min(76vw,280px)] lg:hidden">
+          <div className="sbu-hex-stage relative w-[min(72vw,260px)] lg:hidden">
             <BrandHex
               g={MOBILE}
               units={units}
@@ -225,6 +235,10 @@ export default function SbuUnitsSection({ sbus }: Props) {
               }}
             />
           </div>
+
+          <p className="min-h-[1.4rem] text-center text-[12px] font-medium tracking-[0.22em] text-white/75">
+            {activeUnit.name}
+          </p>
 
           <ol className="grid w-full max-w-[760px] grid-cols-2 gap-2 sm:grid-cols-3 lg:hidden">
             {units.map((unit, index) => {
@@ -237,12 +251,11 @@ export default function SbuUnitsSection({ sbus }: Props) {
                       setActiveSlug(unit.slug);
                       setPaused(true);
                     }}
-                    className={`flex h-full items-center rounded-lg border px-3 py-2.5 text-xs font-semibold leading-snug transition duration-500 ${
+                    className={`flex h-full items-center rounded-lg border px-3 py-2.5 text-xs font-semibold leading-snug backdrop-blur-md transition duration-500 ${
                       on
-                        ? "scale-[1.05] border-brand-blue bg-white text-[#102c59] shadow-md"
-                        : "scale-100 border-slate-200 bg-white/70 text-[#102c59]/70"
+                        ? "scale-[1.03] border-white/70 bg-white/22 text-white shadow-[0_0_18px_rgba(158,200,255,0.35)]"
+                        : "scale-100 border-white/20 bg-white/8 text-white/75"
                     }`}
-                    style={{ borderLeftWidth: 4, borderLeftColor: HEX_FILL }}
                   >
                     {FACETS[index]?.lines.join(" ")}
                   </Link>
@@ -256,223 +269,66 @@ export default function SbuUnitsSection({ sbus }: Props) {
   );
 }
 
-function SbuBackdrop({
-  units,
-  activeSlug,
-}: {
-  units: SBUListItem[];
-  activeSlug: string;
-}) {
+function SbuBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <Image
-        src="/images/landing-page/Industry.jpeg"
+        src="/images/landing-page/sbu-night-plant.jpg"
         alt=""
         fill
         sizes="100vw"
-        className="object-cover object-[80%_center] opacity-15"
+        className="sbu-night-plate object-cover object-[48%_58%]"
+        priority
       />
-      {units.map((unit) => {
-        const on = unit.slug === activeSlug;
-        return (
-          <div
-            key={unit.slug}
-            className={`absolute inset-0 overflow-hidden transition-opacity duration-[1100ms] ease-out ${
-              on ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <Image
-              src={backgroundOf(unit)}
-              alt=""
-              fill
-              sizes="100vw"
-              className={`sbu-kenburns object-cover object-[80%_center] ${on ? "sbu-kenburns-run" : ""}`}
-            />
-          </div>
-        );
-      })}
 
-      <div className="sbu-orb sbu-orb-a" />
-      <div className="sbu-orb sbu-orb-b" />
-      <div className="sbu-orb sbu-orb-c" />
-      <div className="sbu-sheen" />
-      <div className="absolute inset-0 bg-white/12" />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.62) 18%, rgba(238,244,251,0.32) 40%, rgba(255,255,255,0.1) 62%, transparent 82%)",
-        }}
-      />
-      {/* Brighten from hex vertical center toward the right edge */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.22) 58%, rgba(255,255,255,0.42) 74%, rgba(255,255,255,0.58) 100%)",
+            "linear-gradient(180deg, rgba(4,12,24,0.42) 0%, rgba(4,12,24,0.08) 28%, rgba(4,12,24,0.05) 62%, rgba(2,8,18,0.58) 100%)",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(1200px 420px at 78% 42%, rgba(18,83,155,0.04), transparent 58%), radial-gradient(80% 70% at 50% 100%, rgba(255,255,255,0.28), transparent 70%)",
+            "radial-gradient(62% 58% at 50% 48%, transparent 18%, rgba(3,10,22,0.42) 100%)",
         }}
       />
       <div className="sbu-grain" />
       <style>{`
-        .sbu-kenburns {
-          opacity: 0.62;
-          transform: scale(1.06);
-          filter: saturate(0.9) contrast(0.98) brightness(1.26);
+        .sbu-night-plate {
+          transform: scale(1.08);
+          animation: sbuNightDrift 22s ease-in-out infinite alternate;
+          filter: saturate(1.12) contrast(1.08) brightness(0.92);
         }
-        .sbu-kenburns-run {
-          animation: sbuKenBurns 9s ease-in-out infinite alternate;
+        @keyframes sbuNightDrift {
+          from { transform: scale(1.08) translate3d(0, 0, 0); }
+          to { transform: scale(1.16) translate3d(-1.4%, -1.1%, 0); }
         }
-        @keyframes sbuKenBurns {
-          from { transform: scale(1.06) translate3d(0, 0, 0); }
-          to { transform: scale(1.14) translate3d(-1.6%, -1%, 0); }
+        .sbu-hex-stage {
+          animation: sbuHexFloat 7.5s ease-in-out infinite;
+          filter: drop-shadow(0 28px 48px rgba(0, 12, 36, 0.45));
         }
-        .sbu-orb {
-          position: absolute;
-          border-radius: 999px;
-          filter: blur(48px);
-        }
-        .sbu-orb-a {
-          right: 6%;
-          top: 8%;
-          width: 340px;
-          height: 340px;
-          background: rgba(201, 224, 255, 0.55);
-          animation: sbuOrbA 16s ease-in-out infinite;
-        }
-        .sbu-orb-b {
-          right: 22%;
-          bottom: 6%;
-          width: 280px;
-          height: 280px;
-          background: rgba(255, 255, 255, 0.7);
-          animation: sbuOrbB 18s ease-in-out infinite;
-        }
-        .sbu-orb-c {
-          left: 38%;
-          top: 18%;
-          width: 180px;
-          height: 180px;
-          background: rgba(18, 83, 155, 0.08);
-          animation: sbuOrbA 22s ease-in-out infinite reverse;
-        }
-        @keyframes sbuOrbA {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(-40px, 28px, 0) scale(1.12); }
-        }
-        @keyframes sbuOrbB {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(36px, -24px, 0) scale(1.08); }
-        }
-        .sbu-sheen {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.22) 50%, transparent 58%);
-          background-size: 220% 100%;
-          animation: sbuSheen 11s ease-in-out infinite;
-        }
-        @keyframes sbuSheen {
-          0%, 100% { background-position: 120% 0; opacity: 0.15; }
-          50% { background-position: -20% 0; opacity: 0.4; }
+        @keyframes sbuHexFloat {
+          0%, 100% { transform: translate3d(0, 0, 0); }
+          50% { transform: translate3d(0, -8px, 0); }
         }
         .sbu-grain {
           position: absolute;
           inset: 0;
-          opacity: 0.045;
-          mix-blend-mode: multiply;
-          background-image: radial-gradient(#102c59 0.6px, transparent 0.6px);
+          opacity: 0.06;
+          mix-blend-mode: overlay;
+          background-image: radial-gradient(#000 0.55px, transparent 0.55px);
           background-size: 3px 3px;
         }
         @media (prefers-reduced-motion: reduce) {
-          .sbu-kenburns-run, .sbu-orb-a, .sbu-orb-b, .sbu-orb-c, .sbu-sheen {
+          .sbu-night-plate, .sbu-hex-stage {
             animation: none !important;
           }
         }
       `}</style>
     </div>
-  );
-}
-
-const DRIFTING_MOLECULES = [
-  { left: "4%", top: "22%", size: 78, delay: "0s", duration: "14s", x: 70, y: -18, opacity: 0.78 },
-  { left: "22%", top: "18%", size: 52, delay: "-3s", duration: "12s", x: -54, y: 36, opacity: 0.58 },
-  { left: "14%", top: "58%", size: 96, delay: "-6s", duration: "16s", x: 46, y: -36, opacity: 0.7 },
-  { left: "34%", top: "42%", size: 44, delay: "-2s", duration: "11s", x: -40, y: -20, opacity: 0.5 },
-  { left: "8%", top: "78%", size: 60, delay: "-8s", duration: "15s", x: 58, y: -24, opacity: 0.62 },
-  { left: "40%", top: "70%", size: 70, delay: "-4s", duration: "13s", x: -62, y: -40, opacity: 0.46 },
-  { left: "28%", top: "84%", size: 40, delay: "-9s", duration: "12s", x: 36, y: -28, opacity: 0.52 },
-] as const;
-
-function MoleculeField() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute bottom-0 left-0 top-[8.75rem] z-[1] w-[72%] overflow-hidden lg:top-[11rem]"
-      style={{
-        maskImage:
-          "linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0.65) 58%, transparent 100%)",
-        WebkitMaskImage:
-          "linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0.65) 58%, transparent 100%)",
-      }}
-    >
-      {DRIFTING_MOLECULES.map((molecule, index) => (
-        <div
-          key={`molecule-${index}`}
-          className="sbu-molecule absolute"
-          style={{
-            left: molecule.left,
-            top: molecule.top,
-            width: molecule.size,
-            height: molecule.size,
-            opacity: molecule.opacity,
-            animation: `sbuDrift${index} ${molecule.duration} ease-in-out ${molecule.delay} infinite`,
-          }}
-        >
-          <MoleculeGlyph accent={index % 3 === 0} />
-        </div>
-      ))}
-      <style>{`
-        ${DRIFTING_MOLECULES.map(
-          (molecule, index) => `
-            @keyframes sbuDrift${index} {
-              0% { transform: translate3d(0, 0, 0); }
-              50% { transform: translate3d(${molecule.x}px, ${molecule.y}px, 0); }
-              100% { transform: translate3d(0, 0, 0); }
-            }
-          `,
-        ).join("")}
-        @keyframes sbuMoleculeSpin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .sbu-molecule svg {
-          animation: sbuMoleculeSpin 22s linear infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .sbu-molecule, .sbu-molecule svg { animation: none !important; }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-function MoleculeGlyph({ accent }: { accent: boolean }) {
-  return (
-    <svg viewBox="-28 -28 56 56" className="h-full w-full" aria-hidden="true">
-      <line x1="0" y1="0" x2="-16" y2="-8" stroke="#8eb6e8" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="0" y1="0" x2="14" y2="-10" stroke="#8eb6e8" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="0" y1="0" x2="6" y2="16" stroke="#8eb6e8" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="0" cy="0" r="6.2" fill="#12539b" />
-      <circle cx="-16" cy="-8" r="4.4" fill="#4f95e3" />
-      <circle cx="14" cy="-10" r="3.6" fill={accent ? "#ed1c24" : "#9ec4f5"} />
-      <circle cx="6" cy="16" r="4.1" fill="#d7e8ff" />
-    </svg>
   );
 }
 
@@ -488,12 +344,18 @@ function BrandHex({
   onActivate: (slug: string) => void;
 }) {
   const router = useRouter();
-  const logoWidth = ((Math.sqrt(3) * g.rIn * 0.58) / g.vw) * 100;
+  const logoWidth = ((Math.sqrt(3) * innerHexRadius(g) * 0.58) / g.vw) * 100;
   const facets = FACETS.map((facet, index) => ({ facet, index })).sort((a, b) => {
     const aOn = a.facet.slug === activeSlug ? 1 : 0;
     const bOn = b.facet.slug === activeSlug ? 1 : 0;
     return aOn - bOn;
   });
+
+  const filterId = `sbu-glass-${Math.round(g.vw)}`;
+  const glassId = `sbu-fill-${Math.round(g.vw)}`;
+  const glassOnId = `sbu-fill-on-${Math.round(g.vw)}`;
+  const innerGlassId = `sbu-inner-${Math.round(g.vw)}`;
+  const desktop = g.rOut > 250;
 
   return (
     <div className="relative mx-auto w-full" style={{ aspectRatio: `${g.vw} / ${g.vh}` }}>
@@ -503,34 +365,69 @@ function BrandHex({
         role="img"
         aria-label="Chemdist strategic business units"
       >
+        <defs>
+          <linearGradient id={glassId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
+            <stop offset="48%" stopColor="#d7ecff" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#9ec8ff" stopOpacity="0.12" />
+          </linearGradient>
+          <linearGradient id={glassOnId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
+            <stop offset="50%" stopColor="#e8f4ff" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#b9dcff" stopOpacity="0.26" />
+          </linearGradient>
+          <linearGradient id={innerGlassId} x1="0.15" y1="0" x2="0.85" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
+            <stop offset="42%" stopColor="#edf6ff" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#cfe6ff" stopOpacity="0.2" />
+          </linearGradient>
+          <filter
+            id={filterId}
+            x="-35%"
+            y="-35%"
+            width="170%"
+            height="170%"
+          >
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur" />
+            <feFlood floodColor="#d6f0ff" floodOpacity="0.7" result="glowColor" />
+            <feComposite in="glowColor" in2="blur" operator="in" result="glow" />
+            <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path
+          d={innerHexPath(g)}
+          fill={`url(#${innerGlassId})`}
+          stroke="rgba(255,255,255,0.78)"
+          strokeWidth={desktop ? 2.4 : 1.7}
+          filter={`url(#${filterId})`}
+        />
+
         {facets.map(({ facet, index }) => {
           const unit = units.find((item) => item.slug === facet.slug);
           if (!unit) return null;
           const [x, y] = segmentCenter(g, index);
           const on = unit.slug === activeSlug;
-          const fontSize = (g.rOut > 250 ? 22 : 13.5) * (on ? 1.08 : 0.94);
-          const [startAngle, endAngle] = EDGE_ANGLES[index];
-          const mid = (startAngle + endAngle) / 2;
-          const stroke = g.rOut > 250 ? 5 : 3.2;
+          const fontSize = (desktop ? 17.5 : 11.2) * (on ? 1.04 : 0.96);
+          const iconSize = desktop ? 21 : 13;
+          const stroke = desktop ? 2.4 : 1.7;
+          const Icon = facet.Icon;
 
           return (
-            <g
-              key={unit.slug}
-              style={{
-                transformBox: "view-box",
-                transformOrigin: `${(x / g.vw) * 100}% ${(y / g.vh) * 100}%`,
-                transform: `rotate(${mid}deg) scale(${on ? 1.22 : 0.88}, ${on ? 1.06 : 0.94}) rotate(${-mid}deg)`,
-                filter: on ? "drop-shadow(0 10px 18px rgba(7, 26, 49, 0.34)) brightness(1.14)" : "none",
-                transition: "transform 550ms cubic-bezier(0.22, 1, 0.36, 1), filter 550ms ease",
-              }}
-            >
+            <g key={unit.slug} filter={`url(#${filterId})`}>
               <path
                 d={segmentPath(g, index)}
-                fill={HEX_FILL}
-                stroke={on ? "rgba(255,255,255,0.92)" : "transparent"}
-                strokeWidth={on ? stroke : 0}
+                fill={on ? `url(#${glassOnId})` : `url(#${glassId})`}
+                stroke={on ? "rgba(255,255,255,0.98)" : "rgba(210,232,255,0.58)"}
+                strokeWidth={stroke}
                 className="cursor-pointer"
-                style={{ transition: "fill 550ms ease, stroke 550ms ease, stroke-width 550ms ease" }}
+                style={{
+                  transition:
+                    "fill 550ms ease, stroke 550ms ease, stroke-width 550ms ease",
+                }}
                 onMouseEnter={() => onActivate(unit.slug)}
                 onFocus={() => onActivate(unit.slug)}
                 onClick={() => router.push(unit.href)}
@@ -549,15 +446,33 @@ function BrandHex({
                 transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${facet.rotate})`}
                 className="pointer-events-none select-none"
               >
+                <foreignObject
+                  x={-iconSize / 2}
+                  y={-fontSize * 2.35}
+                  width={iconSize}
+                  height={iconSize}
+                  className="overflow-visible"
+                >
+                  <div xmlns="http://www.w3.org/1999/xhtml" className="flex h-full w-full items-center justify-center">
+                    <Icon
+                      size={iconSize}
+                      color={on ? "#ffffff" : "#d7ecff"}
+                      strokeWidth={1.85}
+                    />
+                  </div>
+                </foreignObject>
                 <text
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
-                  y={-fontSize * 0.62}
+                  y={-fontSize * 0.38}
                   style={{
                     fontSize,
                     fontWeight: on ? 800 : 650,
                     fontFamily: "var(--font-heading), Arial, Helvetica, sans-serif",
+                    paintOrder: "stroke",
+                    stroke: "rgba(6,18,36,0.45)",
+                    strokeWidth: 1.1,
                   }}
                 >
                   {facet.lines[0]}
@@ -566,11 +481,14 @@ function BrandHex({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
-                  y={fontSize * 0.62}
+                  y={fontSize * 0.82}
                   style={{
                     fontSize,
                     fontWeight: on ? 800 : 650,
                     fontFamily: "var(--font-heading), Arial, Helvetica, sans-serif",
+                    paintOrder: "stroke",
+                    stroke: "rgba(6,18,36,0.45)",
+                    strokeWidth: 1.1,
                   }}
                 >
                   {facet.lines[1]}
@@ -584,15 +502,15 @@ function BrandHex({
       <Link
         href="/"
         aria-label="Chemdist home"
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ width: `${logoWidth}%` }}
+        className="absolute left-1/2 top-1/2 z-10"
+        style={{ width: `${logoWidth}%`, translate: "-50% -50%" }}
       >
         <Image
           src="/images/logo-mark.png"
           alt="Chemdist"
           width={654}
           height={540}
-          className="h-auto w-full"
+          className="relative h-auto w-full drop-shadow-[0_6px_18px_rgba(8,24,48,0.35)]"
           priority
         />
       </Link>

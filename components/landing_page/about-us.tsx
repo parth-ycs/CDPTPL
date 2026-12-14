@@ -8,7 +8,7 @@ import { aboutSectionData, aboutValues } from "@/data/about";
 import Button from "@/components/ui/button";
 import Container from "../container";
 
-const ASSET_V = "20261208old";
+const ASSET_V = "20261214restore";
 const SITE_SRC = `/images/about-us/landing_page-site.png?v=${ASSET_V}`;
 const FACTORY_SRC = `/images/about-us/landing_page-factory.png?v=${ASSET_V}`;
 const FOREGROUND_SRC = `/images/about-us/landing_page-foreground.png?v=${ASSET_V}`;

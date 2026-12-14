@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import Container from "./container";
@@ -68,12 +67,10 @@ const OFFICES: Office[] = [
     lines: ["116 Village Boulevard #200, Princeton, NJ 08540"],
   },
   {
-    country: "South Korea",
-    flag: "🇰🇷",
-    href: "https://www.google.com/maps/search/?api=1&query=43+Changeop-ro,+Sujeong-gu,+Seongnam-si,+Gyeonggi-do,+13449",
-    lines: [
-      "10F, Building A, 43, Changeop-ro, Sujeong-gu, Seongnam-si, Gyeonggi-do, 13449, Republic of Korea",
-    ],
+    country: "Canada",
+    flag: "🇨🇦",
+    href: "https://www.google.com/maps/search/?api=1&query=97+Cherrytree+Dr.,+Brampton,+Ontario,+L6Y+3P1",
+    lines: ["97 Cherrytree Dr., Brampton, Ontario, L6Y 3P1"],
   },
   {
     country: "Germany",
@@ -81,10 +78,18 @@ const OFFICES: Office[] = [
     href: "https://www.google.com/maps/search/?api=1&query=Konrad-Zuse-Straße+98,+71034+Böblingen",
     lines: ["Konrad-Zuse-Straße 98, D-71034 Böblingen"],
   },
+  {
+    country: "South Korea",
+    flag: "🇰🇷",
+    href: "https://www.google.com/maps/search/?api=1&query=43+Changeop-ro,+Sujeong-gu,+Seongnam-si,+Gyeonggi-do,+13449",
+    lines: [
+      "10F, Building A, 43, Changeop-ro, Sujeong-gu, Seongnam-si, Gyeonggi-do, 13449, Republic of Korea",
+    ],
+  },
 ];
 
 const titleClass =
-  "mb-3 font-heading text-[15px] font-light tracking-[0.18em] text-white";
+  "mb-2 font-heading text-[15px] font-light tracking-[0.18em] text-white";
 
 export default function Footer() {
   return (
@@ -96,23 +101,10 @@ export default function Footer() {
         <FooterGlobe />
 
         <Container className="relative z-10 !py-0">
-          <div className="grid pb-20 lg:grid-cols-3 lg:pb-24">
+          <div className="grid pb-8 lg:grid-cols-3 lg:pb-10">
             <FooterColumn>
-              <Link
-                href="/"
-                aria-label="Chemdist Group home"
-                className="mb-5 block w-[148px] sm:w-[160px]"
-              >
-                <Image
-                  src="/images/logo.png"
-                  alt="CHEMDIST GROUP"
-                  width={320}
-                  height={120}
-                  className="h-auto w-full object-contain brightness-150 contrast-110"
-                />
-              </Link>
               <h2 className={titleClass}>Quick links</h2>
-              <ul className="w-full columns-2 gap-x-8 text-[13px] leading-7 text-white/80">
+              <ul className="w-full columns-2 gap-x-8 text-[13px] leading-6 text-white/80">
                 {QUICK_LINKS.map((item) => (
                   <li key={item.href} className="break-inside-avoid">
                     <Link href={item.href} className="transition-colors duration-200 hover:text-white">
@@ -159,7 +151,7 @@ export default function Footer() {
 
             <FooterColumn last>
               <h2 className={titleClass}>Meet us here</h2>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {OFFICES.filter((office) => office.notes).map((office) => (
                   <OfficeBlock key={office.country} office={office} />
                 ))}
@@ -172,20 +164,21 @@ export default function Footer() {
             </FooterColumn>
           </div>
         </Container>
-      </div>
 
-      <div className="relative z-10 bg-[#5e8d9f] py-2">
-        <Container className="!py-0 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] text-white sm:flex-row sm:justify-between sm:text-left">
-          <p>© {new Date().getFullYear()}. Chemdist Group. All Rights Reserved.</p>
-          <div className="flex gap-5 text-white/90">
-            <Link href="/privacy-policy" className="transition-colors hover:text-white">
-              Privacy Policy
-            </Link>
-            <Link href="/terms-and-conditions" className="transition-colors hover:text-white">
-              Terms & Conditions
-            </Link>
-          </div>
-        </Container>
+        {/* Copyright merged into globe — no separate grey bar */}
+        <div className="relative z-10 border-t border-white/10 bg-[#041326]/35 py-2.5 backdrop-blur-[2px]">
+          <Container className="!py-0 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] text-white/90 sm:flex-row sm:justify-between sm:text-left">
+            <p>© {new Date().getFullYear()}. Chemdist Group. All Rights Reserved.</p>
+            <div className="flex gap-5 text-white/85">
+              <Link href="/privacy-policy" className="transition-colors hover:text-white">
+                Privacy Policy
+              </Link>
+              <Link href="/terms-and-conditions" className="transition-colors hover:text-white">
+                Terms & Conditions
+              </Link>
+            </div>
+          </Container>
+        </div>
       </div>
     </footer>
   );
@@ -200,7 +193,7 @@ function FooterColumn({
 }) {
   return (
     <div
-      className={`border-white/10 py-5 lg:px-7 lg:py-6 lg:pb-8 ${
+      className={`border-white/10 py-4 lg:px-7 lg:py-5 ${
         last ? "lg:border-r-0" : "lg:border-r"
       }`}
     >

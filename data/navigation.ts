@@ -68,11 +68,6 @@ export function buildNavigationItems(sbus: SBU[]): NavigationItem[] {
           children: [],
         },
         {
-          label: "Our Groups",
-          href: "/under-development",
-          children: [],
-        },
-        {
           label: "Our Journey",
           href: "/under-development",
           children: [],
@@ -145,16 +140,12 @@ export function buildNavigationItems(sbus: SBU[]): NavigationItem[] {
           href: "/events",
           children: [],
         },
-        {
-          label: "Patents",
-          href: "/patents",
-          children: [],
-        },
-        {
-          label: "Investor Relations",
-          href: "/under-development",
-          children: [],
-        },
+        // {
+        //   label: "Patents",
+        //   href: "/patents",
+        //   children: [],
+        // },
+  
       ],
     },
   ];

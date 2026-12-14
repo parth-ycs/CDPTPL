@@ -38,79 +38,90 @@ export default function ProjectDirectory({
   return (
     <section
       id="project-directory"
-      className="scroll-mt-24 rounded-xl bg-[#f5f7fa] py-16 sm:py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Heading */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-[560px]">
-            <h2 className="font-heading text-h1 font-bold tracking-normal text-[#0b1f3f]">
-              Explore our projects
-            </h2>
-          </div>
+      <div className="mx-auto w-full">
 
-          {/* Search */}
-          <div className="relative w-full lg:max-w-[400px]">
-            <Search
-              size={17}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-            />
+{/* Heading & Search */}
+<div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+  <div className="max-w-xl">
+    <p className="mb-3 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
+      Our Portfolio
+    </p>
 
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search projects"
-              aria-label="Search projects"
-              className="h-12 w-full rounded-full border border-slate-200 bg-white pl-11 pr-5 text-small text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-[#102c59]"
-            />
-          </div>
-        </div>
+    <h2 className="font-heading text-h2 font-bold tracking-normal text-brand-deep">
+      Explore our projects
+    </h2>
 
-        {/* Filters + count */}
-        <div className="mt-8 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            role="group"
-            aria-label="Filter projects by category"
-            className="flex flex-wrap gap-x-6 gap-y-3"
-          >
-            {categories.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => onCategoryChange(item)}
-                aria-pressed={selectedCategory === item}
-                className={`text-small transition-colors ${
-                  selectedCategory === item
-                    ? "font-semibold text-brand-blue"
-                    : "text-muted hover:text-brand-deep"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+    <p className="mt-3 text-body text-muted">
+      Discover our latest work, case studies, and client solutions.
+    </p>
+  </div>
 
-          <div className="flex shrink-0 items-center gap-4 text-small text-muted">
-            <span aria-live="polite">
-              <span className="font-semibold tabular-nums text-brand-deep">
-                {projects.length}
-              </span>{" "}
-              {projects.length === 1 ? "project" : "projects"}
-            </span>
+  {/* Search */}
+  <div className="relative w-full md:w-72">
+    <Search
+      size={16}
+      aria-hidden="true"
+      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+    />
 
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="font-medium text-brand-red transition-colors hover:text-brand-deep"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
+    <input
+      type="search"
+      value={searchQuery}
+      onChange={(event) => onSearchChange(event.target.value)}
+      placeholder="Search projects"
+      aria-label="Search projects"
+      className="w-full rounded-full border border-line bg-white py-2.5 pl-11 pr-4 text-small text-ink outline-none transition-colors placeholder:text-muted focus:border-brand-blue"
+    />
+  </div>
+</div>
+
+{/* Category chips + count */}
+<div className="mb-12 flex flex-col gap-4 border-b border-line pt-2 pb-5 lg:flex-row lg:items-start lg:justify-between">
+  <div
+    role="tablist"
+    aria-label="Filter projects by category"
+    className="flex flex-wrap gap-2"
+  >
+    {categories.map((item) => (
+      <button
+        key={item}
+        type="button"
+        role="tab"
+        aria-selected={selectedCategory === item}
+        onClick={() => onCategoryChange(item)}
+        className={`rounded-full border px-4 py-2 text-small transition-colors ${
+          selectedCategory === item
+            ? "border-brand-blue bg-brand-blue text-white"
+            : "border-line bg-white text-muted hover:border-brand-blue hover:text-brand-blue"
+        }`}
+      >
+        {item}
+      </button>
+    ))}
+  </div>
+
+  <div className="flex shrink-0 items-center gap-4 pt-2 text-small text-muted">
+    <span aria-live="polite">
+      <span className="font-semibold tabular-nums text-brand-deep">
+        {projects.length}
+      </span>{" "}
+      {projects.length === 1 ? "project" : "projects"}
+    </span>
+
+    {hasFilters && (
+      <button
+        type="button"
+        onClick={onReset}
+        className="font-medium text-brand-red transition-colors hover:text-brand-deep"
+      >
+        Clear
+      </button>
+    )}
+  </div>
+</div>
+
+
 
         {/* Project cards */}
         {projects.length > 0 ? (
@@ -145,12 +156,12 @@ export default function ProjectDirectory({
                   />
 
                   {/* Category */}
-                  <span className="absolute left-4 top-4 max-w-[80%] truncate rounded-full bg-white/90 px-3 py-1.5 text-caption font-medium text-[#102c59] backdrop-blur-sm">
+                  <span className="absolute left-4 top-4 max-w-[80%] truncate rounded-full bg-white/80 px-3 py-1.5 text-caption font-medium text-[#102c59] backdrop-blur-sm">
                     {getProjectCategory(project)}
                   </span>
 
                   {/* Arrow */}
-                  <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#102c59] transition-colors duration-300 group-hover:bg-red-600 group-hover:text-white group-focus-within:bg-red-600 group-focus-within:text-white">
+                  <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#102c59] transition-colors duration-300 group-hover:bg-brand-blue group-hover:text-white group-focus-within:bg-red-600 group-focus-within:text-white">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
 
@@ -201,30 +212,6 @@ export default function ProjectDirectory({
                                 </span>
                               )}
                             </div>
-                          )}
-
-                          {solution.points.length > 0 && (
-                            <ul className="mt-4 space-y-1.5">
-                              {solution.points.slice(0, 2).map((point) => (
-                                <li
-                                  key={point}
-                                  className="flex items-start gap-2 text-caption text-white/80"
-                                >
-                                  <Check
-                                    size={13}
-                                    className="mt-1 shrink-0 text-red-400"
-                                    aria-hidden="true"
-                                  />
-                                  <span className="line-clamp-1">{point}</span>
-                                </li>
-                              ))}
-
-                              {solution.points.length > 2 && (
-                                <li className="pl-5 text-caption text-white/50">
-                                  +{solution.points.length - 2} more
-                                </li>
-                              )}
-                            </ul>
                           )}
                         </div>
                       </div>

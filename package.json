@@ -38,7 +38,6 @@
     "mammoth": "^1.13.0",
     "next": "16.4.0",
     "nodemailer": "^10.6.7",
-    "pg": "^8.23.1",
     "react": "^19",
     "react-dom": "^19",
     "react-google-recaptcha": "^3.1.0",
@@ -54,6 +53,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24",
@@ -63,10 +63,12 @@
     "@types/react-dom": "^19",
     "@types/react-google-recaptcha": "^2.1.9",
     "@types/topojson-client": "^3.1.5",
+    "better-sqlite3": "^13.2.0",
+    "pg": "^8.23.1",
     "postcss": "^8.5",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.3",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "5.7.3"
   }
 }

@@ -98,14 +98,10 @@ export default function WorkflowSection() {
           {/* ---------- Header row ---------- */}
           <header className="flex shrink-0 flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
             <div>
-              <p className="text-sm font-medium text-brand-light">{data.eyebrow}</p>
-              <h2 className="mt-1 font-heading text-2xl font-semibold leading-tight tracking-tight text-white lg:text-3xl">
+              <h2 className="mt-1 font-heading text-h2 font-semibold leading-tight tracking-tight text-white">
                 {data.heading}
               </h2>
             </div>
-            <p className="hidden max-w-md text-base leading-7 text-white/70 lg:block">
-              {data.description}
-            </p>
           </header>
 
           {/* ---------- Stage ---------- */}
@@ -219,7 +215,7 @@ export default function WorkflowSection() {
                         <span
                           className={`font-heading font-semibold leading-snug transition-all duration-300 ${
                             isActive
-                              ? "text-xl text-white lg:text-2xl"
+                              ? "text-h3 text-white lg:text-h2"
                               : "text-base text-white/55 group-hover:translate-x-1 group-hover:text-white lg:text-lg"
                           }`}
                         >
@@ -239,7 +235,7 @@ export default function WorkflowSection() {
                             className="overflow-hidden"
                           >
                             <div className="pb-3 pl-8">
-                              <p className="text-sm leading-6 text-white/80 lg:text-base lg:leading-7">
+                              <p className="text-body leading-6 text-white/80 lg:leading-7">
                                 {s.description}
                               </p>
                               <ul className="mt-3 space-y-1.5">
@@ -253,10 +249,10 @@ export default function WorkflowSection() {
                                       duration: 0.4,
                                       ease: EASE,
                                     }}
-                                    className="flex items-start gap-2.5 text-sm leading-6 text-white/80"
+                                    className="flex items-start gap-2.5 text-small leading-6 text-white/80"
                                   >
-                                    <span className="mt-[11px] h-px w-3 shrink-0 bg-brand-light" />
-                                    <span>{point}</span>
+                                  <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />                                    
+                                  <span>{point}</span>
                                   </motion.li>
                                 ))}
                               </ul>

@@ -1,45 +1,56 @@
 import Container from "./container";
 import Button from "@/components/ui/button";
-import Highlight from "./ui/highlight";
+
 export default function Enquiry() {
   return (
-    <section
-      id="enquiry"
-      aria-labelledby="enquiry-heading"
-      className="bg-[#041326] text-white"
-    >
       <Container>
-        <div className="flex flex-col gap-12 pt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-20">
-          <div className="max-w-[640px]">
-            <h2
-              id="enquiry-heading"
-              className="text-display font-heading mb-6"
-            >
-              Stuck on a process {" "}
-              <Highlight className="text-brand-red-light">
-                problem?
-              </Highlight> 
-            </h2>
+        <div className="relative overflow-hidden rounded-2xl bg-[#071a31] px-8 py-10 sm:px-12 sm:py-12 lg:px-16">
+          
+          {/* Subtle Architectural Grid Accent (Very faint, zero clutter) */}
+          <div 
+            className="pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-[0.04]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+              backgroundSize: "32px 32px",
+            }}
+          />
 
-            <p className="max-w-[460px] text-lead text-white/60">
-              Describe what isn&rsquo;t working. An engineer will take it from
-              there.
-            </p>
-          </div>
+          <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            
+            {/* Left: Crisp Headline & Short Subtext */}
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">
+                Project Enquiries
+              </p>
+              
+              <h2
+                id="enquiry-heading"
+                className="mt-2.5 font-heading text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-[34px]"
+              >
+                Looking to optimize your plant or process?
+              </h2>
 
-          <div className="shrink-0">
-            <Button
-              href="/contact"
-              size="md"
-              variant="light"
-              className="font-heading text-brand-medium"
-              circleClassName="h-8 w-8"
-            >
-              Talk to an engineer
-            </Button>
+              <p className="mt-2.5 text-sm leading-relaxed text-white/70 sm:text-base">
+                Speak directly with our process engineers about custom systems, upgrades, or technical specs.
+              </p>
+            </div>
+
+            {/* Right: Focused Action */}
+            <div className="flex shrink-0 items-center lg:pl-8">
+              <Button
+                href="/contact"
+                size="md"
+                variant="light"
+                className="font-heading text-brand-medium transition-transform duration-300 hover:translate-x-1"
+                circleClassName="h-8 w-8"
+              >
+                Request a consultation
+              </Button>
+            </div>
+
           </div>
         </div>
       </Container>
-    </section>
   );
 }

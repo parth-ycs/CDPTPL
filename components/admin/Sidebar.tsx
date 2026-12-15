@@ -16,8 +16,9 @@ const NAV_ITEMS = [
   { label: "Contact & Offices", href: "/admin/offices" },
   { label: "Facilities", href: "/admin/facilities" },
   { label: "Global Countries", href: "/admin/countries" },
+  
   // { label: "Careers", href: "/admin/careers" },
-  // { label: "Enquiries", href: "/admin/enquiries" },
+  { label: "Enquiries", href: "/admin/enquiries" },
 ];
 
 export default function Sidebar() {

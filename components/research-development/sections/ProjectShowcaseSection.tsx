@@ -108,7 +108,7 @@ export default function ProjectShowcaseSection({
 
                 <Link
                   href={getProjectHref(active.id)}
-                  className="group mt-5 inline-flex w-fit shrink-0 items-center gap-3 border-b border-brand-blue pb-2 text-small font-semibold text-brand-blue transition-colors hover:text-brand-red"
+                  className="group mt-5 inline-flex w-fit shrink-0 items-center gap-3 border-b border-brand-blue pb-2 text-small font-semibold text-brand-blue transition-colors hover:text-brand-blue/80"
                 >
                   Explore Project
                   <ArrowUpRight

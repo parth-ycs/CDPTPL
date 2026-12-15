@@ -113,59 +113,36 @@ export default function CSR({
           </div>
         </section>
 
-        {/* Commitment */}
-        <section className="py-20">
-          <div className="mx-auto max-w-[1500px]">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
-              {/* Left Content */}
-              <div className="max-w-xl">
-                <p className="mb-4 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
-                  {commitment.eyebrow}
-                </p>
+        
+{/* Commitment - Parallax Background */}
+<section
+  className="relative overflow-hidden rounded-xl bg-cover bg-center bg-fixed py-24 sm:py-32"
+  style={{
+    backgroundImage: `url(${commitment.image})`,
+  }}
+>
+  {/* Dark overlay */}
+  <div className="absolute inset-0" />
+  <div className="absolute inset-0 bg-gradient-to-r from-brand-deep/90 via-brand-deep/70 to-brand-deep/50" />
 
-                <h2 className="font-heading text-h2 font-bold tracking-tight text-brand-deep">
-                  {commitment.heading}
-                </h2>
+  <div className="relative mx-auto max-w-[1500px] px-6 sm:px-10 lg:px-16">
+    <div className="max-w-3xl">
 
-                <p className="mt-6 text-body text-muted">
-                  {commitment.description}
-                </p>
+      <h2 className="font-heading text-h2 font-bold leading-tight tracking-tight text-white">
+        {commitment.heading}
+      </h2>
 
-                <div className="mt-9 flex items-center gap-3">
-                  <span className="h-[2px] w-10 bg-brand-blue" />
+      <p className="mt-7 max-w-2xl text-body leading-relaxed text-white/80">
+        {commitment.description}
+      </p>
 
-                  <span className="text-small font-semibold uppercase tracking-wider text-brand-deep">
-                    Responsibility in Action
-                  </span>
-                </div>
-              </div>
+      <p className="mt-8 max-w-xl border-l-2 border-blue-400/60 pl-5 font-heading text-h3 font-semibold leading-snug text-white">
+        {commitment.imageLabel}
+      </p>
+    </div>
+  </div>
+</section>
 
-              {/* Right Image */}
-              <div className="relative">
-                <div className="relative aspect-[7/4] overflow-hidden rounded-lg bg-pale">
-                  <Image
-                    src={commitment.image}
-                    alt={commitment.imageAlt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/65 via-transparent to-transparent" />
-
-                  <div className="absolute bottom-0 left-0 p-7 sm:p-9">
-                    <p className="max-w-sm font-heading text-h3 font-semibold text-white">
-                      {commitment.imageLabel}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Decorative accent */}
-                <div className="absolute -bottom-3 -right-3 -z-10 h-28 w-28 border-b-2 border-r-2 border-brand-blue/30" />
-              </div>
-            </div>
-          </div>
-        </section>
       </Container>
 
       <Enquiry />

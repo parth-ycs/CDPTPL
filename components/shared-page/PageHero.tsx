@@ -85,13 +85,6 @@ export default function PageHero({
               mounted ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >
-            {/* Tagline */}
-            <div className="mb-6 flex items-center gap-4">
-              <span className="h-px w-12 bg-red-500" />
-              <span className="text-caption font-medium tracking-wide text-white/70">
-                {tagline}
-              </span>
-            </div>
 
             {/* Heading */}
             <h1 className="font-heading text-display font-semibold tracking-tight text-balance">

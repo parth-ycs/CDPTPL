@@ -21,7 +21,7 @@ export default function SustainabilitySection() {
   });
 
   return (
-    <section className="bg-white py-12 text-brand-medium lg:py-16">
+    <section className="bg-white text-brand-medium">
       <Container>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-12">
           {/* LEFT: IMAGE CARD */}
@@ -48,9 +48,6 @@ export default function SustainabilitySection() {
           {/* RIGHT: CONTENT */}
           <div className="flex flex-col justify-center lg:col-span-7">
             <motion.div {...fadeUp(0.05)}>
-              <div className="flex items-center gap-3">
-                <p className="text-sm font-medium text-red-600">{data.eyebrow}</p>
-              </div>
 
               <h2 className="mt-3 max-w-[620px] font-heading text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
                 {data.heading}
@@ -66,12 +63,10 @@ export default function SustainabilitySection() {
               {data.principles.map((principle, index) => (
                 <motion.li
                   key={principle.title}
-                  className="group relative cursor-default overflow-hidden rounded-2xl border border-[#102C59]/10 bg-[brand-light]/[0.03] p-5 transition-colors duration-300 hover:border-[#102C59] hover:bg-brand-medium"
+                  className="group relative cursor-default overflow-hidden rounded-2xl border border-[#102C59]/10 bg-[brand-light]/[0.03] p-5 transition-colors duration-300 hover:bg-brand-medium"
                   {...fadeUp(0.1 + index * 0.07)}
                 >
-                  {/* red accent bar grows on hover */}
-                  <span className="absolute left-0 top-0 h-[3px] w-8 bg-red-600 transition-all duration-500 group-hover:w-full" />
-
+                  
                   <h3 className="mt-2 font-heading text-lg font-semibold leading-snug tracking-tight transition-colors duration-300 group-hover:text-white">
                     {principle.title}
                   </h3>

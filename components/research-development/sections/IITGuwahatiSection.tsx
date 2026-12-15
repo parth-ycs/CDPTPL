@@ -70,13 +70,6 @@ export default function IITGuwahatiSection() {
           <p className="mt-6 text-body text-muted">
             {data.description}
           </p>
-
-          <div className="mt-8 flex items-center gap-3">
-            <span className="h-px w-10 bg-brand-blue" />
-            <span className="text-small font-medium text-brand-deep">
-              {data.tagline}
-            </span>
-          </div>
         </motion.div>
 
         {/* IMAGE SLIDER */}

@@ -155,7 +155,7 @@ export default function SolutionForm({
                 setSbuSlug(e.target.value);
                 setGroupSlug("");
               }}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm [color-scheme:light]"
             >
               {sbus.map((s) => (
                 <option key={s.slug} value={s.slug}>
@@ -172,7 +172,7 @@ export default function SolutionForm({
             <select
               value={groupSlug}
               onChange={(e) => setGroupSlug(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm [color-scheme:light]"
             >
               <option value="">None (direct under SBU)</option>
               {availableGroups.map((g) => (

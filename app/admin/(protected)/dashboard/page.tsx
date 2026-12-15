@@ -7,6 +7,10 @@ import { getCsrInitiativesCount } from "@/lib/db/queries/csr";
 import { getMediaItemsCount } from "@/lib/db/queries/media";
 import { getPatentsCount } from "@/lib/db/queries/patents";
 import {
+  getEnquiries,
+  getNewEnquiriesCount,
+} from "@/lib/db/queries/enquiries";
+import {
   getCountries,
   getFacilities,
   getOffices,
@@ -15,21 +19,60 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const blogCount = (await getBlogs()).length;
-  const projectCount = await getProjectsCount();
-  const solutionCount = await getSolutionsCount();
-  const eventCount = await getEventsCount();
-  const csrCount = await getCsrInitiativesCount();
-  const mediaCount = await getMediaItemsCount();
-  const patentCount = await getPatentsCount();
-  const officeCount = (await getOffices()).length;
-  const facilityCount = (await getFacilities()).length;
-  const countryCount = (await getCountries()).length;
+  const [
+    blogs,
+    projectCount,
+    solutionCount,
+    eventCount,
+    csrCount,
+    mediaCount,
+    patentCount,
+    enquiries,
+    newEnquiriesCount,
+    offices,
+    facilities,
+    countries,
+  ] = await Promise.all([
+    getBlogs(),
+    getProjectsCount(),
+    getSolutionsCount(),
+    getEventsCount(),
+    getCsrInitiativesCount(),
+    getMediaItemsCount(),
+    getPatentsCount(),
+    getEnquiries(),
+    getNewEnquiriesCount(),
+    getOffices(),
+    getFacilities(),
+    getCountries(),
+  ]);
+
+  const blogCount = blogs.length;
+  const enquiryCount = enquiries.length;
+  const officeCount = offices.length;
+  const facilityCount = facilities.length;
+  const countryCount = countries.length;
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
       <div className="flex flex-wrap gap-4">
+        <Link
+          href="/admin/enquiries"
+          className="block w-56 rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-3xl font-semibold">{enquiryCount}</span>
+            {newEnquiriesCount > 0 && (
+              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+                {newEnquiriesCount} new
+              </span>
+            )}
+          </div>
+          <div className="mt-1 text-sm text-stone-600">Enquiries</div>
+        </Link>
+
         <Link
           href="/admin/blogs"
           className="block w-56 rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400"

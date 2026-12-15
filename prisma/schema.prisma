@@ -275,3 +275,24 @@ model ContactSetting {
 
   @@map("contact_settings")
 }
+
+model ContactEnquiry {
+  id             String   @id @default(cuid())
+  name           String
+  designation    String   @default("")
+  countryCode    String   @map("country_code")
+  mobile         String
+  email          String
+  company        String
+  companyAddress String   @default("") @map("company_address")
+  technologies   String   @default("[]")
+  products       String   @default("[]")
+  message        String   @default("")
+  status         String   @default("new") // "new" | "in_progress" | "replied" | "closed"
+  adminNotes     String   @default("") @map("admin_notes")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([status], map: "idx_contact_enquiries_status")
+  @@index([createdAt], map: "idx_contact_enquiries_created_at")
+  @@map("contact_enquiries")
+}

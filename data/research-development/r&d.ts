@@ -123,7 +123,6 @@ iitGuwahati: {
   },
   description:
     "A dedicated Centre of Excellence advancing research in ethanol technologies, sustainable products and emerging energy solutions through scientific research and engineering innovation.",
-  tagline: "Research. Innovation. Sustainability.",
   images: [
     {
       image: "/images/r&d/iit/iit-guwahati-1.png",
@@ -137,15 +136,11 @@ iitGuwahati: {
 },
 
 projectShowcase: {
-  heading: "Project Showcase",
+  heading: "Innovation in Practice",
 },
 
 workflow: {
-  eyebrow: "Our Workflow",
   heading: "From Idea to Industrial Application",
-  description:
-    "A systematic approach to transforming research concepts into practical industrial solutions.",
-
   steps: [
     {
       number: "01",

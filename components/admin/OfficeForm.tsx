@@ -273,19 +273,6 @@ export default function OfficeForm({ mode, countries, initial }: Props) {
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">
-              Longitude (X, e.g. 73.8567)
-            </label>
-            <input
-              type="number"
-              step="any"
-              value={longitude}
-              onChange={(e) => setLongitude(e.target.value)}
-              placeholder="73.8567"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
               Latitude (Y, e.g. 18.5204)
             </label>
             <input
@@ -294,6 +281,19 @@ export default function OfficeForm({ mode, countries, initial }: Props) {
               value={latitude}
               onChange={(e) => setLatitude(e.target.value)}
               placeholder="18.5204"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Longitude (X, e.g. 73.8567)
+            </label>
+            <input
+              type="number"
+              step="any"
+              value={longitude}
+              onChange={(e) => setLongitude(e.target.value)}
+              placeholder="73.8567"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
             />
           </div>

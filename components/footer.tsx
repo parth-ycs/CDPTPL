@@ -32,9 +32,11 @@ const SOCIALS = [
   { label: "YouTube", href: "https://www.youtube.com/@chemdistgroup" },
 ] as const;
 
+type FlagCode = "IN" | "JP" | "US" | "CA" | "DE" | "KR";
+
 type Office = {
   country: string;
-  flag: string;
+  flag: FlagCode;
   href: string;
   lines: string[];
   notes?: Array<{ label: string; text: string }>;
@@ -43,7 +45,7 @@ type Office = {
 const OFFICES: Office[] = [
   {
     country: "India Office HQ",
-    flag: "🇮🇳",
+    flag: "IN",
     href: "https://maps.app.goo.gl/Rd5LgyZfLzB6FfQW8",
     lines: [
       "Kohinoor World Towers, Phase I, Tower 2, 2nd Floor, Unit No. 204, 205, 206, Opp. Empire Estate, Old Mumbai-Pune Road, Pimpri Colony, Pimpri Chinchwad, Pune – 411018, Maharashtra, India",
@@ -61,31 +63,31 @@ const OFFICES: Office[] = [
   },
   {
     country: "Japan",
-    flag: "🇯🇵",
+    flag: "JP",
     href: "https://chemdistjp.com/",
     lines: ["5-2-10 Seryoudai Tarumi, Kobe-city Japan, 655-0038"],
   },
   {
     country: "USA",
-    flag: "🇺🇸",
+    flag: "US",
     href: "https://www.google.com/maps/search/?api=1&query=116+Village+Boulevard+%23200,+Princeton,+NJ+08540",
     lines: ["116 Village Boulevard #200, Princeton, NJ 08540"],
   },
   {
     country: "Canada",
-    flag: "🇨🇦",
+    flag: "CA",
     href: "https://www.google.com/maps/search/?api=1&query=97+Cherrytree+Dr.,+Brampton,+Ontario,+L6Y+3P1",
     lines: ["97 Cherrytree Dr., Brampton, Ontario, L6Y 3P1"],
   },
   {
     country: "Germany",
-    flag: "🇩🇪",
+    flag: "DE",
     href: "https://www.google.com/maps/search/?api=1&query=Konrad-Zuse-Straße+98,+71034+Böblingen",
     lines: ["Konrad-Zuse-Straße 98, D-71034 Böblingen"],
   },
   {
     country: "South Korea",
-    flag: "🇰🇷",
+    flag: "KR",
     href: "https://www.google.com/maps/search/?api=1&query=43+Changeop-ro,+Sujeong-gu,+Seongnam-si,+Gyeonggi-do,+13449",
     lines: [
       "10F, Building A, 43, Changeop-ro, Sujeong-gu, Seongnam-si, Gyeonggi-do, 13449, Republic of Korea",
@@ -218,14 +220,31 @@ function FooterColumn({
   );
 }
 
+const FLAG_SRC: Record<FlagCode, string> = {
+  IN: "/images/flags/in.svg",
+  JP: "/images/flags/jp.svg",
+  US: "/images/flags/us.svg",
+  CA: "/images/flags/ca.svg",
+  DE: "/images/flags/de.svg",
+  KR: "/images/flags/kr.svg",
+};
+
+function FlagIcon({ code }: { code: FlagCode }) {
+  return (
+    <img
+      src={FLAG_SRC[code]}
+      alt=""
+      width={22}
+      height={15}
+      className="h-[15px] w-[22px] rounded-[2px] object-cover ring-1 ring-white/25"
+    />
+  );
+}
+
 function OfficeBlock({ office }: { office: Office }) {
   return (
     <ContactRow
-      icon={
-        <span aria-hidden="true" className="text-[15px] leading-none">
-          {office.flag}
-        </span>
-      }
+      icon={<FlagIcon code={office.flag} />}
       align="start"
     >
       <a
@@ -264,7 +283,7 @@ function ContactRow({
 }) {
   return (
     <div className={`flex gap-2.5 ${align === "start" ? "items-start" : "items-center"}`}>
-      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center text-white">
+      <span className="mt-0.5 inline-flex h-5 w-[22px] shrink-0 items-center justify-center text-white">
         {icon}
       </span>
       <div className="min-w-0">{children}</div>

@@ -2,9 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import PageHero from "@/components/shared-page/PageHero";
-import Footer from "@/components/footer";
-
 import BlogCard from "@/components/blogs/sections/BlogCard";
 import TrendingBlogs from "@/components/blogs/sections/TrendingBlogs";
 
@@ -17,7 +14,7 @@ interface BlogsProps {
 }
 
 export default function Blogs({ blogs, trending }: BlogsProps) {
-  const { hero, section } = blogsPageData;
+  const { section } = blogsPageData;
   const [query, setQuery] = useState("");
 
   const isSearching = query.trim() !== "";
@@ -34,65 +31,45 @@ export default function Blogs({ blogs, trending }: BlogsProps) {
   const featured = !isSearching ? filteredBlogs[0] : undefined;
   const feed = featured ? filteredBlogs.slice(1) : filteredBlogs;
 
+  if (filteredBlogs.length === 0) {
+    return (
+      <div className="border-y border-line py-24 text-center">
+        <p className="font-heading text-h3 font-semibold text-brand-deep">
+          {blogs.length === 0
+            ? section.emptyMessage
+            : section.noResultsMessage}
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <main className="bg-white text-ink">
-      <PageHero
-        name={hero.heading}
-        tagline={hero.eyebrow}
-        description={hero.description}
-        image={hero.image}
-        imageAlt={hero.imageAlt}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blogs" }]}
-        ctaLabel="Explore Articles"
-        ctaHref="#articles"
-      />
+    <div
+      className={
+        trending.length > 0
+          ? "grid gap-16 lg:grid-cols-[minmax(0,1fr)_320px]"
+          : "max-w-4xl"
+      }
+    >
+      <div>
+        {featured && (
+          <div className="mb-12">
+            <BlogCard blog={featured} variant="featured" />
+          </div>
+        )}
 
-      <section
-        id="articles"
-        className="scroll-mt-24 border-t border-line py-20 md:py-24"
-      >
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
-          {filteredBlogs.length > 0 ? (
-            <div
-              className={
-                trending.length > 0
-                  ? "grid gap-16 lg:grid-cols-[minmax(0,1fr)_320px]"
-                  : "max-w-4xl"
-              }
-            >
-              <div>
-                {featured && (
-                  <div className="mb-12">
-                    <BlogCard blog={featured} variant="featured" />
-                  </div>
-                )}
-
-                <div>
-                  {feed.map((blog) => (
-                    <BlogCard key={blog.id} blog={blog} variant="row" />
-                  ))}
-                </div>
-              </div>
-
-              {trending.length > 0 && (
-                <div className="hidden lg:block">
-                  <TrendingBlogs blogs={trending} />
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="border-y border-line py-24 text-center">
-              <p className="font-heading text-h3 font-semibold text-brand-deep">
-                {blogs.length === 0
-                  ? section.emptyMessage
-                  : section.noResultsMessage}
-              </p>
-            </div>
-          )}
+        <div>
+          {feed.map((blog) => (
+            <BlogCard key={blog.id} blog={blog} variant="row" />
+          ))}
         </div>
-      </section>
+      </div>
 
-      <Footer />
-    </main>
+      {trending.length > 0 && (
+        <div className="hidden lg:block">
+          <TrendingBlogs blogs={trending} />
+        </div>
+      )}
+    </div>
   );
 }

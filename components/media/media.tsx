@@ -2,10 +2,6 @@
 
 import { useState } from "react";
 
-import PageHero from "@/components/shared-page/PageHero";
-import Enquiry from "@/components/enquiry";
-import Footer from "@/components/footer";
-import Container from "@/components/container";
 import { newsPageData, type NewsItem } from "@/data/media";
 
 function NewsCard({ item }: { item: NewsItem }) {
@@ -79,39 +75,21 @@ function NewsCard({ item }: { item: NewsItem }) {
 }
 
 export default function News({ items }: { items: NewsItem[] }) {
-  const { hero, listing } = newsPageData;
+  const { listing } = newsPageData;
+
+  if (items.length === 0) {
+    return (
+      <div className="py-20 text-center text-small text-muted">
+        {listing.emptyMessage}
+      </div>
+    );
+  }
 
   return (
-    <main className="bg-white text-ink">
-      <PageHero
-        name={hero.heading}
-        tagline={hero.eyebrow}
-        description={hero.description}
-        image={hero.image}
-        imageAlt={hero.imageAlt}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Media" }]}
-        ctaLabel="Explore News"
-        ctaHref="#news-listing"
-      />
-      <Container>
-        <section id="news-listing" className="scroll-mt-24">
-          <div className="mx-auto max-w-[1500px]">
-            {items.length > 0 ? (
-              <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                {items.map((item) => (
-                  <NewsCard key={item.id} item={item} />
-                ))}
-              </div>
-            ) : (
-              <div className="py-20 text-center text-small text-muted">
-                {listing.emptyMessage}
-              </div>
-            )}
-          </div>
-        </section>
-      </Container>
-      <Enquiry />
-      <Footer />
-    </main>
+    <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => (
+        <NewsCard key={item.id} item={item} />
+      ))}
+    </div>
   );
 }

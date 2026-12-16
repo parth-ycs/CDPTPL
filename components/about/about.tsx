@@ -6,21 +6,13 @@ import PageLayout from "@/components/shared-page/PageLayout";
 
 import { aboutPageData } from "@/data/about";
 
-import FoundersLeadershipSection from "@/components/about/sections/FoundersLeadershipSection";
 import VisionMissionSection from "@/components/about/sections/VisionMissionSection";
-import JourneySection from "@/components/about/sections/JourneySection";
-import FeaturedAwardsSection from "@/components/about/sections/FeaturedAwardsSection";
 import CompanyProfileSection from "@/components/about/sections/CompanyProfileSection";
 
 import Footer from "@/components/footer";
 import Enquiry from "@/components/enquiry";
 
 const sections: PageSectionItem[] = [
-  // {
-  //   id: "leadership",
-  //   label: "Our Leadership",
-  //   content: <FoundersLeadershipSection />,
-  // },
   {
     id: "vision-mission",
     label: "Vision & Mission",

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Menu, X } from "lucide-react";
 
 import Logo from "./ui/logo";
-import NavDropdown from "./ui/NavDropdown";
+import NavDropdown from "./NavDropdown";
 import Button from "@/components/ui/button";
 import { useNavigationItems } from "@/components/navigation-provider";
 

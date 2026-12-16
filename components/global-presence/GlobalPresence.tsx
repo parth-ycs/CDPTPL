@@ -1,15 +1,23 @@
+import { Suspense } from "react";
 import PageHero from "@/components/shared-page/PageHero";
 import PageOverview from "@/components/shared-page/PageOverview";
-import { globalPresencePage, type GlobalLocation } from "@/data/global-presence";
-import GlobeExplorerSection from "./sections/GlobeExplorerSection";
+import { globalPresencePage } from "@/data/global-presence";
+import { getGlobalLocations } from "@/lib/db/queries/global-presence";
+import { PRECOMPUTED_SHAPES } from "@/lib/world-map";
+import GlobeExplorerSection, {
+  GlobeExplorerSkeleton,
+} from "./sections/GlobeExplorerSection";
 import Footer from "@/components/footer";
 import Enquiry from "@/components/enquiry";
 
-export default function GlobalPresence({
-  locations,
-}: {
-  locations: GlobalLocation[];
-}) {
+async function GlobeExplorerLoader() {
+  const locations = await getGlobalLocations();
+  return (
+    <GlobeExplorerSection locations={locations} shapes={PRECOMPUTED_SHAPES} />
+  );
+}
+
+export default function GlobalPresence() {
   const { hero, overview } = globalPresencePage;
 
   return (
@@ -32,7 +40,11 @@ export default function GlobalPresence({
         heading={overview.heading}
         description={overview.description}
       />
-      <GlobeExplorerSection locations={locations} />
+
+      <Suspense fallback={<GlobeExplorerSkeleton />}>
+        <GlobeExplorerLoader />
+      </Suspense>
+
       <Enquiry />
       <Footer />
     </main>

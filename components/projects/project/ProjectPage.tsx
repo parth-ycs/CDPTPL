@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { Lightbulb, Target, TrendingUp, type LucideIcon } from "lucide-react";
 
@@ -81,11 +82,12 @@ export default function ProjectPage({ project, related }: Props) {
             </p>
           </div>
 
-          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-pale">
             <Image
               src={overviewImage}
               alt={overviewImageAlt}
               fill
+              priority
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
@@ -140,7 +142,7 @@ export default function ProjectPage({ project, related }: Props) {
                   )}
 
                   {image && (
-                    <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-lg">
+                    <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-lg bg-white">
                       <Image
                         src={image}
                         alt={imageAlt ?? data.heading}
@@ -157,7 +159,9 @@ export default function ProjectPage({ project, related }: Props) {
         </div>
       </section>
 
-      <RelatedProjects projects={related} />
+      <Suspense fallback={null}>
+        <RelatedProjects projects={related} />
+      </Suspense>
 
       <div id="enquiry" className="scroll-mt-24">
         <Enquiry />

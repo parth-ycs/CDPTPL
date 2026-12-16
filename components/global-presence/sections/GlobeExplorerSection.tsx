@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { GlobalCategory, GlobalLocation } from "@/data/global-presence";
+import type { PrecomputedCountryShape } from "@/lib/world-map";
 import GlobalPresenceMap, {
   categoryStyles,
   flagUrl,
@@ -30,8 +31,10 @@ const DEFAULT_COUNTRY = "india";
 
 export function GlobeExplorerSection({
   locations,
+  shapes,
 }: {
   locations: GlobalLocation[];
+  shapes: PrecomputedCountryShape[];
 }) {
   const [category, setCategory] = useState<GlobalCategory>("offices");
   const [countryId, setCountryId] = useState(DEFAULT_COUNTRY);
@@ -48,22 +51,28 @@ export function GlobeExplorerSection({
   );
 
   // Retained country -> India -> first available -> none.
-  const activeCountry = viewAll
-    ? null
-    : (countries.find((c) => c.id === countryId) ??
-      countries.find((c) => c.id === DEFAULT_COUNTRY) ??
-      countries[0] ??
-      null);
+  const activeCountry = useMemo(
+    () =>
+      viewAll
+        ? null
+        : (countries.find((c) => c.id === countryId) ??
+          countries.find((c) => c.id === DEFAULT_COUNTRY) ??
+          countries[0] ??
+          null),
+    [viewAll, countries, countryId],
+  );
 
-  const groups = viewAll ? countries : activeCountry ? [activeCountry] : [];
+  const groups = useMemo(
+    () => (viewAll ? countries : activeCountry ? [activeCountry] : []),
+    [viewAll, countries, activeCountry],
+  );
 
   const markers = useMemo<MapMarker[]>(
     () =>
       groups.flatMap((g) =>
         g[category].map((entry) => ({ entry, countryId: g.id })),
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [category, viewAll, activeCountry?.id, countries],
+    [groups, category],
   );
 
   function selectCategory(next: GlobalCategory) {
@@ -270,6 +279,7 @@ export function GlobeExplorerSection({
             </div>
             <div className="aspect-[960/563] min-h-0 lg:aspect-auto lg:h-auto">
               <GlobalPresenceMap
+                shapes={shapes}
                 category={category}
                 countries={countries}
                 activeCountry={activeCountry}

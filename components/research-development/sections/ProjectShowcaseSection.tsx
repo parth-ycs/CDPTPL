@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-
+import Container from "@/components/container";
 import { rdSectionData } from "@/data/research-development/r&d";
 import { getProjectHref } from "@/data/projects/projects";
 import type { ProjectData } from "@/data/projects/types";
@@ -44,6 +44,7 @@ export default function ProjectShowcaseSection({
 
   return (
     <section className="bg-white text-brand-deep">
+      <Container>
       {/* HEADER */}
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 28 }}
@@ -154,6 +155,7 @@ export default function ProjectShowcaseSection({
           </div>
         </div>
       </div>
+      </Container>
     </section>
   );
 }

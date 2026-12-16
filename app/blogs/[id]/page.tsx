@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import Blog from "@/components/blogs/blog";
-import { getBlogById } from "@/lib/db/queries/blogs";
-
-export const dynamic = "force-dynamic";
+import { getBlogById, getBlogs } from "@/lib/db/queries/blogs";
 
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateStaticParams() {
+  const blogs = await getBlogs();
+  return blogs.map((blog) => ({ id: blog.id }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const blog = await getBlogById((await params).id);

@@ -2,13 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Check,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Search } from "lucide-react";
 
 import { getProjectCategory, getProjectHref } from "@/data/projects/projects";
 import type { ProjectData } from "@/data/projects/types";
@@ -36,98 +30,93 @@ export default function ProjectDirectory({
     searchQuery.trim() !== "" || selectedCategory !== categories[0];
 
   return (
-    <section
-      id="project-directory"
-    >
+    <section id="project-directory">
       <div className="mx-auto w-full">
+        {/* Heading & Search */}
+        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <p className="mb-3 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
+              Our Portfolio
+            </p>
 
-{/* Heading & Search */}
-<div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-  <div className="max-w-xl">
-    <p className="mb-3 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
-      Our Portfolio
-    </p>
+            <h2 className="font-heading text-h2 font-bold tracking-normal text-brand-deep">
+              Explore our projects
+            </h2>
 
-    <h2 className="font-heading text-h2 font-bold tracking-normal text-brand-deep">
-      Explore our projects
-    </h2>
+            <p className="mt-3 text-body text-muted">
+              Discover our latest work, case studies, and client solutions.
+            </p>
+          </div>
 
-    <p className="mt-3 text-body text-muted">
-      Discover our latest work, case studies, and client solutions.
-    </p>
-  </div>
+          {/* Search */}
+          <div className="relative w-full md:w-72">
+            <Search
+              size={16}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+            />
 
-  {/* Search */}
-  <div className="relative w-full md:w-72">
-    <Search
-      size={16}
-      aria-hidden="true"
-      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-    />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search projects"
+              aria-label="Search projects"
+              className="w-full rounded-full border border-line bg-white py-2.5 pl-11 pr-4 text-small text-ink outline-none transition-colors placeholder:text-muted focus:border-brand-blue"
+            />
+          </div>
+        </div>
 
-    <input
-      type="search"
-      value={searchQuery}
-      onChange={(event) => onSearchChange(event.target.value)}
-      placeholder="Search projects"
-      aria-label="Search projects"
-      className="w-full rounded-full border border-line bg-white py-2.5 pl-11 pr-4 text-small text-ink outline-none transition-colors placeholder:text-muted focus:border-brand-blue"
-    />
-  </div>
-</div>
+        {/* Category chips + count */}
+        <div className="mb-12 flex flex-col gap-4 border-b border-line pt-2 pb-5 lg:flex-row lg:items-start lg:justify-between">
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-2"
+          >
+            {categories.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === item}
+                onClick={() => onCategoryChange(item)}
+                className={`rounded-full border px-4 py-2 text-small transition-colors ${
+                  selectedCategory === item
+                    ? "border-brand-blue bg-brand-blue text-white"
+                    : "border-line bg-white text-muted hover:border-brand-blue hover:text-brand-blue"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
 
-{/* Category chips + count */}
-<div className="mb-12 flex flex-col gap-4 border-b border-line pt-2 pb-5 lg:flex-row lg:items-start lg:justify-between">
-  <div
-    role="tablist"
-    aria-label="Filter projects by category"
-    className="flex flex-wrap gap-2"
-  >
-    {categories.map((item) => (
-      <button
-        key={item}
-        type="button"
-        role="tab"
-        aria-selected={selectedCategory === item}
-        onClick={() => onCategoryChange(item)}
-        className={`rounded-full border px-4 py-2 text-small transition-colors ${
-          selectedCategory === item
-            ? "border-brand-blue bg-brand-blue text-white"
-            : "border-line bg-white text-muted hover:border-brand-blue hover:text-brand-blue"
-        }`}
-      >
-        {item}
-      </button>
-    ))}
-  </div>
+          <div className="flex shrink-0 items-center gap-4 pt-2 text-small text-muted">
+            <span aria-live="polite">
+              <span className="font-semibold tabular-nums text-brand-deep">
+                {projects.length}
+              </span>{" "}
+              {projects.length === 1 ? "project" : "projects"}
+            </span>
 
-  <div className="flex shrink-0 items-center gap-4 pt-2 text-small text-muted">
-    <span aria-live="polite">
-      <span className="font-semibold tabular-nums text-brand-deep">
-        {projects.length}
-      </span>{" "}
-      {projects.length === 1 ? "project" : "projects"}
-    </span>
-
-    {hasFilters && (
-      <button
-        type="button"
-        onClick={onReset}
-        className="font-medium text-brand-red transition-colors hover:text-brand-deep"
-      >
-        Clear
-      </button>
-    )}
-  </div>
-</div>
-
-
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="font-medium text-brand-red transition-colors hover:text-brand-deep"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Project cards */}
         {projects.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {projects.map((project) => {
-              const { details, hero, solution } = project;
+              const { details, hero } = project;
 
               return (
                 <article
@@ -223,11 +212,7 @@ export default function ProjectDirectory({
           </div>
         ) : (
           <div className="mt-8 flex min-h-[260px] flex-col items-center justify-center border border-dashed border-slate-300 bg-white px-6 text-center">
-            <Search
-              size={28}
-              className="text-slate-400"
-              aria-hidden="true"
-            />
+            <Search size={28} className="text-slate-400" aria-hidden="true" />
 
             <h3 className="mt-5 font-heading text-h3 font-semibold text-[#0b1f3f]">
               No projects found

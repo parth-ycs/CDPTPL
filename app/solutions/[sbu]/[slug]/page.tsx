@@ -6,14 +6,30 @@ import ServiceLayout from "@/components/solutions/ServiceLayout";
 import Enquiry from "@/components/enquiry";
 import Footer from "@/components/footer";
 
-import { getSBU, getSolution } from "@/lib/db/queries/solutions";
+import {
+  getSBU,
+  getSBUListItems,
+  getSolution,
+} from "@/lib/db/queries/solutions";
 import { solutionHref } from "@/data/sbus";
-
-export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ sbu: string; slug: string }>;
 };
+
+export async function generateStaticParams() {
+  const list = await getSBUListItems();
+  const sbus = await Promise.all(list.map((item) => getSBU(item.slug)));
+
+  const params: { sbu: string; slug: string }[] = [];
+  for (const sbu of sbus) {
+    if (!sbu) continue;
+    for (const child of sbu.children) {
+      params.push({ sbu: sbu.slug, slug: child.slug });
+    }
+  }
+  return params;
+}
 
 export async function generateMetadata({
   params,
@@ -30,11 +46,12 @@ export async function generateMetadata({
 
 export default async function SolutionPage({ params }: PageProps) {
   const { sbu, slug } = await params;
-  const solution = await getSolution(sbu, slug);
-  if (!solution) notFound();
+  const [solution, currentSBU] = await Promise.all([
+    getSolution(sbu, slug),
+    getSBU(sbu),
+  ]);
 
-  const currentSBU = await getSBU(sbu);
-  if (!currentSBU) notFound();
+  if (!solution || !currentSBU) notFound();
 
   const currentChild = currentSBU.children.find(
     (child) => child.slug === slug,

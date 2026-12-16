@@ -1,24 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { geoArea, geoMercator, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
-import type { GeometryCollection, Topology } from "topojson-specification";
-// Natural Earth 1:50m countries, India point-of-view (India's full official
-// boundary incl. Jammu & Kashmir and Ladakh). Same source and detail level as
-// the "world-atlas" package, just the India-POV edition. Feature ids are
-// ISO 3166-1 alpha-2 codes, matching GlobalLocation.countryCode.
-import worldData from "@/data/world-50m-india.json";
+import { geoMercator } from "d3-geo";
 import type {
   GlobalCategory,
   GlobalEntry,
   GlobalLocation,
 } from "@/data/global-presence";
-
-/* -------------------------------------------------------------------------- */
-/* Shared constants (also imported by the explorer and details files)          */
-/* -------------------------------------------------------------------------- */
+import type { PrecomputedCountryShape } from "@/lib/world-map";
 
 export const categoryStyles: Record<
   GlobalCategory,
@@ -49,12 +38,6 @@ export const flagUrl = (countryCode: string) =>
 
 export type MapMarker = { entry: GlobalEntry; countryId: string };
 
-/* -------------------------------------------------------------------------- */
-/* Static map geometry (computed once, not per render)                         */
-/* -------------------------------------------------------------------------- */
-
-// Mercator keeps meridians vertical and parallels horizontal, so the map (and
-// every country when zoomed in) stays upright. Visible latitudes: 80N to 58S.
 const W = 960;
 const TOP_LAT = 80;
 const BOTTOM_LAT = -58;
@@ -64,51 +47,18 @@ const K = W / (2 * Math.PI);
 const H = Math.round(K * (mercY(TOP_LAT) - mercY(BOTTOM_LAT)));
 const MOVE = "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)";
 
-const topology = worldData as unknown as Topology<{
-  countries: GeometryCollection;
-}>;
-const allCountries = feature(
-  topology,
-  topology.objects.countries,
-) as FeatureCollection<Geometry>;
-
-// Antarctica (AQ) wastes a third of the map; drop it.
-const land: FeatureCollection<Geometry> = {
-  type: "FeatureCollection",
-  features: allCountries.features.filter((f) => String(f.id) !== "AQ"),
-};
-
 const projection = geoMercator()
   .scale(K)
   .translate([W / 2, K * mercY(TOP_LAT)]);
-const pathGen = geoPath(projection).digits(1);
-
-const countryShapes = land.features.map((f) => ({
-  id: f.id == null ? "" : String(f.id),
-  d: pathGen(f) ?? "",
-  feature: f,
-}));
 
 type View = { k: number; x: number; y: number };
 const WORLD_VIEW: View = { k: 1, x: 0, y: 0 };
 
-/**
- * Keep only the main landmass(es) of a country so overseas territories
- * (Alaska/Hawaii, Svalbard, etc.) don't blow up the zoom bounds.
- */
-function mainShape(f: Feature<Geometry>): Feature<Geometry> {
-  const g = f.geometry;
-  if (g.type !== "MultiPolygon") return f;
-  const areas = g.coordinates.map((coordinates) =>
-    geoArea({ type: "Polygon" as const, coordinates }),
-  );
-  const max = Math.max(...areas);
-  const kept = g.coordinates.filter((_, i) => areas[i] >= max * 0.1);
-  return { ...f, geometry: { type: "MultiPolygon", coordinates: kept } };
-}
-
-/** Zoom transform that frames a country and all of its markers. */
-function getView(countryCode: string | undefined, markers: MapMarker[]): View {
+function getView(
+  countryCode: string | undefined,
+  markers: MapMarker[],
+  shapes: PrecomputedCountryShape[],
+): View {
   if (!countryCode) return WORLD_VIEW;
 
   let x0 = Infinity;
@@ -122,9 +72,9 @@ function getView(countryCode: string | undefined, markers: MapMarker[]): View {
     y1 = Math.max(y1, y);
   };
 
-  const shape = countryShapes.find((s) => s.id === countryCode);
-  if (shape) {
-    const [[a, b], [c, d]] = pathGen.bounds(mainShape(shape.feature));
+  const shape = shapes.find((s) => s.id === countryCode);
+  if (shape?.bounds) {
+    const [[a, b], [c, d]] = shape.bounds;
     extend(a, b);
     extend(c, d);
   }
@@ -144,17 +94,11 @@ function getView(countryCode: string | undefined, markers: MapMarker[]): View {
   };
 }
 
-/* -------------------------------------------------------------------------- */
-/* Component                                                                   */
-/* -------------------------------------------------------------------------- */
-
 type Props = {
+  shapes: PrecomputedCountryShape[];
   category: GlobalCategory;
-  /** Countries that have entries in the active category (lightly highlighted). */
   countries: GlobalLocation[];
-  /** Selected country, or null for the world / View All view. */
   activeCountry: GlobalLocation | null;
-  /** Markers to draw: already filtered by category and country. */
   markers: MapMarker[];
   selectedId: string | null;
   onSelect: (entryId: string) => void;
@@ -162,6 +106,7 @@ type Props = {
 };
 
 export default function GlobalPresenceMap({
+  shapes,
   category,
   countries,
   activeCountry,
@@ -178,8 +123,8 @@ export default function GlobalPresenceMap({
     [countries],
   );
   const view = useMemo(
-    () => getView(activeCountry?.countryCode, markers),
-    [activeCountry, markers],
+    () => getView(activeCountry?.countryCode, markers, shapes),
+    [activeCountry, markers, shapes],
   );
   const pins = useMemo(
     () =>
@@ -190,7 +135,6 @@ export default function GlobalPresenceMap({
     [markers],
   );
 
-  // Markers stay a constant on-screen size while the map zooms.
   const pinScale = (isWorld ? 0.8 : 1) / view.k;
   const selectedPin = pins.find((p) => p.entry.id === selectedId);
 
@@ -211,8 +155,7 @@ export default function GlobalPresenceMap({
             transition: MOVE,
           }}
         >
-          {/* Countries */}
-          {countryShapes.map((shape, i) => {
+          {shapes.map((shape, i) => {
             const countryId = codeToId.get(shape.id);
             const isActive =
               !!activeCountry && shape.id === activeCountry.countryCode;
@@ -237,7 +180,6 @@ export default function GlobalPresenceMap({
             );
           })}
 
-          {/* Markers */}
           {pins.map(({ entry, x, y }) => {
             const selected = entry.id === selectedId;
             return (
@@ -274,7 +216,6 @@ export default function GlobalPresenceMap({
             );
           })}
 
-          {/* Selected marker: pulse + name label, drawn above every pin */}
           {selectedPin && (
             <g
               transform={`translate(${selectedPin.x} ${selectedPin.y})`}
@@ -310,7 +251,6 @@ export default function GlobalPresenceMap({
         </g>
       </svg>
 
-      {/* Legend */}
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-lg border border-line bg-white/90 px-3 py-1.5 text-caption font-medium text-ink backdrop-blur">
         <span className={`h-2.5 w-2.5 rounded-full ${style.bg}`} />
         {style.label} · {markers.length}

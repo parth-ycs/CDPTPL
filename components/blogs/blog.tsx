@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 
 import Navbar from "@/components/navbar";
@@ -16,16 +17,45 @@ interface BlogProps {
   blog: BlogType;
 }
 
-export default async function Blog({ blog }: BlogProps) {
+function CommentsSkeleton() {
+  return (
+    <div aria-hidden="true" className="animate-pulse space-y-4 border-t border-line pt-10">
+      <div className="h-6 w-40 rounded bg-pale" />
+      <div className="h-24 w-full rounded-lg bg-pale" />
+    </div>
+  );
+}
+
+async function BlogCommentsLoader({
+  blogId,
+  heading,
+  placeholder,
+}: {
+  blogId: string;
+  heading: string;
+  placeholder: string;
+}) {
+  const comments = await getBlogComments(blogId);
+
+  return (
+    <BlogComments
+      blogId={blogId}
+      initialComments={comments}
+      heading={heading}
+      placeholder={placeholder}
+    />
+  );
+}
+
+export default function Blog({ blog }: BlogProps) {
   const { detail } = blogsPageData;
-  const comments = await getBlogComments(blog.id);
 
   return (
     <main className="bg-white text-ink">
       <Navbar />
 
       <article className="pb-20 pt-[88px] md:pb-24">
-        <div className="mx-auto max-w-[780px] px-6 pt-12 lg:px-8 md:pt-16">
+        <div className="mx-auto max-w-[780px] px-6 pt-12 md:pt-16 lg:px-8">
           <BlogHeader blog={blog} />
 
           <BlogActions
@@ -61,16 +91,19 @@ export default async function Blog({ blog }: BlogProps) {
             />
           </div>
 
-          <BlogComments
-            blogId={blog.id}
-            initialComments={comments}
-            heading={detail.commentsHeading}
-            placeholder={detail.commentPlaceholder}
-          />
+          <Suspense fallback={<CommentsSkeleton />}>
+            <BlogCommentsLoader
+              blogId={blog.id}
+              heading={detail.commentsHeading}
+              placeholder={detail.commentPlaceholder}
+            />
+          </Suspense>
         </div>
       </article>
 
-      <RelatedBlogs blog={blog} />
+      <Suspense fallback={null}>
+        <RelatedBlogs blog={blog} />
+      </Suspense>
 
       <Footer />
     </main>

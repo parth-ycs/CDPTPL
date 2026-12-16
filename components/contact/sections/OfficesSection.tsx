@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { contactPageData, type ContactOffice } from "@/data/contact";
-import Link from "next/link";
+
 const { offices: officeCopy } = contactPageData;
 
 const linkClass =
@@ -57,10 +57,10 @@ export default function OfficesSection({
                   </a>
                 ))}
                 {office.email && (
-                  <Link href={`mailto:${office.email}`} className={linkClass}>
+                  <a href={`mailto:${office.email}`} className={linkClass}>
                     <Mail className="h-4 w-4 text-red-600" aria-hidden />
                     {office.email}
-                  </Link>
+                  </a>
                 )}
                 {office.mapUrl && (
                   <a

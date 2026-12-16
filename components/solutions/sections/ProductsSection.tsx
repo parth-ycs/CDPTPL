@@ -26,17 +26,28 @@ export default function ProductsSection({
   const selectItem = (next: number) =>
     setActiveIndex((next + total) % total);
 
-  // Keep the selected thumbnail in view (horizontal scroll on mobile)
+  const didMount = useRef(false);
+
+  // Keep the selected thumbnail in view (horizontal scroll on mobile only, never on initial load)
   useEffect(() => {
-    const el = listRef.current?.children[index] as HTMLElement | undefined;
-    el?.scrollIntoView({
+    if (!didMount.current) {
+      didMount.current = true;
+      return;
+    }
+
+    const container = listRef.current;
+    const el = container?.children[index] as HTMLElement | undefined;
+    if (!container || !el || container.scrollWidth <= container.clientWidth) {
+      return;
+    }
+
+    const left =
+      el.offsetLeft - container.clientWidth / 2 + el.clientWidth / 2;
+    container.scrollTo({
+      left,
       behavior: reduce ? "auto" : "smooth",
-      block: "nearest",
-      inline: "center",
     });
   }, [index, reduce]);
-
-  if (!total) return null;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {

@@ -56,9 +56,7 @@ export default function ResearchDevelopment({
 
       <PageLayout sections={sections} />
       <WorkflowSection />
-      <Container>
-        <ProjectShowcaseSection projects={showcaseProjects} />
-      </Container>
+      <ProjectShowcaseSection projects={showcaseProjects} />
       <SustainabilitySection />
     </main>
   );

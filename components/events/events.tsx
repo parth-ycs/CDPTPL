@@ -1,9 +1,5 @@
 import Image from "next/image";
 
-import PageHero from "@/components/shared-page/PageHero";
-import Enquiry from "@/components/enquiry";
-import Footer from "@/components/footer";
-import Container from "@/components/container";
 import { eventsPageData, type EventItem } from "@/data/events";
 
 function EventCard({
@@ -89,7 +85,6 @@ function EventCard({
     </>
   );
 
-  // With a URL: the whole card is a link. Without one: plain, non-interactive card.
   if (hasLink) {
     return (
       <a
@@ -108,73 +103,51 @@ function EventCard({
 }
 
 export default function Events({ items }: { items: EventItem[] }) {
-  const { hero, listing } = eventsPageData;
+  const { listing } = eventsPageData;
   const hasEvents = items.length > 0;
 
   return (
-    <main className="bg-white text-ink">
-      {/* Hero */}
-      <PageHero
-        name={hero.heading}
-        tagline={hero.eyebrow}
-        description={hero.description}
-        image={hero.image}
-        imageAlt={hero.imageAlt}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Events" }]}
-        ctaLabel="Explore Events"
-        ctaHref="#events-list"
-      />
+    <>
+      {/* Section Heading */}
+      <div className="mb-10 flex flex-col gap-6 sm:mb-12 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <p className="mb-4 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
+            {listing.eyebrow}
+          </p>
 
-      {/* Events Listing */}
-      <Container>
-        <section id="events-list">
-          {/* Section Heading */}
-          <div className="mb-10 flex flex-col gap-6 sm:mb-12 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <p className="mb-4 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
-                {listing.eyebrow}
-              </p>
+          <h2 className="font-heading text-h2 font-bold tracking-tight text-brand-deep">
+            {listing.heading}
+          </h2>
 
-              <h2 className="font-heading text-h2 font-bold tracking-tight text-brand-deep">
-                {listing.heading}
-              </h2>
+          <p className="mt-4 text-body text-muted">{listing.description}</p>
+        </div>
 
-              <p className="mt-4 text-body text-muted">
-                {listing.description}
-              </p>
-            </div>
+        {hasEvents && (
+          <p className="shrink-0 text-small tabular-nums text-muted">
+            {items.length} {items.length === 1 ? "event" : "events"}
+          </p>
+        )}
+      </div>
 
-            {hasEvents && (
-              <p className="shrink-0 text-small tabular-nums text-muted">
-                {items.length} {items.length === 1 ? "event" : "events"}
-              </p>
-            )}
-          </div>
-
-          {/* Event Grid */}
-          {hasEvents ? (
-            <ul className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-10 lg:gap-y-16">
-              {items.map((item, index) => (
-                <li key={item.id}>
-                  <EventCard item={item} priority={index < 2} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="border-y border-line py-16 text-center">
-              <p className="font-heading text-h3 font-semibold text-brand-deep">
-                No events available at the moment.
-              </p>
-              <p className="mt-2 text-small text-muted">
-                Check back soon for upcoming events and exhibitions.
-              </p>
-            </div>
-          )}
-        </section>
-      </Container>
-
-      <Enquiry />
-      <Footer />
-    </main>
+      {/* Event Grid */}
+      {hasEvents ? (
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-10 lg:gap-y-16">
+          {items.map((item, index) => (
+            <li key={item.id}>
+              <EventCard item={item} priority={index < 2} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="border-y border-line py-16 text-center">
+          <p className="font-heading text-h3 font-semibold text-brand-deep">
+            No events available at the moment.
+          </p>
+          <p className="mt-2 text-small text-muted">
+            Check back soon for upcoming events and exhibitions.
+          </p>
+        </div>
+      )}
+    </>
   );
 }

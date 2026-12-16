@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import AboutPage from "@/components/about/about";
+
 export const metadata: Metadata = {
   title: "About Us | Chemdist Group",
   description:
@@ -8,10 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AboutRoute() {
-  return (
-    <>
-      <AboutPage />
-      
-    </>
-  );
+  return <AboutPage />;
 }

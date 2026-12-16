@@ -56,7 +56,7 @@ export default function PageHero({
   const hasMetadata = metadata && metadata.length > 0;
 
   return (
-    <>
+    <div className="relative">
       <Navbar variant={navbarVariant} />
 
       <section
@@ -131,6 +131,6 @@ export default function PageHero({
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

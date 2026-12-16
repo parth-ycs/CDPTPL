@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getProjectById, getRelatedProjects } from "@/lib/db/queries/projects";
+import {
+  getProjectById,
+  getProjects,
+  getRelatedProjects,
+} from "@/lib/db/queries/projects";
 import ProjectPage from "@/components/projects/project/ProjectPage";
-
-export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ id: project.id }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -26,11 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectRoute({ params }: Props) {
   const { id } = await params;
-  const project = await getProjectById(id);
+  const [project, related] = await Promise.all([
+    getProjectById(id),
+    getRelatedProjects(id, 3),
+  ]);
 
   if (!project) notFound();
-
-  const related = await getRelatedProjects(project.id, 3);
 
   return <ProjectPage project={project} related={related} />;
 }

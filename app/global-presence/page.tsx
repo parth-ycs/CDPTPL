@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import GlobalPresence from "@/components/global-presence/GlobalPresence";
-import { getGlobalLocations } from "@/lib/db/queries/global-presence";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Global Presence",
@@ -10,7 +7,6 @@ export const metadata: Metadata = {
     "Our offices and projects around the world: a growing international network for technology, engineering and manufacturing.",
 };
 
-export default async function GlobalPresencePage() {
-  const locations = await getGlobalLocations();
-  return <GlobalPresence locations={locations} />;
+export default function GlobalPresencePage() {
+  return <GlobalPresence />;
 }

@@ -5,8 +5,6 @@ import ResearchDevelopment from "@/components/research-development/r&d";
 import Enquiry from "@/components/enquiry";
 import Footer from "@/components/footer";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Research and Development | Chemdist Group",
   description:

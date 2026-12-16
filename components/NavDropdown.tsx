@@ -57,6 +57,7 @@ export default function NavDropdown({
   const accent = dark ? "text-[#8ec5ff]" : "text-[#1e5bb8]";
   const accentHover = dark ? "hover:text-[#8ec5ff]" : "hover:text-[#1e5bb8]";
 
+  
   if (mode === "mobile") {
     return (
       <div className="w-full">
@@ -66,7 +67,7 @@ export default function NavDropdown({
           onClick={() => setMobileOpenState((current) => !current)}
           className={`flex w-full items-center justify-between border-b ${
             dark ? "border-white/15" : "border-black/10"
-          } py-4 text-left text-sm transition-colors duration-300 ${accentHover} ${linkColor} ${focusRing}`}
+          } py-4 text-left text-sm font-semibold transition-colors duration-300 ${accentHover} ${linkColor} ${focusRing}`}
         >
           <span>{item.label}</span>
           <ChevronDown
@@ -91,7 +92,7 @@ export default function NavDropdown({
                   <Link
                     href={entry.href}
                     onClick={onNavigate}
-                    className={`flex-1 px-4 py-3.5 text-sm transition-colors duration-300 ${accentHover} ${
+                    className={`flex-1 px-4 py-3.5 text-sm font-medium transition-colors duration-300 ${accentHover} ${
                       activeIndex === index ? accent : linkColor
                     } ${focusRing}`}
                   >
@@ -128,7 +129,7 @@ export default function NavDropdown({
                           <Link
                             href={child.href}
                             onClick={onNavigate}
-                            className={`block py-2 text-[13px] transition-colors duration-300 ${
+                            className={`block py-2 text-[13px] font-normal transition-colors duration-300 ${
                               dark ? "text-white/75" : "text-slate-600"
                             } ${accentHover} ${focusRing}`}
                           >

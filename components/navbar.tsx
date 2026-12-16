@@ -141,7 +141,9 @@ export default function Navbar({
       {/* White wash only when light / hovered — no blur, no blue tint over logo */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 bg-white transition-opacity ease-in-out ${speed} ${whiteOpacity}`}
+        className={`pointer-events-none absolute inset-0 -z-10 bg-white transition-opacity ease-in-out ${speed} ${whiteOpacity} ${
+          dark && !isActive ? "invisible" : ""
+        }`}
       />
 
       {/* Main navigation */}
@@ -225,7 +227,7 @@ export default function Navbar({
       {mobileOpen && (
         <div
           id="mobile-navigation"
-          className={`max-h-[calc(100dvh-88px)] overflow-y-auto border-t transition-colors duration-700 ease-in-out lg:hidden ${
+          className={`max-h-[calc(100dvh-88px)] overflow-y-auto border-t font-heading transition-colors duration-700 ease-in-out lg:hidden ${
             dark
               ? "border-white/15 bg-[#051a35] text-white"
               : "border-black/10 bg-white text-[#102c59]"
@@ -250,7 +252,7 @@ export default function Navbar({
                   key={item.label}
                   href={item.href}
                   onClick={closeMobileMenu}
-                  className={`flex items-center justify-between border-b py-4 transition-all duration-200 hover:font-bold ${navHoverText} ${
+                  className={`flex items-center justify-between border-b py-4 text-sm font-semibold transition-colors duration-200 ${navHoverText} ${
                     dark ? "border-white/15" : "border-black/10"
                   } ${navText} ${focusRing}`}
                 >
@@ -262,7 +264,7 @@ export default function Navbar({
 
             {/* Mobile contact CTA */}
             <Button
-              href="/#enquiry"
+              href="/contact"
               onClick={closeMobileMenu}
               variant={dark ? "light" : "dark"}
               fullWidth
@@ -273,6 +275,7 @@ export default function Navbar({
           </div>
         </div>
       )}
+      
     </header>
   );
 }

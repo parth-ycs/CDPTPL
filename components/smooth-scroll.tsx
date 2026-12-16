@@ -18,24 +18,19 @@ export default function SmoothScroll({
     }
 
     const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t) => 1 - Math.pow(1 - t, 5),
+      autoRaf: true,
+      lerp: 0.075,
       smoothWheel: true,
-      wheelMultiplier: 0.7,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.85,
+      touchMultiplier: 1.15,
+      anchors: false, // handled below with -88px navbar offset
+      respectReducedMotion: true,
       infinite: false,
     });
 
     lenisRef.current = lenis;
 
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    // Smooth-scroll in-page #hash clicks through Lenis
+    // Smooth-scroll in-page #hash clicks with navbar clearance
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest("a");
       if (!anchor) return;
@@ -53,7 +48,6 @@ export default function SmoothScroll({
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
-      cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
     };

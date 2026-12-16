@@ -74,6 +74,7 @@ export async function PATCH(request: Request, { params }: Context) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
+  revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath(`/projects/${id}`);
   revalidatePath("/research-development");
@@ -93,6 +94,7 @@ export async function DELETE(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
+  revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath(`/projects/${id}`);
   revalidatePath("/research-development");

@@ -1,35 +1,30 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import type { NewsItem, NewsItemRecord } from "@/data/media";
 
 export type { NewsItem, NewsItemRecord };
 
-type MediaRow = {
-  id: string;
-  title: string;
-  location: string;
-  description: string;
-  image: string;
-  createdAt: Date;
-};
+const MEDIA_SELECT = {
+  id: true,
+  title: true,
+  location: true,
+  description: true,
+  image: true,
+} satisfies Prisma.MediaItemSelect;
 
-function toNewsRecord(row: MediaRow): NewsItemRecord {
-  return {
-    id: row.id,
-    title: row.title,
-    location: row.location,
-    description: row.description,
-    image: row.image,
-  };
-}
-
-export async function getMediaItems(): Promise<NewsItemRecord[]> {
-  const rows = await prisma.mediaItem.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toNewsRecord);
-}
+export const getMediaItems = unstable_cache(
+  async (): Promise<NewsItemRecord[]> => {
+    return prisma.mediaItem.findMany({
+      select: MEDIA_SELECT,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+  },
+  ["media-items"],
+  { tags: ["media"], revalidate: 3600 },
+);
 
 export async function getMediaItemsCount(): Promise<number> {
   return prisma.mediaItem.count();
@@ -38,8 +33,10 @@ export async function getMediaItemsCount(): Promise<number> {
 export async function getMediaItemById(
   id: string,
 ): Promise<NewsItemRecord | null> {
-  const row = await prisma.mediaItem.findUnique({ where: { id } });
-  return row ? toNewsRecord(row) : null;
+  return prisma.mediaItem.findUnique({
+    where: { id },
+    select: MEDIA_SELECT,
+  });
 }
 
 export async function mediaItemExists(id: string): Promise<boolean> {
@@ -57,16 +54,12 @@ export async function createMediaItem(data: {
   description: string;
   image: string;
 }): Promise<NewsItemRecord> {
-  const row = await prisma.mediaItem.create({
-    data: {
-      id: data.id,
-      title: data.title,
-      location: data.location,
-      description: data.description,
-      image: data.image,
-    },
+  const created = await prisma.mediaItem.create({
+    data,
+    select: MEDIA_SELECT,
   });
-  return toNewsRecord(row);
+  revalidateTag("media", "max");
+  return created;
 }
 
 export async function updateMediaItem(
@@ -87,12 +80,30 @@ export async function updateMediaItem(
 
   if (Object.keys(data).length === 0) return getMediaItemById(id);
 
-  const result = await prisma.mediaItem.updateMany({ where: { id }, data });
-  if (result.count === 0) return null;
-  return getMediaItemById(id);
+  try {
+    const updated = await prisma.mediaItem.update({
+      where: { id },
+      data,
+      select: MEDIA_SELECT,
+    });
+    revalidateTag("media", "max");
+    return updated;
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteMediaItem(id: string): Promise<boolean> {
   const result = await prisma.mediaItem.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("media", "max");
+    return true;
+  }
+  return false;
 }

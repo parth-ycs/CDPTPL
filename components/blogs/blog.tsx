@@ -9,40 +9,33 @@ import BlogMarkdown from "@/components/blogs/sections/BlogMarkdown";
 import BlogComments from "@/components/blogs/sections/BlogComments";
 import RelatedBlogs from "@/components/blogs/sections/RelatedBlogs";
 
-import {
-  blogsPageData,
-  getCommentCount,
-  getComments,
-  type BlogPost,
-} from "@/data/blogs";
+import { blogsPageData } from "@/data/blogs";
+import { getBlogComments, type Blog as BlogType } from "@/lib/db/queries/blogs";
 
 interface BlogProps {
-  blog: BlogPost;
+  blog: BlogType;
 }
 
-export default function Blog({ blog }: BlogProps) {
+export default async function Blog({ blog }: BlogProps) {
   const { detail } = blogsPageData;
-  const commentCount = getCommentCount(blog.id);
+  const comments = await getBlogComments(blog.id);
 
   return (
     <main className="bg-white text-ink">
       <Navbar />
 
-      {/* 88px = fixed navbar height */}
       <article className="pb-20 pt-[88px] md:pb-24">
         <div className="mx-auto max-w-[780px] px-6 pt-12 lg:px-8 md:pt-16">
           <BlogHeader blog={blog} />
 
-          {/* Top action bar */}
           <BlogActions
             blogId={blog.id}
             title={blog.title}
             likes={blog.likes}
-            commentCount={commentCount}
+            commentCount={blog.commentCount}
             menuDirection="down"
           />
 
-          {/* Cover image */}
           <figure className="my-10">
             <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-pale">
               <Image
@@ -56,23 +49,21 @@ export default function Blog({ blog }: BlogProps) {
             </div>
           </figure>
 
-          {/* Markdown body */}
           <BlogMarkdown content={blog.content} />
 
-          {/* Bottom action bar (popover opens upward) */}
           <div className="mb-14 mt-12">
             <BlogActions
               blogId={blog.id}
               title={blog.title}
               likes={blog.likes}
-              commentCount={commentCount}
+              commentCount={blog.commentCount}
               menuDirection="up"
             />
           </div>
 
           <BlogComments
             blogId={blog.id}
-            initialComments={getComments(blog.id)}
+            initialComments={comments}
             heading={detail.commentsHeading}
             placeholder={detail.commentPlaceholder}
           />

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createEnquiry } from "@/lib/db/queries/enquiries";
 import { sendEnquiryEmails } from "@/lib/email/enquiryMailer";
 import {
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 async function verifyRecaptcha(token?: string | null): Promise<boolean> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return true; // Skip check if secret isn't configured in dev
+  if (!secret) return true;
   if (!token) return false;
 
   try {
@@ -47,7 +47,11 @@ export async function POST(request: Request) {
   }
 
   const enquiry = await createEnquiry(fields);
-  await sendEnquiryEmails(enquiry);
+
+  // Send emails in the background after returning the response
+  after(async () => {
+    await sendEnquiryEmails(enquiry);
+  });
 
   return NextResponse.json({ ok: true, id: enquiry.id }, { status: 201 });
 }

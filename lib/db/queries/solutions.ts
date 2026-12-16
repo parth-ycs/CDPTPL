@@ -1,9 +1,11 @@
 import "server-only";
 
-import type {
-  Sbu,
-  SbuNavigationGroup,
-  Solution,
+import { unstable_cache, revalidateTag } from "next/cache";
+import {
+  Prisma,
+  type Sbu,
+  type SbuNavigationGroup,
+  type Solution,
 } from "@prisma/client";
 import prisma from "@/lib/db";
 import {
@@ -28,7 +30,7 @@ export type {
   SBUGroupRecord,
 };
 
-function parseJsonArray<T>(raw: string | null): T[] {
+function parseJsonArray<T>(raw: string | null | undefined): T[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -70,10 +72,12 @@ function toSolutionRecord(row: Solution): SolutionRecord {
   };
 }
 
+type SolutionNavRow = Omit<Solution, "sections"> & { sections?: string };
+
 function hydrateSbu(
   row: Sbu,
   groups: SbuNavigationGroup[],
-  solutions: Solution[],
+  solutions: SolutionNavRow[],
 ): SBU {
   const sbuGroups: NavigationGroup[] = groups.map((g) => ({
     slug: g.slug,
@@ -114,63 +118,103 @@ function hydrateSbu(
 }
 
 // =============================================
-// SBUs
+// SBUs (Cached)
 // =============================================
 
-export async function getSBUs(): Promise<SBU[]> {
-  const [sbuRows, groupRows, solutionRows] = await Promise.all([
-    prisma.sbu.findMany({
-      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-    }),
-    prisma.sbuNavigationGroup.findMany({
-      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-    }),
-    prisma.solution.findMany({
-      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    }),
-  ]);
-
-  return sbuRows.map((sbu) =>
-    hydrateSbu(
-      sbu,
-      groupRows.filter((g) => g.sbuSlug === sbu.slug),
-      solutionRows.filter((s) => s.sbuSlug === sbu.slug),
-    ),
-  );
-}
-
-export async function getSBUListItems(): Promise<SBUListItem[]> {
-  const sbus = await getSBUs();
-  return sbus.map((sbu) => ({
-    number: sbu.number,
-    title: sbu.name,
-    slug: sbu.slug,
-    href: sbu.href,
-    eyebrow: sbu.eyebrow,
-    description: sbu.offerings,
-    image: sbu.image,
-    imageAlt: sbu.imageAlt,
-    capabilities: sbu.capabilities,
-  }));
-}
-
-export async function getSBU(slug: string): Promise<SBU | null> {
-  const sbuRow = await prisma.sbu.findUnique({
-    where: { slug },
-    include: {
-      navigationGroups: {
+/** Cached & skips heavy `sections` JSON column since this powers RootLayout navigation. */
+export const getSBUs = unstable_cache(
+  async (): Promise<SBU[]> => {
+    const [sbuRows, groupRows, solutionRows] = await Promise.all([
+      prisma.sbu.findMany({
         orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-      },
-      solutions: {
+      }),
+      prisma.sbuNavigationGroup.findMany({
+        orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+      }),
+      prisma.solution.findMany({
+        select: {
+          id: true,
+          sbuSlug: true,
+          groupSlug: true,
+          slug: true,
+          heroName: true,
+          heroTagline: true,
+          heroDescription: true,
+          heroImage: true,
+          heroImageAlt: true,
+          displayOrder: true,
+        },
         orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-      },
-    },
-  });
-  if (!sbuRow) return null;
+      }),
+    ]);
 
-  const { navigationGroups, solutions, ...sbu } = sbuRow;
-  return hydrateSbu(sbu, navigationGroups, solutions);
-}
+    return sbuRows.map((sbu) =>
+      hydrateSbu(
+        sbu,
+        groupRows.filter((g) => g.sbuSlug === sbu.slug),
+        solutionRows.filter((s) => s.sbuSlug === sbu.slug),
+      ),
+    );
+  },
+  ["sbus-tree"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
+
+export const getSBUListItems = unstable_cache(
+  async (): Promise<SBUListItem[]> => {
+    const sbuRows = await prisma.sbu.findMany({
+      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+    });
+
+    return sbuRows.map((sbu) => ({
+      number: sbu.number,
+      title: sbu.name,
+      slug: sbu.slug,
+      href: sbuHref({ slug: sbu.slug }),
+      eyebrow: sbu.eyebrow,
+      description: sbu.offerings,
+      image: sbu.image,
+      imageAlt: sbu.imageAlt,
+      capabilities: parseJsonArray<string>(sbu.capabilities),
+    }));
+  },
+  ["sbu-list-items"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
+
+export const getSBU = unstable_cache(
+  async (slug: string): Promise<SBU | null> => {
+    const sbuRow = await prisma.sbu.findUnique({
+      where: { slug },
+      include: {
+        navigationGroups: {
+          orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+        },
+        solutions: {
+          select: {
+            id: true,
+            sbuSlug: true,
+            groupSlug: true,
+            slug: true,
+            heroName: true,
+            heroTagline: true,
+            heroDescription: true,
+            heroImage: true,
+            heroImageAlt: true,
+            displayOrder: true,
+          },
+          orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+        },
+      },
+    });
+    if (!sbuRow) return null;
+
+    const { navigationGroups, solutions, ...sbu } = sbuRow;
+    return hydrateSbu(sbu, navigationGroups, solutions);
+  },
+  ["sbu-by-slug"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
 
 export async function updateSBU(
   slug: string,
@@ -200,10 +244,12 @@ export async function updateSBU(
     }),
   };
 
-  if (Object.keys(data).length === 0) return getSBU(slug);
+  if (Object.keys(data).length > 0) {
+    const result = await prisma.sbu.updateMany({ where: { slug }, data });
+    if (result.count === 0) return null;
+    revalidateTag("solutions", "max");
+  }
 
-  const result = await prisma.sbu.updateMany({ where: { slug }, data });
-  if (result.count === 0) return null;
   return getSBU(slug);
 }
 
@@ -211,12 +257,16 @@ export async function updateSBU(
 // NAVIGATION GROUPS
 // =============================================
 
-export async function getAllSBUGroups(): Promise<SBUGroupRecord[]> {
-  const rows = await prisma.sbuNavigationGroup.findMany({
-    orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-  });
-  return rows.map(toGroup);
-}
+export const getAllSBUGroups = unstable_cache(
+  async (): Promise<SBUGroupRecord[]> => {
+    const rows = await prisma.sbuNavigationGroup.findMany({
+      orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+    });
+    return rows.map(toGroup);
+  },
+  ["sbu-groups-all"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
 
 export async function getSBUGroupBySlug(
   slug: string,
@@ -225,36 +275,42 @@ export async function getSBUGroupBySlug(
   return row ? toGroup(row) : null;
 }
 
-export async function getSBUGroup(groupSlug: string): Promise<{
-  sbu: SBU;
-  group: NavigationGroup;
-  children: SolutionChild[];
-} | null> {
-  const groupRow = await prisma.sbuNavigationGroup.findUnique({
-    where: { slug: groupSlug },
-  });
+export const getSBUGroup = unstable_cache(
+  async (
+    groupSlug: string,
+  ): Promise<{
+    sbu: SBU;
+    group: NavigationGroup;
+    children: SolutionChild[];
+  } | null> => {
+    const groupRow = await prisma.sbuNavigationGroup.findUnique({
+      where: { slug: groupSlug },
+    });
 
-  if (!groupRow) return null;
+    if (!groupRow) return null;
 
-  const sbu = await getSBU(groupRow.sbuSlug);
-  if (!sbu) return null;
+    const sbu = await getSBU(groupRow.sbuSlug);
+    if (!sbu) return null;
 
-  const group: NavigationGroup = {
-    slug: groupRow.slug,
-    title: groupRow.title,
-    eyebrow: groupRow.eyebrow,
-    tagline: groupRow.tagline,
-    description: groupRow.description,
-    overview: groupRow.overview,
-    image: groupRow.image,
-  };
+    const group: NavigationGroup = {
+      slug: groupRow.slug,
+      title: groupRow.title,
+      eyebrow: groupRow.eyebrow,
+      tagline: groupRow.tagline,
+      description: groupRow.description,
+      overview: groupRow.overview,
+      image: groupRow.image,
+    };
 
-  return {
-    sbu,
-    group,
-    children: sbu.children.filter((c) => c.groupSlug === groupSlug),
-  };
-}
+    return {
+      sbu,
+      group,
+      children: sbu.children.filter((c) => c.groupSlug === groupSlug),
+    };
+  },
+  ["sbu-group-detail"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
 
 export async function sbuGroupExists(slug: string): Promise<boolean> {
   const row = await prisma.sbuNavigationGroup.findUnique({
@@ -280,6 +336,7 @@ export async function createSBUGroup(
       displayOrder: data.displayOrder ?? 0,
     },
   });
+  revalidateTag("solutions", "max");
   return toGroup(row);
 }
 
@@ -302,31 +359,49 @@ export async function updateSBUGroup(
 
   if (Object.keys(data).length === 0) return getSBUGroupBySlug(slug);
 
-  const result = await prisma.sbuNavigationGroup.updateMany({
-    where: { slug },
-    data,
-  });
-  if (result.count === 0) return null;
-  return getSBUGroupBySlug(slug);
+  try {
+    const updated = await prisma.sbuNavigationGroup.update({
+      where: { slug },
+      data,
+    });
+    revalidateTag("solutions", "max");
+    return toGroup(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteSBUGroup(slug: string): Promise<boolean> {
   const result = await prisma.sbuNavigationGroup.deleteMany({
     where: { slug },
   });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("solutions", "max");
+    return true;
+  }
+  return false;
 }
 
 // =============================================
 // SOLUTIONS
 // =============================================
 
-export async function getAllSolutions(): Promise<SolutionRecord[]> {
-  const rows = await prisma.solution.findMany({
-    orderBy: [{ sbuSlug: "asc" }, { displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toSolutionRecord);
-}
+export const getAllSolutions = unstable_cache(
+  async (): Promise<SolutionRecord[]> => {
+    const rows = await prisma.solution.findMany({
+      orderBy: [{ sbuSlug: "asc" }, { displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toSolutionRecord);
+  },
+  ["solutions-all"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
 
 export async function getSolutionsCount(): Promise<number> {
   return prisma.solution.count();
@@ -339,23 +414,27 @@ export async function getSolutionById(
   return row ? toSolutionRecord(row) : null;
 }
 
-export async function getSolution(
-  sbuSlug: string,
-  solutionSlug: string,
-): Promise<SolutionConfig | null> {
-  const row = await prisma.solution.findUnique({
-    where: { sbuSlug_slug: { sbuSlug, slug: solutionSlug } },
-  });
+export const getSolution = unstable_cache(
+  async (
+    sbuSlug: string,
+    solutionSlug: string,
+  ): Promise<SolutionConfig | null> => {
+    const row = await prisma.solution.findUnique({
+      where: { sbuSlug_slug: { sbuSlug, slug: solutionSlug } },
+    });
 
-  if (!row) return null;
-  const parsed = toSolutionRecord(row);
+    if (!row) return null;
+    const parsed = toSolutionRecord(row);
 
-  return {
-    slug: parsed.slug,
-    hero: parsed.hero,
-    sections: parsed.sections,
-  };
-}
+    return {
+      slug: parsed.slug,
+      hero: parsed.hero,
+      sections: parsed.sections,
+    };
+  },
+  ["solution-detail"],
+  { tags: ["solutions"], revalidate: 3600 },
+);
 
 export async function solutionExists(
   sbuSlug: string,
@@ -393,6 +472,7 @@ export async function createSolution(data: {
       displayOrder: data.displayOrder ?? 0,
     },
   });
+  revalidateTag("solutions", "max");
   return toSolutionRecord(row);
 }
 
@@ -407,14 +487,14 @@ export async function updateSolution(
     displayOrder: number;
   }>,
 ): Promise<SolutionRecord | null> {
-  const current = await getSolutionById(id);
+  const current = await prisma.solution.findUnique({ where: { id } });
   if (!current) return null;
 
   const nextSbu = patch.sbuSlug ?? current.sbuSlug;
   const nextSlug = patch.slug ?? current.slug;
   const nextId = `${nextSbu}--${nextSlug}`;
 
-  const result = await prisma.solution.updateMany({
+  const updated = await prisma.solution.update({
     where: { id },
     data: {
       id: nextId,
@@ -437,11 +517,15 @@ export async function updateSolution(
     },
   });
 
-  if (result.count === 0) return null;
-  return getSolutionById(nextId);
+  revalidateTag("solutions", "max");
+  return toSolutionRecord(updated);
 }
 
 export async function deleteSolution(id: string): Promise<boolean> {
   const result = await prisma.solution.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("solutions", "max");
+    return true;
+  }
+  return false;
 }

@@ -20,9 +20,45 @@ model Blog {
   content     String
   createdAt   DateTime @default(now()) @map("created_at")
 
+  likeRecords BlogLike[]
+  comments    BlogComment[]
+
   @@index([createdAt], map: "idx_blogs_created_at")
   @@index([isTrending], map: "idx_blogs_is_trending")
+  @@index([publishedAt(sort: Desc), createdAt(sort: Desc), id(sort: Desc)], map: "idx_blogs_published_order")
+  @@index([isTrending, createdAt(sort: Desc), id(sort: Desc)], map: "idx_blogs_trending_order")
   @@map("blogs")
+}
+
+model BlogLike {
+  id          String   @id @default(cuid())
+  blogId      String   @map("blog_id")
+  fingerprint String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  blog Blog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@unique([blogId, fingerprint], map: "uq_blog_likes_blog_fingerprint")
+  @@index([blogId], map: "idx_blog_likes_blog_id")
+  @@map("blog_likes")
+}
+
+model BlogComment {
+  id        String   @id @default(cuid())
+  blogId    String   @map("blog_id")
+  parentId  String?  @map("parent_id")
+  author    String
+  text      String
+  likes     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  blog    Blog          @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  parent  BlogComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies BlogComment[] @relation("CommentReplies")
+
+  @@index([blogId, createdAt(sort: Desc)], map: "idx_blog_comments_blog_created")
+  @@index([parentId], map: "idx_blog_comments_parent_id")
+  @@map("blog_comments")
 }
 
 model Sbu {
@@ -192,6 +228,7 @@ model Project {
 
   @@index([category], map: "idx_projects_category")
   @@index([countryId], map: "idx_projects_country_id")
+  @@index([showOnGlobal], map: "idx_projects_show_on_global")
   @@map("projects")
 }
 
@@ -240,6 +277,8 @@ model Office {
 
   @@index([countryId], map: "idx_offices_country_id")
   @@index([displayOrder], map: "idx_offices_display_order")
+  @@index([showOnContact, displayOrder], map: "idx_offices_contact_order")
+  @@index([showOnGlobal, displayOrder], map: "idx_offices_global_order")
   @@map("offices")
 }
 
@@ -294,5 +333,6 @@ model ContactEnquiry {
 
   @@index([status], map: "idx_contact_enquiries_status")
   @@index([createdAt], map: "idx_contact_enquiries_created_at")
+  @@index([status, createdAt(sort: Desc)], map: "idx_contact_enquiries_status_created")
   @@map("contact_enquiries")
 }

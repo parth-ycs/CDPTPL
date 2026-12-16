@@ -59,6 +59,7 @@ export async function POST(request: Request) {
 
   revalidatePath("/contact");
   revalidatePath("/global-presence");
+  revalidatePath("/");
 
   return NextResponse.json({ office }, { status: 201 });
 }

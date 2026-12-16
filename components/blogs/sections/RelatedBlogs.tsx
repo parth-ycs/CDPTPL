@@ -1,9 +1,9 @@
 import BlogCard from "@/components/blogs/sections/BlogCard";
 
-import { blogsPageData, type BlogPost } from "@/data/blogs";
-import { getRelatedBlogs } from "@/lib/db/queries/blogs";
+import { blogsPageData } from "@/data/blogs";
+import { getRelatedBlogs, type Blog } from "@/lib/db/queries/blogs";
 
-export default async function RelatedBlogs({ blog }: { blog: BlogPost }) {
+export default async function RelatedBlogs({ blog }: { blog: Blog }) {
   const { detail } = blogsPageData;
   const related = await getRelatedBlogs(blog.id, 3);
 

@@ -65,6 +65,7 @@ export async function PATCH(request: Request, { params }: Context) {
 
   revalidatePath("/contact");
   revalidatePath("/global-presence");
+  revalidatePath("/");
 
   return NextResponse.json({ office: updated });
 }
@@ -81,6 +82,7 @@ export async function DELETE(_request: Request, { params }: Context) {
 
   revalidatePath("/contact");
   revalidatePath("/global-presence");
+  revalidatePath("/");
 
   return NextResponse.json({ ok: true });
 }

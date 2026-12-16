@@ -81,7 +81,7 @@ export default function PageHero({
         {/* Main content */}
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-end px-6 pb-12 pt-32 sm:px-10 sm:pb-16 lg:px-16 lg:pb-20">
           <div
-            className={`w-full max-w-[860px] transition-all duration-1000 ease-out motion-reduce:transition-none ${
+            className={`w-full max-w-[860px] transition-all duration-500 ease-out motion-reduce:transition-none ${
               mounted ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >

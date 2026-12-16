@@ -3,21 +3,21 @@
 import { useMemo, useState } from "react";
 
 import PageHero from "@/components/shared-page/PageHero";
-import PageOverview from "@/components/shared-page/PageOverview";
 import Footer from "@/components/footer";
 
 import BlogCard from "@/components/blogs/sections/BlogCard";
 import TrendingBlogs from "@/components/blogs/sections/TrendingBlogs";
 
-import { blogsPageData, type BlogPost } from "@/data/blogs";
+import { blogsPageData } from "@/data/blogs";
+import type { BlogSummary } from "@/lib/db/queries/blogs";
 
 interface BlogsProps {
-  blogs: BlogPost[];
-  trending: BlogPost[];
+  blogs: BlogSummary[];
+  trending: BlogSummary[];
 }
 
 export default function Blogs({ blogs, trending }: BlogsProps) {
-  const { hero, overview, section } = blogsPageData;
+  const { hero, section } = blogsPageData;
   const [query, setQuery] = useState("");
 
   const isSearching = query.trim() !== "";
@@ -31,7 +31,6 @@ export default function Blogs({ blogs, trending }: BlogsProps) {
     );
   }, [blogs, query]);
 
-  // Latest uploaded post is featured when not searching
   const featured = !isSearching ? filteredBlogs[0] : undefined;
   const feed = featured ? filteredBlogs.slice(1) : filteredBlogs;
 
@@ -53,8 +52,6 @@ export default function Blogs({ blogs, trending }: BlogsProps) {
         className="scroll-mt-24 border-t border-line py-20 md:py-24"
       >
         <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
-
-          {/* Feed + sidebar */}
           {filteredBlogs.length > 0 ? (
             <div
               className={

@@ -1,19 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  formatBlogDate,
-  getCommentCount,
-  getReadTime,
-  type BlogPost,
-} from "@/data/blogs";
+import { formatBlogDate } from "@/data/blogs";
+import type { BlogSummary } from "@/lib/db/queries/blogs";
 
 interface BlogCardProps {
-  blog: BlogPost;
+  blog: BlogSummary;
   variant?: "featured" | "row" | "card";
 }
 
-function Stats({ blog }: { blog: BlogPost }) {
+function Stats({ blog }: { blog: BlogSummary }) {
   return (
     <span className="flex items-center gap-4 text-caption text-muted">
       <span className="inline-flex items-center gap-1.5">
@@ -44,7 +40,7 @@ function Stats({ blog }: { blog: BlogPost }) {
         >
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
         </svg>
-        {getCommentCount(blog.id)}
+        {blog.commentCount}
       </span>
     </span>
   );
@@ -52,7 +48,6 @@ function Stats({ blog }: { blog: BlogPost }) {
 
 export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
   const href = `/blogs/${blog.id}`;
-  const readTime = getReadTime(blog.content);
   const date = formatBlogDate(blog.publishedAt);
 
   /* ---------------------------- Featured (top) ---------------------------- */
@@ -85,7 +80,6 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
-            <span className="text-caption text-muted">{readTime}</span>
             <Stats blog={blog} />
           </div>
         </div>
@@ -115,9 +109,10 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
           {blog.excerpt}
         </p>
 
-        <p className="mt-4 text-caption text-muted">
-          {date} · {readTime}
-        </p>
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <p className="text-caption text-muted">{date}</p>
+          <Stats blog={blog} />
+        </div>
       </Link>
     );
   }
@@ -140,7 +135,6 @@ export default function BlogCard({ blog, variant = "row" }: BlogCardProps) {
         </p>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-caption text-muted">{readTime}</span>
           <Stats blog={blog} />
         </div>
       </div>

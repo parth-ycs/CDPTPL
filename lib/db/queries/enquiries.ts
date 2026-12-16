@@ -1,5 +1,6 @@
 import "server-only";
 
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import type {
   CreateEnquiryInput,
@@ -112,16 +113,26 @@ export async function updateEnquiry(
     ...(patch.adminNotes !== undefined && { adminNotes: patch.adminNotes }),
   };
 
-  if (Object.keys(data).length > 0) {
-    const result = await prisma.contactEnquiry.updateMany({
+  if (Object.keys(data).length === 0) {
+    const row = await prisma.contactEnquiry.findUnique({ where: { id } });
+    return row ? toRecord(row) : null;
+  }
+
+  try {
+    const updated = await prisma.contactEnquiry.update({
       where: { id },
       data,
     });
-    if (result.count === 0) return null;
+    return toRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
   }
-
-  const row = await prisma.contactEnquiry.findUnique({ where: { id } });
-  return row ? toRecord(row) : null;
 }
 
 export async function deleteEnquiry(id: string): Promise<boolean> {

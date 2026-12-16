@@ -1,5 +1,7 @@
-import fs from "node:fs/promises";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 
 export const runtime = "nodejs";
 
@@ -15,7 +17,6 @@ const TYPES: Record<string, string> = {
   pdf: "application/pdf",
 };
 
-// Public: uploaded images and PDFs are served to site visitors.
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ filename: string }> },
@@ -24,12 +25,16 @@ export async function GET(
   if (!FILENAME.test(filename)) return new Response("Not found", { status: 404 });
 
   const ext = filename.split(".").pop()!;
+  const filePath = path.join(UPLOAD_DIR, filename);
 
   try {
-    const data = await fs.readFile(path.join(UPLOAD_DIR, filename));
-    return new Response(new Uint8Array(data), {
+    const stat = await fsp.stat(filePath);
+    const stream = Readable.toWeb(fs.createReadStream(filePath)) as ReadableStream;
+
+    return new Response(stream, {
       headers: {
         "Content-Type": TYPES[ext],
+        "Content-Length": String(stat.size),
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
         ...(ext === "pdf" ? { "Content-Disposition": "inline" } : {}),

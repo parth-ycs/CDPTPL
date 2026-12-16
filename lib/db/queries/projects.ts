@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
 import type { Prisma, Project } from "@prisma/client";
 import prisma from "@/lib/db";
 import {
@@ -29,7 +30,6 @@ function parseStringArray(raw: string | null | undefined): string[] {
   }
 }
 
-// Projects have no display-order column; `id` is the stable ordering key.
 const PROJECT_ORDER: Prisma.ProjectOrderByWithRelationInput[] = [{ id: "asc" }];
 
 function rowToProject(row: Project): ProjectRecord {
@@ -126,75 +126,93 @@ function rowToProject(row: Project): ProjectRecord {
   };
 }
 
-export async function getProjects(): Promise<ProjectRecord[]> {
-  const rows = await prisma.project.findMany({ orderBy: PROJECT_ORDER });
-  return rows.map(rowToProject);
-}
+export const getProjects = unstable_cache(
+  async (): Promise<ProjectRecord[]> => {
+    const rows = await prisma.project.findMany({ orderBy: PROJECT_ORDER });
+    return rows.map(rowToProject);
+  },
+  ["projects-list"],
+  { tags: ["projects"], revalidate: 3600 },
+);
 
 export async function getProjectsCount(): Promise<number> {
   return prisma.project.count();
 }
 
-export async function getProjectCategories(): Promise<string[]> {
-  const rows = await prisma.project.findMany({
-    where: { category: { not: "" } },
-    select: { category: true },
-    distinct: ["category"],
-    orderBy: PROJECT_ORDER,
-  });
-  return rows.map((r) => r.category);
-}
+export const getProjectCategories = unstable_cache(
+  async (): Promise<string[]> => {
+    const rows = await prisma.project.findMany({
+      where: { category: { not: "" } },
+      select: { category: true },
+      distinct: ["category"],
+      orderBy: PROJECT_ORDER,
+    });
+    return rows.map((r) => r.category);
+  },
+  ["project-categories"],
+  { tags: ["projects"], revalidate: 3600 },
+);
 
-export async function getInnovationShowcaseProjects(): Promise<
-  ProjectRecord[]
-> {
-  const rows = await prisma.project.findMany({
-    where: { category: INNOVATION_SHOWCASE_CATEGORY },
-    orderBy: PROJECT_ORDER,
-  });
-  return rows.map(rowToProject);
-}
+export const getInnovationShowcaseProjects = unstable_cache(
+  async (): Promise<ProjectRecord[]> => {
+    const rows = await prisma.project.findMany({
+      where: { category: INNOVATION_SHOWCASE_CATEGORY },
+      orderBy: PROJECT_ORDER,
+    });
+    return rows.map(rowToProject);
+  },
+  ["projects-innovation"],
+  { tags: ["projects"], revalidate: 3600 },
+);
 
-export async function getProjectById(id: string): Promise<ProjectRecord | null> {
-  const row = await prisma.project.findUnique({ where: { id } });
-  return row ? rowToProject(row) : null;
-}
+export const getProjectById = unstable_cache(
+  async (id: string): Promise<ProjectRecord | null> => {
+    const row = await prisma.project.findUnique({ where: { id } });
+    return row ? rowToProject(row) : null;
+  },
+  ["project-by-id"],
+  { tags: ["projects"], revalidate: 3600 },
+);
 
-export async function getRelatedProjects(
-  currentId: string,
-  limit = 3,
-): Promise<ProjectRecord[]> {
-  const current = await getProjectById(currentId);
+export const getRelatedProjects = unstable_cache(
+  async (currentId: string, limit = 3): Promise<ProjectRecord[]> => {
+    const current = await prisma.project.findUnique({
+      where: { id: currentId },
+      select: { category: true },
+    });
 
-  if (current) {
-    const sameCategory = await prisma.project.findMany({
-      where: { id: { not: currentId }, category: current.category },
+    if (current) {
+      const sameCategory = await prisma.project.findMany({
+        where: { id: { not: currentId }, category: current.category },
+        orderBy: PROJECT_ORDER,
+        take: limit,
+      });
+
+      if (sameCategory.length >= limit) {
+        return sameCategory.map(rowToProject);
+      }
+
+      const remaining = limit - sameCategory.length;
+      const otherProjects = await prisma.project.findMany({
+        where: { id: { not: currentId }, category: { not: current.category } },
+        orderBy: PROJECT_ORDER,
+        take: remaining,
+      });
+
+      return [...sameCategory, ...otherProjects].map(rowToProject);
+    }
+
+    const rows = await prisma.project.findMany({
+      where: { id: { not: currentId } },
       orderBy: PROJECT_ORDER,
       take: limit,
     });
 
-    if (sameCategory.length >= limit) {
-      return sameCategory.map(rowToProject);
-    }
-
-    const remaining = limit - sameCategory.length;
-    const otherProjects = await prisma.project.findMany({
-      where: { id: { not: currentId }, category: { not: current.category } },
-      orderBy: PROJECT_ORDER,
-      take: remaining,
-    });
-
-    return [...sameCategory, ...otherProjects].map(rowToProject);
-  }
-
-  const rows = await prisma.project.findMany({
-    where: { id: { not: currentId } },
-    orderBy: PROJECT_ORDER,
-    take: limit,
-  });
-
-  return rows.map(rowToProject);
-}
+    return rows.map(rowToProject);
+  },
+  ["projects-related"],
+  { tags: ["projects"], revalidate: 3600 },
+);
 
 export async function projectExists(id: string): Promise<boolean> {
   const row = await prisma.project.findUnique({
@@ -204,7 +222,6 @@ export async function projectExists(id: string): Promise<boolean> {
   return row !== null;
 }
 
-/** Flattens a ProjectRecord into Prisma column values (everything except `id`). */
 function toProjectColumns(
   data: ProjectRecord,
 ): Omit<Prisma.ProjectUncheckedCreateInput, "id"> {
@@ -260,6 +277,8 @@ export async function createProject(data: ProjectRecord): Promise<ProjectRecord>
   const row = await prisma.project.create({
     data: { id: data.id, ...toProjectColumns(data) },
   });
+  revalidateTag("projects", "max");
+  revalidateTag("global-presence", "max");
   return rowToProject(row);
 }
 
@@ -267,8 +286,9 @@ export async function updateProject(
   id: string,
   patch: Partial<Omit<ProjectRecord, "id">>,
 ): Promise<ProjectRecord | null> {
-  const existing = await getProjectById(id);
-  if (!existing) return null;
+  const existingRow = await prisma.project.findUnique({ where: { id } });
+  if (!existingRow) return null;
+  const existing = rowToProject(existingRow);
 
   const merged: ProjectRecord = {
     ...existing,
@@ -304,16 +324,22 @@ export async function updateProject(
         : existing.result,
   };
 
-  const result = await prisma.project.updateMany({
+  const updated = await prisma.project.update({
     where: { id },
     data: toProjectColumns(merged),
   });
-  if (result.count === 0) return null;
 
-  return getProjectById(id);
+  revalidateTag("projects", "max");
+  revalidateTag("global-presence", "max");
+  return rowToProject(updated);
 }
 
 export async function deleteProject(id: string): Promise<boolean> {
   const result = await prisma.project.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("projects", "max");
+    revalidateTag("global-presence", "max");
+    return true;
+  }
+  return false;
 }

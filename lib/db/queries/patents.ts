@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import type { PatentItem, PatentRecord } from "@/data/patents";
 
@@ -33,12 +35,16 @@ function normalizeDate(date: string | null | undefined): string | null {
   return date && date.trim().length > 0 ? date.trim() : null;
 }
 
-export async function getPatents(): Promise<PatentRecord[]> {
-  const rows = await prisma.patent.findMany({
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toPatentRecord);
-}
+export const getPatents = unstable_cache(
+  async (): Promise<PatentRecord[]> => {
+    const rows = await prisma.patent.findMany({
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toPatentRecord);
+  },
+  ["patents-list"],
+  { tags: ["patents"], revalidate: 3600 },
+);
 
 export async function getPatentsCount(): Promise<number> {
   return prisma.patent.count();
@@ -79,6 +85,7 @@ export async function createPatent(data: {
       displayOrder: data.displayOrder ?? 0,
     },
   });
+  revalidateTag("patents", "max");
   return toPatentRecord(row);
 }
 
@@ -112,12 +119,26 @@ export async function updatePatent(
 
   if (Object.keys(data).length === 0) return getPatentById(id);
 
-  const result = await prisma.patent.updateMany({ where: { id }, data });
-  if (result.count === 0) return null;
-  return getPatentById(id);
+  try {
+    const updated = await prisma.patent.update({ where: { id }, data });
+    revalidateTag("patents", "max");
+    return toPatentRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deletePatent(id: string): Promise<boolean> {
   const result = await prisma.patent.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("patents", "max");
+    return true;
+  }
+  return false;
 }

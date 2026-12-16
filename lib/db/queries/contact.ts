@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
 import prisma from "@/lib/db";
 import type { ContactOffice, ContactSettingsData } from "@/data/contact";
 
@@ -33,25 +34,29 @@ const DEFAULT_CONTACT_SETTINGS: ContactSettingsData = {
   supportEmail: "customer.support@chemdist.com",
 };
 
-export async function getContactSettings(): Promise<ContactSettingsData> {
-  const row = await prisma.contactSetting.findUnique({
-    where: { id: "default" },
-  });
+export const getContactSettings = unstable_cache(
+  async (): Promise<ContactSettingsData> => {
+    const row = await prisma.contactSetting.findUnique({
+      where: { id: "default" },
+    });
 
-  if (!row) return DEFAULT_CONTACT_SETTINGS;
+    if (!row) return DEFAULT_CONTACT_SETTINGS;
 
-  return {
-    hqHeading: row.hqHeading,
-    hqCompany: row.hqCompany,
-    hqAddressLines: parseStringArray(row.hqAddressLines),
-    hqImage: row.hqImage,
-    hqImageAlt: row.hqImageAlt,
-    supportHeading: row.supportHeading,
-    supportTollFree: row.supportTollFree,
-    supportTollFreeHref: row.supportTollFreeHref,
-    supportEmail: row.supportEmail,
-  };
-}
+    return {
+      hqHeading: row.hqHeading,
+      hqCompany: row.hqCompany,
+      hqAddressLines: parseStringArray(row.hqAddressLines),
+      hqImage: row.hqImage,
+      hqImageAlt: row.hqImageAlt,
+      supportHeading: row.supportHeading,
+      supportTollFree: row.supportTollFree,
+      supportTollFreeHref: row.supportTollFreeHref,
+      supportEmail: row.supportEmail,
+    };
+  },
+  ["contact-settings"],
+  { tags: ["contact"], revalidate: 3600 },
+);
 
 export async function updateContactSettings(
   data: ContactSettingsData,
@@ -74,33 +79,38 @@ export async function updateContactSettings(
     update: fields,
   });
 
-  return getContactSettings();
+  revalidateTag("contact", "max");
+  return data;
 }
 
-export async function getContactOffices(): Promise<ContactOffice[]> {
-  const rows = await prisma.office.findMany({
-    where: { showOnContact: true },
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    select: {
-      id: true,
-      title: true,
-      company: true,
-      addressLines: true,
-      phones: true,
-      email: true,
-      note: true,
-      mapUrl: true,
-    },
-  });
+export const getContactOffices = unstable_cache(
+  async (): Promise<ContactOffice[]> => {
+    const rows = await prisma.office.findMany({
+      where: { showOnContact: true },
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        company: true,
+        addressLines: true,
+        phones: true,
+        email: true,
+        note: true,
+        mapUrl: true,
+      },
+    });
 
-  return rows.map((r) => ({
-    id: r.id,
-    title: r.title,
-    company: r.company,
-    addressLines: parseStringArray(r.addressLines),
-    phones: parseStringArray(r.phones),
-    email: r.email ?? "",
-    ...(r.note ? { note: r.note } : {}),
-    ...(r.mapUrl ? { mapUrl: r.mapUrl } : {}),
-  }));
-}
+    return rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      company: r.company,
+      addressLines: parseStringArray(r.addressLines),
+      phones: parseStringArray(r.phones),
+      email: r.email ?? "",
+      ...(r.note ? { note: r.note } : {}),
+      ...(r.mapUrl ? { mapUrl: r.mapUrl } : {}),
+    }));
+  },
+  ["contact-offices"],
+  { tags: ["global-presence", "contact"], revalidate: 3600 },
+);

@@ -41,6 +41,7 @@ export async function PATCH(request: Request) {
 
   const settings = await updateContactSettings(parsed.data);
   revalidatePath("/contact");
+  revalidatePath("/");
 
   return NextResponse.json({ settings });
 }

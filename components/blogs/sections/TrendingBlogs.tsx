@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { blogsPageData, formatBlogDate, type BlogPost } from "@/data/blogs";
+import { blogsPageData, formatBlogDate } from "@/data/blogs";
+import type { BlogSummary } from "@/lib/db/queries/blogs";
 
-export default function TrendingBlogs({ blogs }: { blogs: BlogPost[] }) {
+export default function TrendingBlogs({ blogs }: { blogs: BlogSummary[] }) {
   if (blogs.length === 0) return null;
 
   return (

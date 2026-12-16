@@ -61,6 +61,7 @@ export async function POST(request: Request) {
     showOnGlobal: globalPresence?.showOnGlobal ?? false,
   });
 
+  revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath(`/projects/${project.id}`);
   revalidatePath("/research-development");

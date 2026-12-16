@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import type {
   GlobalFacility,
@@ -18,6 +20,11 @@ function parseStringArray(raw: string | null | undefined): string[] {
   } catch {
     return [];
   }
+}
+
+function revalidateGlobal() {
+  revalidateTag("global-presence", "max");
+  revalidateTag("contact", "max");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -68,12 +75,16 @@ function toCountryRecord(row: CountryRow): GlobalCountryRecord {
   };
 }
 
-export async function getCountries(): Promise<GlobalCountryRecord[]> {
-  const rows = await prisma.globalCountry.findMany({
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toCountryRecord);
-}
+export const getCountries = unstable_cache(
+  async (): Promise<GlobalCountryRecord[]> => {
+    const rows = await prisma.globalCountry.findMany({
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toCountryRecord);
+  },
+  ["global-countries"],
+  { tags: ["global-presence"], revalidate: 3600 },
+);
 
 export async function getCountryById(
   id: string,
@@ -108,6 +119,7 @@ export async function createCountry(
       displayOrder: data.displayOrder,
     },
   });
+  revalidateGlobal();
   return toCountryRecord(row);
 }
 
@@ -136,12 +148,22 @@ export async function updateCountry(
 
   if (Object.keys(data).length === 0) return getCountryById(id);
 
-  const result = await prisma.globalCountry.updateMany({
-    where: { id },
-    data,
-  });
-  if (result.count === 0) return null;
-  return getCountryById(id);
+  try {
+    const updated = await prisma.globalCountry.update({
+      where: { id },
+      data,
+    });
+    revalidateGlobal();
+    return toCountryRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteCountry(
@@ -161,6 +183,7 @@ export async function deleteCountry(
   }
 
   const result = await prisma.globalCountry.deleteMany({ where: { id } });
+  if (result.count > 0) revalidateGlobal();
   return { ok: result.count > 0 };
 }
 
@@ -238,13 +261,17 @@ function toOfficeRecord(row: OfficeRow): OfficeRecord {
   };
 }
 
-export async function getOffices(): Promise<OfficeRecord[]> {
-  const rows = await prisma.office.findMany({
-    include: OFFICE_INCLUDE,
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toOfficeRecord);
-}
+export const getOffices = unstable_cache(
+  async (): Promise<OfficeRecord[]> => {
+    const rows = await prisma.office.findMany({
+      include: OFFICE_INCLUDE,
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toOfficeRecord);
+  },
+  ["global-offices"],
+  { tags: ["global-presence"], revalidate: 3600 },
+);
 
 export async function getOfficesCount(): Promise<number> {
   return prisma.office.count();
@@ -269,7 +296,7 @@ export async function officeExists(id: string): Promise<boolean> {
 export async function createOffice(
   data: Omit<OfficeRecord, "countryName">,
 ): Promise<OfficeRecord> {
-  await prisma.office.create({
+  const row = await prisma.office.create({
     data: {
       id: data.id,
       countryId: data.countryId,
@@ -290,9 +317,11 @@ export async function createOffice(
       showOnGlobal: Boolean(data.showOnGlobal),
       displayOrder: data.displayOrder,
     },
+    include: OFFICE_INCLUDE,
   });
 
-  return (await getOfficeById(data.id))!;
+  revalidateGlobal();
+  return toOfficeRecord(row);
 }
 
 export async function updateOffice(
@@ -331,14 +360,32 @@ export async function updateOffice(
 
   if (Object.keys(data).length === 0) return getOfficeById(id);
 
-  const result = await prisma.office.updateMany({ where: { id }, data });
-  if (result.count === 0) return null;
-  return getOfficeById(id);
+  try {
+    const updated = await prisma.office.update({
+      where: { id },
+      data,
+      include: OFFICE_INCLUDE,
+    });
+    revalidateGlobal();
+    return toOfficeRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteOffice(id: string): Promise<boolean> {
   const result = await prisma.office.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateGlobal();
+    return true;
+  }
+  return false;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -388,13 +435,17 @@ function toFacilityRecord(row: FacilityRow): FacilityRecord {
   };
 }
 
-export async function getFacilities(): Promise<FacilityRecord[]> {
-  const rows = await prisma.facility.findMany({
-    include: FACILITY_INCLUDE,
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toFacilityRecord);
-}
+export const getFacilities = unstable_cache(
+  async (): Promise<FacilityRecord[]> => {
+    const rows = await prisma.facility.findMany({
+      include: FACILITY_INCLUDE,
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toFacilityRecord);
+  },
+  ["global-facilities"],
+  { tags: ["global-presence"], revalidate: 3600 },
+);
 
 export async function getFacilitiesCount(): Promise<number> {
   return prisma.facility.count();
@@ -421,7 +472,7 @@ export async function facilityExists(id: string): Promise<boolean> {
 export async function createFacility(
   data: Omit<FacilityRecord, "countryName">,
 ): Promise<FacilityRecord> {
-  await prisma.facility.create({
+  const row = await prisma.facility.create({
     data: {
       id: data.id,
       countryId: data.countryId,
@@ -433,9 +484,11 @@ export async function createFacility(
       latitude: data.latitude,
       displayOrder: data.displayOrder,
     },
+    include: FACILITY_INCLUDE,
   });
 
-  return (await getFacilityById(data.id))!;
+  revalidateGlobal();
+  return toFacilityRecord(row);
 }
 
 export async function updateFacility(
@@ -459,109 +512,135 @@ export async function updateFacility(
 
   if (Object.keys(data).length === 0) return getFacilityById(id);
 
-  const result = await prisma.facility.updateMany({ where: { id }, data });
-  if (result.count === 0) return null;
-  return getFacilityById(id);
+  try {
+    const updated = await prisma.facility.update({
+      where: { id },
+      data,
+      include: FACILITY_INCLUDE,
+    });
+    revalidateGlobal();
+    return toFacilityRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteFacility(id: string): Promise<boolean> {
   const result = await prisma.facility.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateGlobal();
+    return true;
+  }
+  return false;
 }
 
 /* -------------------------------------------------------------------------- */
 /* Combined Global Presence Explorer Tree                                     */
 /* -------------------------------------------------------------------------- */
 
-export async function getGlobalLocations(): Promise<GlobalLocation[]> {
-  const [countries, allOffices, facilities, projectRows] = await Promise.all([
-    getCountries(),
-    getOffices(),
-    getFacilities(),
-    prisma.project.findMany({
-      where: {
-        showOnGlobal: true,
-        countryId: { not: null },
-        longitude: { not: null },
-        latitude: { not: null },
-      },
-      select: {
-        id: true,
-        countryId: true,
-        heroHeading: true,
-        heroDescription: true,
-        overviewDescription: true,
-        category: true,
-        city: true,
-        location: true,
-        longitude: true,
-        latitude: true,
-        globalIndustry: true,
-        globalStatus: true,
-      },
-      orderBy: { id: "asc" },
-    }),
-  ]);
+export const getGlobalLocations = unstable_cache(
+  async (): Promise<GlobalLocation[]> => {
+    const [countries, allOffices, facilities, projectRows] = await Promise.all([
+      prisma.globalCountry.findMany({
+        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      }),
+      prisma.office.findMany({
+        where: {
+          showOnGlobal: true,
+          longitude: { not: null },
+          latitude: { not: null },
+        },
+        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      }),
+      prisma.facility.findMany({
+        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      }),
+      prisma.project.findMany({
+        where: {
+          showOnGlobal: true,
+          countryId: { not: null },
+          longitude: { not: null },
+          latitude: { not: null },
+        },
+        select: {
+          id: true,
+          countryId: true,
+          heroHeading: true,
+          heroDescription: true,
+          overviewDescription: true,
+          category: true,
+          city: true,
+          location: true,
+          longitude: true,
+          latitude: true,
+          globalIndustry: true,
+          globalStatus: true,
+        },
+        orderBy: { id: "asc" },
+      }),
+    ]);
 
-  const offices = allOffices.filter(
-    (o) =>
-      o.showOnGlobal &&
-      typeof o.longitude === "number" &&
-      typeof o.latitude === "number",
-  );
+    return countries.map((c) => {
+      const countryOffices: GlobalOffice[] = allOffices
+        .filter((o) => o.countryId === c.id)
+        .map((o) => ({
+          id: o.id,
+          type: "office",
+          name: o.name,
+          city: o.city,
+          summary: o.summary,
+          capabilities: parseStringArray(o.capabilities),
+          coordinates: [o.longitude!, o.latitude!],
+        }));
 
-  return countries.map((c) => {
-    const countryOffices: GlobalOffice[] = offices
-      .filter((o) => o.countryId === c.id)
-      .map((o) => ({
-        id: o.id,
-        type: "office",
-        name: o.name,
-        city: o.city,
-        summary: o.summary,
-        capabilities: o.capabilities,
-        coordinates: [o.longitude!, o.latitude!],
-      }));
+      const countryFacilities: GlobalFacility[] = facilities
+        .filter((f) => f.countryId === c.id)
+        .map((f) => ({
+          id: f.id,
+          type: "facility",
+          name: f.name,
+          city: f.city,
+          summary: f.summary,
+          capabilities: parseStringArray(f.capabilities),
+          coordinates: [f.longitude, f.latitude],
+        }));
 
-    const countryFacilities: GlobalFacility[] = facilities
-      .filter((f) => f.countryId === c.id)
-      .map((f) => ({
-        id: f.id,
-        type: "facility",
-        name: f.name,
-        city: f.city,
-        summary: f.summary,
-        capabilities: f.capabilities,
-        coordinates: [f.longitude, f.latitude],
-      }));
+      const countryProjects: GlobalProject[] = projectRows
+        .filter((p) => p.countryId === c.id)
+        .map((p) => ({
+          id: p.id,
+          type: "project",
+          name: p.heroHeading,
+          city: p.city || p.location || c.country,
+          summary: p.heroDescription || p.overviewDescription,
+          industry: p.globalIndustry || p.category,
+          status: p.globalStatus === "ongoing" ? "ongoing" : "completed",
+          coordinates: [p.longitude!, p.latitude!],
+          href: `/projects/${encodeURIComponent(p.id)}`,
+        }));
 
-    const countryProjects: GlobalProject[] = projectRows
-      .filter((p) => p.countryId === c.id)
-      .map((p) => ({
-        id: p.id,
-        type: "project",
-        name: p.heroHeading,
-        city: p.city || p.location || c.country,
-        summary: p.heroDescription || p.overviewDescription,
-        industry: p.globalIndustry || p.category,
-        status: p.globalStatus === "ongoing" ? "ongoing" : "completed",
-        coordinates: [p.longitude!, p.latitude!],
-        href: `/projects/${encodeURIComponent(p.id)}`,
-      }));
-
-    return {
-      id: c.id,
-      country: c.country,
-      countryCode: c.countryCode,
-      isoNumeric: c.isoNumeric,
-      region: c.region,
-      city: c.city,
-      summary: c.summary,
-      capabilities: c.capabilities,
-      coordinates: [c.longitude, c.latitude],
-      offices: countryOffices,
-      facilities: countryFacilities,
-      projects: countryProjects,
-    };
-  });
-}
+      return {
+        id: c.id,
+        country: c.country,
+        countryCode: c.countryCode,
+        isoNumeric: c.isoNumeric,
+        region: c.region,
+        city: c.city,
+        summary: c.summary,
+        capabilities: parseStringArray(c.capabilities),
+        coordinates: [c.longitude, c.latitude],
+        offices: countryOffices,
+        facilities: countryFacilities,
+        projects: countryProjects,
+      };
+    });
+  },
+  ["global-locations-tree"],
+  { tags: ["global-presence", "projects"], revalidate: 3600 },
+);

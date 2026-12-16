@@ -9,7 +9,6 @@ interface BlogActionsProps {
   title: string;
   likes: number;
   commentCount: number;
-  /** Which way the share popover opens (use "up" for the bottom bar) */
   menuDirection?: "down" | "up";
 }
 
@@ -25,40 +24,54 @@ export default function BlogActions({
   commentCount,
   menuDirection = "down",
 }: BlogActionsProps) {
-  const storageKey = `blog-liked:${blogId}`;
-
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
+  const [liveComments, setLiveComments] = useState(commentCount);
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  // Restore this browser's like, and keep the top and bottom bars in sync
+  // Sync initial liked state from server (IP + HTTP-only cookie check)
   useEffect(() => {
-    try {
-      setLiked(localStorage.getItem(storageKey) === "1");
-    } catch {
-      /* storage unavailable */
-    }
+    let active = true;
+    fetch(`/api/blogs/${blogId}/like`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { liked?: boolean } | null) => {
+        if (active && data && typeof data.liked === "boolean") {
+          setLiked(data.liked);
+        }
+      })
+      .catch(() => {});
 
-    const onChange = (event: Event) => {
+    const onLikeChange = (event: Event) => {
       const detail = (event as CustomEvent<LikeChange>).detail;
       if (detail.blogId !== blogId) return;
       setLiked(detail.liked);
       setLikeCount(detail.likes);
     };
 
-    window.addEventListener("blog-like-change", onChange);
-    return () => window.removeEventListener("blog-like-change", onChange);
-  }, [blogId, storageKey]);
+    const onCommentAdded = (event: Event) => {
+      const detail = (event as CustomEvent<{ blogId: string; total: number }>)
+        .detail;
+      if (detail.blogId !== blogId) return;
+      setLiveComments(detail.total);
+    };
+
+    window.addEventListener("blog-like-change", onLikeChange);
+    window.addEventListener("blog-comment-change", onCommentAdded);
+    return () => {
+      active = false;
+      window.removeEventListener("blog-like-change", onLikeChange);
+      window.removeEventListener("blog-comment-change", onCommentAdded);
+    };
+  }, [blogId]);
 
   const toggleLike = async () => {
     if (pending) return;
     const next = !liked;
     setPending(true);
 
-    // Optimistic update, rolled back if the request fails
     setLiked(next);
-    setLikeCount((count) => count + (next ? 1 : -1));
+    setLikeCount((count) => Math.max(0, count + (next ? 1 : -1)));
 
     try {
       const res = await fetch(`/api/blogs/${blogId}/like`, {
@@ -67,30 +80,22 @@ export default function BlogActions({
         body: JSON.stringify({ liked: next }),
       });
       if (!res.ok) throw new Error("Like request failed");
-      const data = (await res.json()) as { likes: number };
-
-      try {
-        if (next) localStorage.setItem(storageKey, "1");
-        else localStorage.removeItem(storageKey);
-      } catch {
-        /* storage unavailable */
-      }
+      const data = (await res.json()) as { likes: number; liked: boolean };
 
       window.dispatchEvent(
         new CustomEvent<LikeChange>("blog-like-change", {
-          detail: { blogId, liked: next, likes: data.likes },
+          detail: { blogId, liked: data.liked, likes: data.likes },
         }),
       );
     } catch {
       setLiked(!next);
-      setLikeCount((count) => count + (next ? -1 : 1));
+      setLikeCount((count) => Math.max(0, count + (next ? -1 : 1)));
     } finally {
       setPending(false);
     }
   };
 
   const toggleSave = () => {
-    // TODO(backend): POST/DELETE /me/bookmarks/:id
     setSaved((value) => !value);
   };
 
@@ -106,6 +111,7 @@ export default function BlogActions({
         <button
           type="button"
           onClick={toggleLike}
+          disabled={pending}
           aria-pressed={liked}
           aria-label={liked ? "Remove like" : "Like this article"}
           className={`${buttonClass} ${liked ? "!text-brand-red" : ""}`}
@@ -143,7 +149,7 @@ export default function BlogActions({
           >
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
           </svg>
-          {commentCount}
+          {liveComments}
         </button>
       </div>
 

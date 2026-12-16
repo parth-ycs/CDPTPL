@@ -7,13 +7,12 @@ import FeaturedCountryProjects from "@/components/landing_page/FeaturedCountryPr
 import ResearchDevelopment from "@/components/landing_page/research-development";
 import { getSBUListItems } from "@/lib/db/queries/solutions";
 
-export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const sbus = await getSBUListItems();
 
   return (
-    <main>
+    <main className="overflow-x-clip">
       <Hero />
       <AboutUsSection />
       <SbuUnitsSection sbus={sbus} />

@@ -5,7 +5,7 @@ import type {
 } from "react";
 import { ArrowRight } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-
+import Link from "next/link";
 const variants = {
   light: {
     pill: "border border-brand-medium bg-white text-brand-medium hover:bg-brand-medium hover:text-white",
@@ -107,9 +107,9 @@ export default function Button(props: ButtonProps) {
       href: string;
     };
     return (
-      <a href={href} className={classes} {...anchorRest}>
+      <Link href={href} className={classes} {...anchorRest}>
         {content}
-      </a>
+      </Link>
     );
   }
 

@@ -11,8 +11,6 @@ interface BlogCommentsProps {
   placeholder: string;
 }
 
-/* ------------------------------ helpers ---------------------------------- */
-
 function initials(name: string) {
   return name
     .split(" ")
@@ -44,13 +42,12 @@ function Avatar({ name, small = false }: { name: string; small?: boolean }) {
   );
 }
 
-/* ------------------------------ form ------------------------------------- */
-
 interface CommentFormProps {
   placeholder: string;
   submitLabel?: string;
   autoFocus?: boolean;
-  onSubmit: (author: string, text: string) => void;
+  submitting?: boolean;
+  onSubmit: (author: string, text: string) => Promise<boolean>;
   onCancel?: () => void;
 }
 
@@ -58,18 +55,19 @@ function CommentForm({
   placeholder,
   submitLabel = "Respond",
   autoFocus = false,
+  submitting = false,
   onSubmit,
   onCancel,
 }: CommentFormProps) {
   const [name, setName] = useState("");
   const [text, setText] = useState("");
 
-  const canSubmit = name.trim() !== "" && text.trim() !== "";
+  const canSubmit = name.trim() !== "" && text.trim() !== "" && !submitting;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!canSubmit) return;
-    onSubmit(name.trim(), text.trim());
-    setText("");
+    const ok = await onSubmit(name.trim(), text.trim());
+    if (ok) setText("");
   };
 
   return (
@@ -81,7 +79,8 @@ function CommentForm({
         placeholder="Your name"
         aria-label="Your name"
         maxLength={60}
-        className="mb-3 w-full border-b border-line pb-2 text-small font-semibold text-brand-deep outline-none placeholder:font-normal placeholder:text-muted"
+        disabled={submitting}
+        className="mb-3 w-full border-b border-line pb-2 text-small font-semibold text-brand-deep outline-none placeholder:font-normal placeholder:text-muted disabled:opacity-60"
       />
 
       <textarea
@@ -92,7 +91,8 @@ function CommentForm({
         autoFocus={autoFocus}
         rows={3}
         maxLength={2000}
-        className="w-full resize-y text-small text-ink outline-none placeholder:text-muted"
+        disabled={submitting}
+        className="w-full resize-y text-small text-ink outline-none placeholder:text-muted disabled:opacity-60"
       />
 
       <div className="mt-3 flex items-center justify-end gap-2">
@@ -100,7 +100,8 @@ function CommentForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full px-4 py-2 text-small text-muted transition-colors hover:text-brand-deep"
+            disabled={submitting}
+            className="rounded-full px-4 py-2 text-small text-muted transition-colors hover:text-brand-deep disabled:cursor-not-allowed disabled:opacity-40"
           >
             Cancel
           </button>
@@ -111,31 +112,22 @@ function CommentForm({
           disabled={!canSubmit}
           className="rounded-full bg-brand-blue px-5 py-2 text-small font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {submitLabel}
+          {submitting ? "Posting…" : submitLabel}
         </button>
       </div>
     </div>
   );
 }
 
-/* ------------------------------ single comment --------------------------- */
-
 interface CommentItemProps {
   comment: BlogComment;
   isReply?: boolean;
-  onReply?: (parentId: string, author: string, text: string) => void;
+  onReply?: (parentId: string, author: string, text: string) => Promise<boolean>;
 }
 
 function CommentItem({ comment, isReply = false, onReply }: CommentItemProps) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(comment.likes);
   const [replying, setReplying] = useState(false);
-
-  const toggleLike = () => {
-    // TODO(backend): POST/DELETE /comments/:id/like
-    setLiked((value) => !value);
-    setLikeCount((count) => (liked ? count - 1 : count + 1));
-  };
+  const [submittingReply, setSubmittingReply] = useState(false);
 
   return (
     <div className="flex gap-4">
@@ -155,40 +147,18 @@ function CommentItem({ comment, isReply = false, onReply }: CommentItemProps) {
           {comment.text}
         </p>
 
-        <div className="mt-3 flex items-center gap-5 text-caption text-muted">
-          <button
-            type="button"
-            onClick={toggleLike}
-            aria-pressed={liked}
-            className={`inline-flex items-center gap-1.5 transition-colors hover:text-brand-deep ${
-              liked ? "!text-brand-red" : ""
-            }`}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill={liked ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
-            </svg>
-            {likeCount}
-          </button>
-
-          {!isReply && onReply && (
+        {!isReply && onReply && (
+          <div className="mt-3 flex items-center gap-5 text-caption text-muted">
             <button
               type="button"
+              disabled={submittingReply}
               onClick={() => setReplying((value) => !value)}
-              className="transition-colors hover:text-brand-deep"
+              className="transition-colors hover:text-brand-deep disabled:cursor-not-allowed disabled:opacity-40"
             >
               Reply
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {replying && onReply && (
           <div className="mt-4">
@@ -196,10 +166,18 @@ function CommentItem({ comment, isReply = false, onReply }: CommentItemProps) {
               placeholder={`Reply to ${comment.author}`}
               submitLabel="Reply"
               autoFocus
+              submitting={submittingReply}
               onCancel={() => setReplying(false)}
-              onSubmit={(author, text) => {
-                onReply(comment.id, author, text);
-                setReplying(false);
+              onSubmit={async (author, text) => {
+                if (submittingReply) return false;
+                setSubmittingReply(true);
+                try {
+                  const ok = await onReply(comment.id, author, text);
+                  if (ok) setReplying(false);
+                  return ok;
+                } finally {
+                  setSubmittingReply(false);
+                }
               }}
             />
           </div>
@@ -217,8 +195,6 @@ function CommentItem({ comment, isReply = false, onReply }: CommentItemProps) {
   );
 }
 
-/* ------------------------------ section ---------------------------------- */
-
 export default function BlogComments({
   blogId,
   initialComments,
@@ -226,37 +202,81 @@ export default function BlogComments({
   placeholder,
 }: BlogCommentsProps) {
   const [comments, setComments] = useState<BlogComment[]>(initialComments);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const total = comments.reduce(
-    (sum, comment) => sum + 1 + (comment.replies?.length ?? 0),
-    0,
-  );
+  const countTotal = (list: BlogComment[]) =>
+    list.reduce((sum, c) => sum + 1 + (c.replies?.length ?? 0), 0);
 
-  const makeComment = (author: string, text: string): BlogComment => ({
-    id: crypto.randomUUID(),
-    author,
-    text,
-    createdAt: new Date().toISOString(),
-    likes: 0,
-  });
+  const total = countTotal(comments);
 
-  const addComment = (author: string, text: string) => {
-    // TODO(backend): POST /blogs/${blogId}/comments, then use the saved comment from the response
-    setComments((prev) => [makeComment(author, text), ...prev]);
+  const broadcastTotal = (nextList: BlogComment[]) => {
+    window.dispatchEvent(
+      new CustomEvent("blog-comment-change", {
+        detail: { blogId, total: countTotal(nextList) },
+      }),
+    );
   };
 
-  const addReply = (parentId: string, author: string, text: string) => {
-    // TODO(backend): POST /comments/:parentId/replies
-    setComments((prev) =>
-      prev.map((comment) =>
+  const addComment = async (author: string, text: string): Promise<boolean> => {
+    if (submitting) return false;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/blogs/${blogId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author, text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.comment) {
+        setError(data.error || "Could not post comment.");
+        return false;
+      }
+      const next = [data.comment as BlogComment, ...comments];
+      setComments(next);
+      broadcastTotal(next);
+      return true;
+    } catch {
+      setError("Network error while posting comment.");
+      return false;
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const addReply = async (
+    parentId: string,
+    author: string,
+    text: string,
+  ): Promise<boolean> => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/blogs/${blogId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author, text, parentId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.comment) {
+        setError(data.error || "Could not post reply.");
+        return false;
+      }
+      const next = comments.map((comment) =>
         comment.id === parentId
           ? {
               ...comment,
-              replies: [...(comment.replies ?? []), makeComment(author, text)],
+              replies: [...(comment.replies ?? []), data.comment as BlogComment],
             }
           : comment,
-      ),
-    );
+      );
+      setComments(next);
+      broadcastTotal(next);
+      return true;
+    } catch {
+      setError("Network error while posting reply.");
+      return false;
+    }
   };
 
   return (
@@ -265,7 +285,17 @@ export default function BlogComments({
         {heading} ({total})
       </h2>
 
-      <CommentForm placeholder={placeholder} onSubmit={addComment} />
+      {error && (
+        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-small text-red-700">
+          {error}
+        </p>
+      )}
+
+      <CommentForm
+        placeholder={placeholder}
+        submitting={submitting}
+        onSubmit={addComment}
+      />
 
       {comments.length > 0 && (
         <div className="mt-10 space-y-10">

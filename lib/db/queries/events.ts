@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache, revalidateTag } from "next/cache";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import type { EventItem, EventRecord } from "@/data/events";
 
@@ -37,12 +39,16 @@ function toEventRecord(row: EventRow): EventRecord {
   };
 }
 
-export async function getEvents(): Promise<EventRecord[]> {
-  const rows = await prisma.event.findMany({
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map(toEventRecord);
-}
+export const getEvents = unstable_cache(
+  async (): Promise<EventRecord[]> => {
+    const rows = await prisma.event.findMany({
+      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toEventRecord);
+  },
+  ["events-list"],
+  { tags: ["events"], revalidate: 3600 },
+);
 
 export async function getEventsCount(): Promise<number> {
   return prisma.event.count();
@@ -91,6 +97,7 @@ export async function createEvent(data: {
       displayOrder: data.displayOrder ?? 0,
     },
   });
+  revalidateTag("events", "max");
   return toEventRecord(row);
 }
 
@@ -128,12 +135,26 @@ export async function updateEvent(
 
   if (Object.keys(data).length === 0) return getEventById(id);
 
-  const result = await prisma.event.updateMany({ where: { id }, data });
-  if (result.count === 0) return null;
-  return getEventById(id);
+  try {
+    const updated = await prisma.event.update({ where: { id }, data });
+    revalidateTag("events", "max");
+    return toEventRecord(updated);
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function deleteEvent(id: string): Promise<boolean> {
   const result = await prisma.event.deleteMany({ where: { id } });
-  return result.count > 0;
+  if (result.count > 0) {
+    revalidateTag("events", "max");
+    return true;
+  }
+  return false;
 }

@@ -41,7 +41,7 @@ function NewsCard({ item }: { item: NewsItem }) {
       {/* Description */}
       {item.description && (
         <p
-          className={`mt-3 text-small text-muted ${
+          className={`mt-3 whitespace-pre-line text-small text-muted ${
             expanded ? "" : "line-clamp-3"
           }`}
         >

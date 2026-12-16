@@ -1,8 +1,19 @@
 
 "use client";
 
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import {
+  BadgeCheck,
+  Clock,
+  HandCoins,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
+
 import { aboutPageData } from "@/data/about";
 import WhatWeStandForSection from "./WhatWeStandForSection";
+
+type MissionParameter = "Safety" | "Quality" | "Time" | "Cost";
 
 type StoryItem = {
   id: string;
@@ -10,8 +21,25 @@ type StoryItem = {
   description: string;
   highlight?: string;
   background: string;
+  parameters?: MissionParameter[];
 };
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+
+function parameterIcon(label: MissionParameter): LucideIcon {
+  switch (label) {
+    case "Safety":
+      return ShieldCheck;
+    case "Quality":
+      return BadgeCheck;
+    case "Time":
+      return Clock;
+    case "Cost":
+      return HandCoins;
+    default: {
+      const _exhaustive: never = label;
+      throw new Error(`Unhandled mission parameter: ${_exhaustive}`);
+    }
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Timing                                                              */
@@ -460,6 +488,28 @@ export default function VisionMissionSection() {
                         item={item}
                         progress={s.descProgress}
                       />
+                      {item.parameters?.length ? (
+                        <ul className="mt-8 grid max-w-[620px] grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 sm:gap-x-6">
+                          {item.parameters.map((label) => {
+                            const Icon = parameterIcon(label);
+                            return (
+                              <li
+                                key={label}
+                                className="flex flex-col items-center text-center"
+                              >
+                                <Icon
+                                  aria-hidden="true"
+                                  className="h-9 w-9 text-white sm:h-10 sm:w-10"
+                                  strokeWidth={1.6}
+                                />
+                                <span className="mt-2 text-[12px] font-medium tracking-wide text-white/90 sm:text-[13px]">
+                                  {label}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
                     </div>
                   </div>
                 </div>

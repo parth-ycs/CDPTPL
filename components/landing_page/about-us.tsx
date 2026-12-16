@@ -68,9 +68,9 @@ export default function AboutUsSection() {
     <section
       ref={sectionRef}
       id="about-us"
-      className="relative w-full overflow-hidden bg-white sm:pb-15 lg:pb-18 xl:pb-25"
+      className="landing-section relative w-full overflow-hidden bg-white"
     >
-      <Container className="relative z-10">
+      <Container className="relative z-10 !py-0">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <div className="relative min-w-0">
             <h2 className="section-heading max-w-[620px]">

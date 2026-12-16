@@ -221,9 +221,9 @@ export default function News({ items = [] }: { items?: NewsItem[] }) {
     <section
       id="news"
       aria-labelledby="news-heading"
-      className="overflow-hidden py-16 sm:py-20 lg:py-24"
+      className="landing-section overflow-hidden"
     >
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+      <div className="landing-gutter">
         {/* Heading and top-right navigation */}
         <div className="mb-9 flex flex-col gap-7 sm:mb-11 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           <div className="min-w-0 flex-1">

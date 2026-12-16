@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowDownRight,
   ArrowLeft,
@@ -12,6 +11,7 @@ import {
 
 import { rdSectionData } from "@/data/research-development/r&d";
 import Container from "@/components/container";
+import Button from "@/components/ui/button";
 export default function RDSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -40,9 +40,9 @@ export default function RDSection() {
     <section
       id="research-development"
       aria-labelledby="rd-heading"
-      className="relative overflow-hidden bg-white py-20 sm:py-24 lg:py-28"
+      className="landing-section relative overflow-hidden bg-white"
     >
-      <Container>
+      <Container className="!py-0">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-5 xl:gap-5">
 
           {/* LEFT: R&D CONTENT */}
@@ -71,20 +71,15 @@ export default function RDSection() {
               ))}
             </ul>
 
-            {/* CTA Buttons */}
-            <div className="mt-9 flex w-full flex-wrap gap-3 sm:w-auto sm:gap-4">
-              <Link
-                href={rdSectionData.primaryCta.href}
-                className="group inline-flex min-h-[54px] items-center justify-between gap-5 border border-brand-blue px-5 py-3 text-sm font-semibold text-brand-blue transition-colors duration-300 hover:bg-brand-blue hover:text-white sm:min-w-[220px] sm:px-6"
-              >
-                {rdSectionData.primaryCta.label}
-                <ArrowRight
-                  size={20}
-                  strokeWidth={1.7}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
-            </div>
+            <Button
+              href={rdSectionData.primaryCta.href}
+              size="sm"
+              variant="light"
+              className="mt-9 py-1 text-sm font-heading"
+              circleClassName="h-8 w-8"
+            >
+              {rdSectionData.primaryCta.label}
+            </Button>
           </div>
 
           {/* RIGHT: IMAGE SLIDER */}

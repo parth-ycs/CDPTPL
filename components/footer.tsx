@@ -4,11 +4,11 @@ import Link from "next/link";
 
 import Container from "./container";
 import FooterGlobe from "./footer-globe";
+import { FALLBACK_SBUS } from "@/data/sbus";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
-  { label: "Solutions", href: "/solutions" },
   { label: "CSR", href: "/csr" },
   { label: "Projects", href: "/projects" },
   { label: "Blogs", href: "/blogs" },
@@ -19,6 +19,11 @@ const QUICK_LINKS = [
   { label: "Contact", href: "/contact" },
   { label: "Global Presence", href: "/global-presence" },
 ] as const;
+
+const SOLUTION_LINKS = FALLBACK_SBUS.map((sbu) => ({
+  label: sbu.name,
+  href: sbu.href,
+}));
 
 const SOCIALS = [
   { label: "Facebook", href: "https://www.facebook.com/chemdistgroup/" },
@@ -100,13 +105,24 @@ export default function Footer() {
         {/* Earth + ship behind columns — only under the black-mark arc */}
         <FooterGlobe />
 
-        <Container className="relative z-10 !py-0">
+        <Container className="relative z-10 py-0 pt-[clamp(1.75rem,3.5vw,2.75rem)]">
           <div className="grid pb-8 lg:grid-cols-3 lg:pb-10">
             <FooterColumn>
               <h2 className={titleClass}>Quick links</h2>
               <ul className="w-full columns-2 gap-x-8 text-[13px] leading-6 text-white/80">
                 {QUICK_LINKS.map((item) => (
                   <li key={item.href} className="break-inside-avoid">
+                    <Link href={item.href} className="transition-colors duration-200 hover:text-white">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <h2 className={`${titleClass} mt-10`}>Solutions</h2>
+              <ul className="flex flex-col text-[13px] leading-6 text-white/80">
+                {SOLUTION_LINKS.map((item) => (
+                  <li key={item.href}>
                     <Link href={item.href} className="transition-colors duration-200 hover:text-white">
                       {item.label}
                     </Link>
@@ -204,7 +220,14 @@ function FooterColumn({
 
 function OfficeBlock({ office }: { office: Office }) {
   return (
-    <ContactRow icon={<PinIcon />} align="start">
+    <ContactRow
+      icon={
+        <span aria-hidden="true" className="text-[15px] leading-none">
+          {office.flag}
+        </span>
+      }
+      align="start"
+    >
       <a
         href={office.href}
         target="_blank"
@@ -213,7 +236,6 @@ function OfficeBlock({ office }: { office: Office }) {
       >
         <span className="mb-0.5 flex items-center gap-1.5 text-[12px] font-medium text-[#54c1e5]">
           {office.country}
-          <span aria-hidden="true">{office.flag}</span>
         </span>
         {office.lines.map((line) => (
           <span key={line} className="block">
@@ -267,14 +289,6 @@ function MailIcon() {
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
       <rect x="3.5" y="5.5" width="17" height="13" rx="1.6" />
       <path d="m4.2 7.2 7.8 6.2 7.8-6.2" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-      <path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.3 0 4.7 6.5 12.7 6.5 12.7s6.5-8 6.5-12.7c0-3.5-2.9-6.3-6.5-6.3Zm0 8.6a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" />
     </svg>
   );
 }

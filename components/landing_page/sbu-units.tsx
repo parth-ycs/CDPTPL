@@ -38,15 +38,56 @@ const MOBILE = geometry(168, 102, 7, 6);
 const FACETS: Array<{
   slug: string;
   lines: [string, string];
+  detail: string;
   rotate: number;
   Icon: LucideIcon;
 }> = [
-  { slug: "process-equipment-separation", lines: ["Process Equipment", "& Separation"], rotate: -30, Icon: Settings2 },
-  { slug: "process-plants-and-epc", lines: ["Process Plants", "& EPC"], rotate: 30, Icon: Factory },
-  { slug: "green-process-technologies", lines: ["Green Process", "Technologies"], rotate: -90, Icon: Leaf },
-  { slug: "membranes-and-advanced-separation", lines: ["Membranes &", "Advanced Separation"], rotate: -30, Icon: Layers },
-  { slug: "hydrogen-and-new-energy", lines: ["Hydrogen &", "New Energy"], rotate: 30, Icon: Atom },
-  { slug: "water-and-wastewater-treatment", lines: ["Water &", "Wastewater"], rotate: 90, Icon: Droplets },
+  {
+    slug: "process-equipment-separation",
+    lines: ["Process Equipment", "& Separation"],
+    detail:
+      "Columns, Reactors, Heat exchangers, Evaporators, Mass transfer internals",
+    rotate: -30,
+    Icon: Settings2,
+  },
+  {
+    slug: "process-plants-and-epc",
+    lines: ["Process Plants", "& EPC"],
+    detail:
+      "Turnkey process plants, Engineering, Procurement, Project execution",
+    rotate: 30,
+    Icon: Factory,
+  },
+  {
+    slug: "green-process-technologies",
+    lines: ["Green Process", "Technologies"],
+    detail:
+      "Green chemicals, Carbon utilization, SAF, Biomass & circular technologies",
+    rotate: -90,
+    Icon: Leaf,
+  },
+  {
+    slug: "membranes-and-advanced-separation",
+    lines: ["Membranes &", "Advanced Separation"],
+    detail: "Specialty membranes, Advanced gas separation membranes",
+    rotate: -30,
+    Icon: Layers,
+  },
+  {
+    slug: "hydrogen-and-new-energy",
+    lines: ["Hydrogen &", "New Energy"],
+    detail:
+      "Green hydrogen, Electrolyzer integration, Emerging energy systems",
+    rotate: 30,
+    Icon: Atom,
+  },
+  {
+    slug: "water-and-wastewater-treatment",
+    lines: ["Water &", "Wastewater"],
+    detail: "UF, MBR, ETP, ZLD, MEE/MVR, Biological treatment",
+    rotate: 90,
+    Icon: Droplets,
+  },
 ];
 
 /** Outer-edge start/end angles, degrees, clockwise. 0° = east, increasing clockwise in SVG. */
@@ -158,11 +199,24 @@ type Props = {
   sbus: SBUListItem[];
 };
 
+const FALLBACK_SBUS: SBUListItem[] = FACETS.map((facet, index) => ({
+  number: String(index + 1).padStart(2, "0"),
+  title: facet.lines.join(" "),
+  slug: facet.slug,
+  href: `/solutions/${facet.slug}`,
+  eyebrow: "Strategic Business Unit",
+  description: facet.lines.join(" "),
+  image: "",
+  imageAlt: facet.lines.join(" "),
+  capabilities: [],
+}));
+
 export default function SbuUnitsSection({ sbus }: Props) {
   const bySlug = new Map(sbus.map((unit) => [unit.slug, unit]));
-  const units = FACETS.map((facet) => bySlug.get(facet.slug)).filter(
+  const fromDb = FACETS.map((facet) => bySlug.get(facet.slug)).filter(
     (unit): unit is SBUListItem => Boolean(unit),
   );
+  const units = fromDb.length > 0 ? fromDb : FALLBACK_SBUS;
   const [activeSlug, setActiveSlug] = useState(units[0]?.slug ?? "");
   const [paused, setPaused] = useState(false);
   const slugKey = units.map((unit) => unit.slug).join("|");
@@ -189,19 +243,19 @@ export default function SbuUnitsSection({ sbus }: Props) {
     return () => window.clearInterval(timer);
   }, [slugKey, paused]);
 
-  if (units.length === 0) return null;
-
   const activeUnit = units.find((unit) => unit.slug === activeSlug) ?? units[0];
+  const activeFacet = FACETS.find((facet) => facet.slug === activeUnit.slug);
+  const activeDetail = activeFacet?.detail ?? activeUnit.title;
 
   return (
     <section
       id="business-units"
       aria-labelledby="sbu-heading"
-      className="relative isolate flex min-h-[calc(100svh-88px)] items-center overflow-hidden bg-[#061018] text-white"
+      className="landing-section relative isolate flex min-h-[calc(100svh-88px)] items-center overflow-hidden bg-[#061018] text-white"
     >
       <SbuBackdrop />
 
-      <Container className="relative z-10 w-full py-10 md:py-12 lg:py-14">
+      <Container className="relative z-10 w-full !py-0">
         <h2
           id="sbu-heading"
           className="section-heading mb-8 text-left text-[clamp(1.85rem,3.2vw,3.25rem)] text-white sm:mb-10 lg:mb-12"
@@ -236,8 +290,8 @@ export default function SbuUnitsSection({ sbus }: Props) {
             />
           </div>
 
-          <p className="min-h-[1.4rem] text-center text-[12px] font-medium tracking-[0.22em] text-white/75">
-            {activeUnit.name}
+          <p className="min-h-[2.8rem] max-w-[640px] text-center text-base font-medium leading-snug tracking-wide text-white/90 sm:text-lg">
+            {activeDetail}
           </p>
 
           <ol className="grid w-full max-w-[760px] grid-cols-2 gap-2 sm:grid-cols-3 lg:hidden">
@@ -306,14 +360,6 @@ function SbuBackdrop() {
           from { transform: scale(1.08) translate3d(0, 0, 0); }
           to { transform: scale(1.16) translate3d(-1.4%, -1.1%, 0); }
         }
-        .sbu-hex-stage {
-          animation: sbuHexFloat 7.5s ease-in-out infinite;
-          filter: drop-shadow(0 28px 48px rgba(0, 12, 36, 0.45));
-        }
-        @keyframes sbuHexFloat {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -8px, 0); }
-        }
         .sbu-grain {
           position: absolute;
           inset: 0;
@@ -323,7 +369,7 @@ function SbuBackdrop() {
           background-size: 3px 3px;
         }
         @media (prefers-reduced-motion: reduce) {
-          .sbu-night-plate, .sbu-hex-stage {
+          .sbu-night-plate {
             animation: none !important;
           }
         }
@@ -359,27 +405,91 @@ function BrandHex({
 
   return (
     <div className="relative mx-auto w-full" style={{ aspectRatio: `${g.vw} / ${g.vh}` }}>
+      {/* Frosted glass panes — CSS backdrop blur clipped to each hex box */}
+      {(() => {
+        const innerCorners: Point[] = [270, 330, 30, 90, 150, 210].map((deg) =>
+          polar(g, innerHexRadius(g), deg),
+        );
+        const innerClip = `polygon(${innerCorners
+          .map(
+            ([x, y]) =>
+              `${((x / g.vw) * 100).toFixed(2)}% ${((y / g.vh) * 100).toFixed(2)}%`,
+          )
+          .join(", ")})`;
+
+        return (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              clipPath: innerClip,
+              WebkitClipPath: innerClip,
+              background: "rgba(12, 32, 62, 0.12)",
+              backdropFilter: "blur(4px) saturate(1.05)",
+              WebkitBackdropFilter: "blur(4px) saturate(1.05)",
+            }}
+          />
+        );
+      })()}
+      {facets.map(({ facet, index }) => {
+        const unit = units.find((item) => item.slug === facet.slug);
+        if (!unit) return null;
+        const on = unit.slug === activeSlug;
+        const corners = segmentCorners(g, index);
+        const clip = `polygon(${corners
+          .map(
+            ([x, y]) =>
+              `${((x / g.vw) * 100).toFixed(2)}% ${((y / g.vh) * 100).toFixed(2)}%`,
+          )
+          .join(", ")})`;
+
+        return (
+          <div
+            key={`frost-${unit.slug}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              clipPath: clip,
+              WebkitClipPath: clip,
+              background: on
+                ? "rgba(90, 150, 220, 0.32)"
+                : "rgba(14, 36, 68, 0.12)",
+              backdropFilter: on
+                ? "blur(6px) saturate(1.2)"
+                : "blur(4px) saturate(1.05)",
+              WebkitBackdropFilter: on
+                ? "blur(6px) saturate(1.2)"
+                : "blur(4px) saturate(1.05)",
+              transition: "background 550ms ease, backdrop-filter 550ms ease",
+              boxShadow: on
+                ? "inset 0 0 28px rgba(180, 220, 255, 0.28)"
+                : "none",
+            }}
+          />
+        );
+      })}
+
       <svg
         viewBox={`0 0 ${g.vw} ${g.vh}`}
-        className="absolute inset-0 h-full w-full overflow-visible"
+        className="absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_24px_40px_rgba(0,12,36,0.4)]"
         role="img"
         aria-label="Chemdist strategic business units"
       >
         <defs>
           <linearGradient id={glassId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
-            <stop offset="48%" stopColor="#d7ecff" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#9ec8ff" stopOpacity="0.12" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.06" />
+            <stop offset="48%" stopColor="#d7ecff" stopOpacity="0.03" />
+            <stop offset="100%" stopColor="#9ec8ff" stopOpacity="0.04" />
           </linearGradient>
           <linearGradient id={glassOnId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
-            <stop offset="50%" stopColor="#e8f4ff" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#b9dcff" stopOpacity="0.26" />
+            <stop offset="45%" stopColor="#dff0ff" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#9ec8ff" stopOpacity="0.28" />
           </linearGradient>
           <linearGradient id={innerGlassId} x1="0.15" y1="0" x2="0.85" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
-            <stop offset="42%" stopColor="#edf6ff" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#cfe6ff" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.08" />
+            <stop offset="42%" stopColor="#edf6ff" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="#cfe6ff" stopOpacity="0.05" />
           </linearGradient>
           <filter
             id={filterId}
@@ -392,6 +502,22 @@ function BrandHex({
             <feFlood floodColor="#d6f0ff" floodOpacity="0.7" result="glowColor" />
             <feComposite in="glowColor" in2="blur" operator="in" result="glow" />
             <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter
+            id={`${filterId}-on`}
+            x="-45%"
+            y="-45%"
+            width="190%"
+            height="190%"
+          >
+            <feGaussianBlur in="SourceAlpha" stdDeviation="4.2" result="blur" />
+            <feFlood floodColor="#ffffff" floodOpacity="0.95" result="glowColor" />
+            <feComposite in="glowColor" in2="blur" operator="in" result="glow" />
+            <feMerge>
+              <feMergeNode in="glow" />
               <feMergeNode in="glow" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
@@ -411,18 +537,30 @@ function BrandHex({
           if (!unit) return null;
           const [x, y] = segmentCenter(g, index);
           const on = unit.slug === activeSlug;
-          const fontSize = (desktop ? 17.5 : 11.2) * (on ? 1.04 : 0.96);
-          const iconSize = desktop ? 21 : 13;
-          const stroke = desktop ? 2.4 : 1.7;
+          const fontSize = (desktop ? 21 : 13.5) * (on ? 1.08 : 0.96);
+          const iconSize = desktop ? 22 : 13;
+          const stroke = on ? (desktop ? 3.4 : 2.4) : (desktop ? 2.2 : 1.6);
           const Icon = facet.Icon;
+          const [startAngle, endAngle] = EDGE_ANGLES[index];
+          const mid = (startAngle + endAngle) / 2;
 
           return (
-            <g key={unit.slug} filter={`url(#${filterId})`}>
+            <g
+              key={unit.slug}
+              style={{
+                transformBox: "view-box",
+                transformOrigin: `${(x / g.vw) * 100}% ${(y / g.vh) * 100}%`,
+                transform: `rotate(${mid}deg) scale(${on ? 1.06 : 0.98}) rotate(${-mid}deg)`,
+                transition: "transform 550ms cubic-bezier(0.22, 1, 0.36, 1)",
+                opacity: on ? 1 : 0.78,
+              }}
+            >
               <path
                 d={segmentPath(g, index)}
                 fill={on ? `url(#${glassOnId})` : `url(#${glassId})`}
-                stroke={on ? "rgba(255,255,255,0.98)" : "rgba(210,232,255,0.58)"}
+                stroke={on ? "rgba(255,255,255,1)" : "rgba(210,232,255,0.55)"}
                 strokeWidth={stroke}
+                filter={`url(#${on ? `${filterId}-on` : filterId})`}
                 className="cursor-pointer"
                 style={{
                   transition:
@@ -434,7 +572,7 @@ function BrandHex({
                 tabIndex={0}
                 role="link"
                 aria-current={on ? "true" : undefined}
-                aria-label={facet.lines.join(" ")}
+                aria-label={`${facet.lines.join(" ")}. ${facet.detail}`}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
@@ -456,43 +594,30 @@ function BrandHex({
                   <div xmlns="http://www.w3.org/1999/xhtml" className="flex h-full w-full items-center justify-center">
                     <Icon
                       size={iconSize}
-                      color={on ? "#ffffff" : "#d7ecff"}
-                      strokeWidth={1.85}
+                      color="#ffffff"
+                      strokeWidth={on ? 2.35 : 2}
                     />
                   </div>
                 </foreignObject>
-                <text
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="#ffffff"
-                  y={-fontSize * 0.38}
-                  style={{
-                    fontSize,
-                    fontWeight: on ? 800 : 650,
-                    fontFamily: "var(--font-heading), Arial, Helvetica, sans-serif",
-                    paintOrder: "stroke",
-                    stroke: "rgba(6,18,36,0.45)",
-                    strokeWidth: 1.1,
-                  }}
-                >
-                  {facet.lines[0]}
-                </text>
-                <text
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="#ffffff"
-                  y={fontSize * 0.82}
-                  style={{
-                    fontSize,
-                    fontWeight: on ? 800 : 650,
-                    fontFamily: "var(--font-heading), Arial, Helvetica, sans-serif",
-                    paintOrder: "stroke",
-                    stroke: "rgba(6,18,36,0.45)",
-                    strokeWidth: 1.1,
-                  }}
-                >
-                  {facet.lines[1]}
-                </text>
+                {facet.lines.map((line, lineIndex) => (
+                  <text
+                    key={line}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#ffffff"
+                    y={lineIndex === 0 ? -fontSize * 0.38 : fontSize * 0.82}
+                    style={{
+                      fontSize,
+                      fontWeight: on ? 800 : 650,
+                      fontFamily: "var(--font-heading), Arial, Helvetica, sans-serif",
+                      paintOrder: "stroke fill",
+                      stroke: on ? "rgba(4,14,30,0.78)" : "rgba(4,14,30,0.65)",
+                      strokeWidth: desktop ? (on ? 3.6 : 2.8) : (on ? 2.8 : 2.2),
+                    }}
+                  >
+                    {line}
+                  </text>
+                ))}
               </g>
             </g>
           );
@@ -510,7 +635,7 @@ function BrandHex({
           alt="Chemdist"
           width={654}
           height={540}
-          className="relative h-auto w-full drop-shadow-[0_6px_18px_rgba(8,24,48,0.35)]"
+          className="relative h-auto w-full brightness-0 invert drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
           priority
         />
       </Link>

@@ -96,17 +96,18 @@ visionMission: {
       id: "vision",
       title: "VISION",
       description:
-        "To be a globally respected high performance organisation offering sustainable solutions in energy and the environment.",
-      highlight: "high performance",
+        "To be a globally trusted EPC and technology partner delivering integrated process solutions for the oil and gas, chemical, pharmaceutical, emerging green energy, and other significant process industries.",
+      highlight: "globally trusted",
       background: "/images/about-us/vision-mission/vision.png",
     },
     {
       id: "mission",
       title: "MISSION",
       description:
-        "To execute technology-based EPC projects in the energy sector while prioritising safety, quality, time and cost.",
-      highlight: "safety, quality, time and cost",
+        "To execute the technology based EPC projects in energy sector considering following parameters",
+      highlight: "technology based EPC",
       background: "/images/about-us/vision-mission/mission.png",
+      parameters: ["Safety", "Quality", "Time", "Cost"] as const,
     },
   ],
 },

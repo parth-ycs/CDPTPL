@@ -506,17 +506,25 @@ export default function FeaturedCountryProjects() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-brand-deep text-white"
+      id="our-projects"
+      aria-labelledby="featured-projects-heading"
+      className="landing-section relative overflow-hidden bg-brand-deep text-white"
       onMouseLeave={scheduleClose}
     >
-      <p className="pointer-events-none absolute right-6 top-5 z-10 text-right font-mono text-[10px] leading-4 tracking-wide text-brand-light/70 sm:right-8">
+      <p className="pointer-events-none absolute right-[clamp(1.25rem,5vw,4rem)] top-[clamp(1.25rem,3vw,2.25rem)] z-10 text-right font-mono text-[10px] leading-4 tracking-wide text-brand-light/70">
         {formatDms(latitude, "N", "S")}
         <br />
         {formatDms(longitude, "E", "W")}
       </p>
 
-      <div className="mx-auto grid min-h-[680px] w-full max-w-[1440px] items-stretch gap-6 px-6 sm:px-10 lg:grid-cols-[340px_minmax(0,1fr)_150px] lg:px-14 xl:px-16">
-        <div className="relative z-10 flex max-w-[340px] flex-col justify-center py-14">
+      <div className="landing-gutter grid min-h-[min(68vh,720px)] w-full items-stretch gap-6 lg:grid-cols-[340px_minmax(0,1fr)_150px]">
+        <div className="relative z-10 flex max-w-[340px] flex-col justify-center">
+          <p
+            id="featured-projects-heading"
+            className="mb-3 text-[10px] font-medium uppercase tracking-[0.22em] text-brand-light/70"
+          >
+            Our Projects
+          </p>
           <h2 className="font-heading text-[clamp(2.1rem,3vw,2.8rem)] font-bold leading-[0.98] tracking-tight">
             {active.title}
           </h2>
@@ -667,7 +675,7 @@ export default function FeaturedCountryProjects() {
           </svg>
         </div>
 
-        <div className="relative z-10 flex flex-col items-end justify-center py-16 text-right lg:pr-5">
+        <div className="relative z-10 flex flex-col items-end justify-center text-right lg:pr-5">
           <p className="mb-5 text-[10px] font-medium uppercase tracking-[0.22em] text-brand-light/70">
             Choose zone
           </p>

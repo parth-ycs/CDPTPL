@@ -9,6 +9,7 @@ import {
 } from "@prisma/client";
 import prisma from "@/lib/db";
 import {
+  FALLBACK_SBUS,
   sbuHref,
   type NavigationGroup,
   type SBU,
@@ -124,37 +125,43 @@ function hydrateSbu(
 /** Cached & skips heavy `sections` JSON column since this powers RootLayout navigation. */
 export const getSBUs = unstable_cache(
   async (): Promise<SBU[]> => {
-    const [sbuRows, groupRows, solutionRows] = await Promise.all([
-      prisma.sbu.findMany({
-        orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-      }),
-      prisma.sbuNavigationGroup.findMany({
-        orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
-      }),
-      prisma.solution.findMany({
-        select: {
-          id: true,
-          sbuSlug: true,
-          groupSlug: true,
-          slug: true,
-          heroName: true,
-          heroTagline: true,
-          heroDescription: true,
-          heroImage: true,
-          heroImageAlt: true,
-          displayOrder: true,
-        },
-        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-      }),
-    ]);
+    try {
+      const [sbuRows, groupRows, solutionRows] = await Promise.all([
+        prisma.sbu.findMany({
+          orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+        }),
+        prisma.sbuNavigationGroup.findMany({
+          orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
+        }),
+        prisma.solution.findMany({
+          select: {
+            id: true,
+            sbuSlug: true,
+            groupSlug: true,
+            slug: true,
+            heroName: true,
+            heroTagline: true,
+            heroDescription: true,
+            heroImage: true,
+            heroImageAlt: true,
+            displayOrder: true,
+          },
+          orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+        }),
+      ]);
 
-    return sbuRows.map((sbu) =>
-      hydrateSbu(
-        sbu,
-        groupRows.filter((g) => g.sbuSlug === sbu.slug),
-        solutionRows.filter((s) => s.sbuSlug === sbu.slug),
-      ),
-    );
+      if (sbuRows.length === 0) return FALLBACK_SBUS;
+
+      return sbuRows.map((sbu) =>
+        hydrateSbu(
+          sbu,
+          groupRows.filter((g) => g.sbuSlug === sbu.slug),
+          solutionRows.filter((s) => s.sbuSlug === sbu.slug),
+        ),
+      );
+    } catch {
+      return FALLBACK_SBUS;
+    }
   },
   ["sbus-tree"],
   { tags: ["solutions"], revalidate: 3600 },
@@ -165,6 +172,20 @@ export const getSBUListItems = unstable_cache(
     const sbuRows = await prisma.sbu.findMany({
       orderBy: [{ displayOrder: "asc" }, { slug: "asc" }],
     });
+
+    if (sbuRows.length === 0) {
+      return FALLBACK_SBUS.map((sbu) => ({
+        number: sbu.number,
+        title: sbu.name,
+        slug: sbu.slug,
+        href: sbu.href,
+        eyebrow: sbu.eyebrow,
+        description: sbu.offerings,
+        image: sbu.image,
+        imageAlt: sbu.imageAlt,
+        capabilities: sbu.capabilities,
+      }));
+    }
 
     return sbuRows.map((sbu) => ({
       number: sbu.number,

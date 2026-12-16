@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
 
 import type { SolutionRecord } from "@/data/sbus";
 import type { ServiceSection } from "@/components/solutions/types";
+import FileDropzoneField from "@/components/admin/FileDropzoneField";
 import SolutionSectionsEditor from "./SolutionSectionsEditor";
 
 type Props = {
@@ -36,70 +36,47 @@ export default function SolutionForm({
     initialData?.sbuSlug ?? sbus[0]?.slug ?? "",
   );
   const [groupSlug, setGroupSlug] = useState(initialData?.groupSlug ?? "");
-  const [slug, setSlug] = useState(initialData?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(mode === "edit");
-  const [displayOrder, setDisplayOrder] = useState(
-    initialData?.displayOrder ?? 0,
-  );
-
   const [heroName, setHeroName] = useState(initialData?.hero.name ?? "");
-  const [heroTagline, setHeroTagline] = useState(
-    initialData?.hero.tagline ?? "",
-  );
   const [heroDescription, setHeroDescription] = useState(
     initialData?.hero.description ?? "",
   );
   const [heroImage, setHeroImage] = useState(initialData?.hero.image ?? "");
-  const [heroImageAlt, setHeroImageAlt] = useState(
-    initialData?.hero.imageAlt ?? "",
-  );
 
   const [sections, setSections] = useState<ServiceSection[]>(
     initialData?.sections ?? [],
   );
 
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const availableGroups = groups.filter((g) => g.sbuSlug === sbuSlug);
-
-  async function handleHeroUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) setHeroImage(data.url);
-      else setError(data.error || "Image upload failed.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  }
+  const computedSlug =
+    mode === "create"
+      ? slugify(heroName)
+      : slugify(heroName) || initialData!.slug;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
 
+    const trimmedName = heroName.trim();
+    if (!computedSlug) {
+      setError("Please enter a valid solution name.");
+      setSubmitting(false);
+      return;
+    }
+
     const payload = {
       sbuSlug,
       groupSlug: groupSlug || null,
-      slug: slug.trim(),
-      displayOrder: Number(displayOrder) || 0,
+      slug: computedSlug,
       hero: {
-        name: heroName,
-        tagline: heroTagline,
-        description: heroDescription,
-        image: heroImage,
-        imageAlt: heroImageAlt,
+        name: trimmedName,
+        tagline: "",
+        description: heroDescription.trim(),
+        image: heroImage.trim(),
+        imageAlt: trimmedName,
       },
       sections,
     };
@@ -138,13 +115,18 @@ export default function SolutionForm({
         </div>
       )}
 
-      {/* Placement & URL */}
+      {/* Placement */}
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-stone-900">
-          Placement & URL
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-stone-900">Placement</h2>
+          {computedSlug && (
+            <span className="rounded-md bg-stone-100 px-2.5 py-1 font-mono text-xs text-stone-600">
+              /{sbuSlug}/{computedSlug}
+            </span>
+          )}
+        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-stone-700">
               Parent SBU *
@@ -182,70 +164,25 @@ export default function SolutionForm({
               ))}
             </select>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Solution slug *
-            </label>
-            <input
-              type="text"
-              value={slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setSlug(e.target.value);
-              }}
-              placeholder="cd-smart-mixer"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Display order
-            </label>
-            <input
-              type="number"
-              value={displayOrder}
-              onChange={(e) => setDisplayOrder(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </div>
         </div>
       </section>
 
-      {/* Hero */}
+      {/* Hero content (including Hero photo right after Description) */}
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
         <h2 className="text-base font-semibold text-stone-900">Hero content</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Solution name *
-            </label>
-            <input
-              type="text"
-              value={heroName}
-              onChange={(e) => {
-                setHeroName(e.target.value);
-                if (mode === "create" && !slugTouched) {
-                  setSlug(slugify(e.target.value));
-                }
-              }}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Tagline *
-            </label>
-            <input
-              type="text"
-              value={heroTagline}
-              onChange={(e) => setHeroTagline(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-stone-700">
+            Solution name *
+          </label>
+          <input
+            type="text"
+            required
+            value={heroName}
+            onChange={(e) => setHeroName(e.target.value)}
+            placeholder="e.g. CD Smart Mixer"
+            className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+          />
         </div>
 
         <div>
@@ -253,50 +190,27 @@ export default function SolutionForm({
             Description *
           </label>
           <textarea
-            rows={3}
+            rows={4}
+            required
             value={heroDescription}
             onChange={(e) => setHeroDescription(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Hero image
-            </label>
-            <div className="mt-1.5 flex gap-2">
-              <input
-                type="text"
-                value={heroImage}
-                onChange={(e) => setHeroImage(e.target.value)}
-                placeholder="/images/..."
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
-                <Upload className="h-4 w-4" />
-                {uploading ? "Uploading…" : "Upload"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleHeroUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Image alt text
-            </label>
-            <input
-              type="text"
-              value={heroImageAlt}
-              onChange={(e) => setHeroImageAlt(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-stone-700">
+            Hero photo
+          </label>
+          <FileDropzoneField
+            kind="image"
+            compact
+            value={heroImage}
+            onChange={(url) => setHeroImage(url)}
+            alt={heroName || "Solution preview"}
+            placeholder="/images/solutions/..."
+            onError={setError}
+          />
         </div>
       </section>
 

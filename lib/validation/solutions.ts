@@ -258,7 +258,7 @@ export const serviceSectionSchema = z.discriminatedUnion("type", [
 const solutionHeroSchema = z
   .object({
     name: z.string().trim().min(1, "Solution name is required"),
-    tagline: z.string().trim().min(1, "Tagline is required"),
+    tagline: z.string().trim().optional().default(""),
     description: z.string().trim().min(1, "Description is required"),
     image: optionalTrimmed,
     imageAlt: optionalTrimmed,
@@ -305,6 +305,25 @@ export const updateSolutionSchema = z
 // =============================================
 // SBU & NAVIGATION GROUP SCHEMAS
 // =============================================
+
+export const createSbuSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .min(1, "Slug is required")
+      .max(120)
+      .regex(slugRegex, "Slug must be lowercase letters, numbers, and hyphens"),
+    number: z.string().trim().min(1, "Number is required"),
+    name: z.string().trim().min(1, "SBU name is required"),
+    eyebrow: z.string().trim().min(1, "Eyebrow is required"),
+    offerings: z.string().trim().min(1, "Offerings description is required"),
+    image: z.string().trim().min(1, "Hero image is required"),
+    imageAlt: z.string().trim().min(1, "Image alt text is required"),
+    capabilities: z.array(z.string().trim().min(1)).default([]),
+    displayOrder: z.number().int().min(0).default(0),
+  })
+  .strict();
 
 export const updateSbuSchema = z
   .object({

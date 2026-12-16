@@ -29,7 +29,7 @@ export default async function EditSBUPage({ params }: Props) {
         </h1>
       </div>
 
-      <SbuForm initialData={sbu} />
+      <SbuForm mode="edit" initialData={sbu} />
     </div>
   );
 }

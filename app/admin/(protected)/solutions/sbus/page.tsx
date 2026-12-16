@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 
 import { getSBUs } from "@/lib/db/queries/solutions";
+import DeleteSbuButton from "@/components/admin/solutions/DeleteSbuButton";
 
 export const dynamic = "force-dynamic";
 
@@ -10,17 +11,27 @@ export default async function AdminSBUsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Link
+            href="/admin/solutions"
+            className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to solutions
+          </Link>
+          <h1 className="mt-2 text-2xl font-semibold text-stone-900">
+            Strategic Business Units (SBUs)
+          </h1>
+        </div>
+
         <Link
-          href="/admin/solutions"
-          className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900"
+          href="/admin/solutions/sbus/new"
+          className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to solutions
+          <Plus className="h-4 w-4" />
+          New SBU
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-stone-900">
-          Strategic Business Units (SBUs)
-        </h1>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
@@ -62,6 +73,11 @@ export default async function AdminSBUsPage() {
                     >
                       Edit
                     </Link>
+                    <DeleteSbuButton
+                      slug={sbu.slug}
+                      name={sbu.name}
+                      solutionsCount={sbu.children.length}
+                    />
                   </div>
                 </td>
               </tr>

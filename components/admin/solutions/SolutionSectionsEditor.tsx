@@ -1,15 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Plus,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 import type { ServiceSection } from "@/components/solutions/types";
+import FileDropzoneField from "@/components/admin/FileDropzoneField";
 
 const SECTION_PRESETS: {
   type: ServiceSection["type"];
@@ -156,52 +151,6 @@ const SECTION_PRESETS: {
   },
 ];
 
-function MiniUploadButton({
-  accept,
-  label = "Upload",
-  onUploaded,
-}: {
-  accept: string;
-  label?: string;
-  onUploaded: (url: string) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) onUploaded(data.url);
-      else alert(data.error || "Upload failed.");
-    } finally {
-      setBusy(false);
-      e.target.value = "";
-    }
-  }
-
-  return (
-    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100">
-      <Upload className="h-3.5 w-3.5" />
-      {busy ? "Uploading…" : label}
-      <input
-        type="file"
-        accept={accept}
-        onChange={handleFile}
-        disabled={busy}
-        className="hidden"
-      />
-    </label>
-  );
-}
-
 export default function SolutionSectionsEditor({
   sections,
   onChange,
@@ -216,7 +165,6 @@ export default function SolutionSectionsEditor({
     const preset = SECTION_PRESETS.find((p) => p.type === selectedType);
     if (!preset) return;
     const created = preset.create();
-    // Ensure unique section ID
     const existingIds = new Set(sections.map((s) => s.id));
     if (existingIds.has(created.id)) {
       created.id = `${created.id}-${sections.length + 1}`;
@@ -287,7 +235,7 @@ export default function SolutionSectionsEditor({
                 {section.type}
               </span>
               <span className="text-sm font-semibold text-stone-900">
-                {section.label || section.id}
+                {section.label}
               </span>
             </div>
 
@@ -312,9 +260,7 @@ export default function SolutionSectionsEditor({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  onChange(sections.filter((_, i) => i !== idx))
-                }
+                onClick={() => onChange(sections.filter((_, i) => i !== idx))}
                 title="Remove section"
                 className="rounded p-1.5 text-red-600 hover:bg-red-50"
               >
@@ -323,50 +269,23 @@ export default function SolutionSectionsEditor({
             </div>
           </div>
 
-          {/* Common fields: anchor id, sidebar label, heading */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-xs font-medium text-stone-600">
-                Anchor ID *
-              </label>
-              <input
-                type="text"
-                value={section.id}
-                onChange={(e) =>
-                  updateAt(idx, { ...section, id: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-stone-600">
-                Sidebar Label *
-              </label>
-              <input
-                type="text"
-                value={section.label}
-                onChange={(e) =>
-                  updateAt(idx, { ...section, label: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-stone-600">
-                Section Heading *
-              </label>
-              <input
-                type="text"
-                value={section.heading}
-                onChange={(e) =>
-                  updateAt(idx, { ...section, heading: e.target.value })
-                }
-                className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm"
-              />
-            </div>
+          {/* Section Heading */}
+          <div>
+            <label className="block text-xs font-medium text-stone-600">
+              Section Heading *
+            </label>
+            <input
+              type="text"
+              required
+              value={section.heading}
+              onChange={(e) =>
+                updateAt(idx, { ...section, heading: e.target.value })
+              }
+              className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm"
+            />
           </div>
 
-          {/* Type-specific editors */}
+          {/* Overview */}
           {section.type === "overview" && (
             <div className="space-y-3">
               <div>
@@ -563,7 +482,7 @@ export default function SolutionSectionsEditor({
 
           {/* Products */}
           {section.type === "products" && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">
                   Products ({section.items.length})
@@ -578,9 +497,8 @@ export default function SolutionSectionsEditor({
                         {
                           id: `product-${section.items.length + 1}`,
                           name: "",
-                          category: "",
                           description: "",
-                          image: { src: "/images/Hero_BG.png", alt: "" },
+                          image: { src: "", alt: "" },
                           specs: [],
                         },
                       ],
@@ -594,7 +512,7 @@ export default function SolutionSectionsEditor({
               {section.items.map((prod, pIdx) => (
                 <div
                   key={pIdx}
-                  className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"
+                  className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4"
                 >
                   <div className="flex gap-2">
                     <input
@@ -602,22 +520,19 @@ export default function SolutionSectionsEditor({
                       placeholder="Product name *"
                       value={prod.name}
                       onChange={(e) => {
+                        const nextName = e.target.value;
                         const items = [...section.items];
-                        items[pIdx] = { ...prod, name: e.target.value };
+                        items[pIdx] = {
+                          ...prod,
+                          name: nextName,
+                          image: {
+                            ...prod.image,
+                            alt: nextName || "Product image",
+                          },
+                        };
                         updateAt(idx, { ...section, items });
                       }}
                       className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Category"
-                      value={prod.category ?? ""}
-                      onChange={(e) => {
-                        const items = [...section.items];
-                        items[pIdx] = { ...prod, category: e.target.value };
-                        updateAt(idx, { ...section, items });
-                      }}
-                      className="w-56 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
                     />
                     <button
                       type="button"
@@ -632,6 +547,7 @@ export default function SolutionSectionsEditor({
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
+
                   <textarea
                     rows={2}
                     placeholder="Description *"
@@ -643,47 +559,31 @@ export default function SolutionSectionsEditor({
                     }}
                     className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
                   />
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      type="text"
-                      placeholder="Image URL *"
+
+                  <fieldset className="space-y-3 rounded-lg border border-stone-200 bg-white p-3.5">
+                    <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                      Product photo *
+                    </legend>
+                    <FileDropzoneField
+                      kind="image"
+                      compact
                       value={prod.image.src}
-                      onChange={(e) => {
+                      alt={prod.image.alt || prod.name || "Product image"}
+                      placeholder="/images/products/..."
+                      onChange={(url) => {
                         const items = [...section.items];
                         items[pIdx] = {
                           ...prod,
-                          image: { ...prod.image, src: e.target.value },
-                        };
-                        updateAt(idx, { ...section, items });
-                      }}
-                      className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
-                    />
-                    <MiniUploadButton
-                      accept="image/*"
-                      onUploaded={(url) => {
-                        const items = [...section.items];
-                        items[pIdx] = {
-                          ...prod,
-                          image: { ...prod.image, src: url },
+                          image: {
+                            src: url,
+                            alt: prod.name || "Product image",
+                          },
                         };
                         updateAt(idx, { ...section, items });
                       }}
                     />
-                    <input
-                      type="text"
-                      placeholder="Image alt *"
-                      value={prod.image.alt}
-                      onChange={(e) => {
-                        const items = [...section.items];
-                        items[pIdx] = {
-                          ...prod,
-                          image: { ...prod.image, alt: e.target.value },
-                        };
-                        updateAt(idx, { ...section, items });
-                      }}
-                      className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
-                    />
-                  </div>
+                  </fieldset>
+
                   <div>
                     <label className="block text-xs text-stone-500">
                       Specs (one per line)
@@ -933,7 +833,7 @@ export default function SolutionSectionsEditor({
 
           {/* Downloads & Resources */}
           {section.type === "downloads-resources" && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">
                   Resources ({section.items.length})
@@ -962,7 +862,7 @@ export default function SolutionSectionsEditor({
               {section.items.map((resItem, rIdx) => (
                 <div
                   key={rIdx}
-                  className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"
+                  className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4"
                 >
                   <div className="flex gap-2">
                     <input
@@ -978,14 +878,14 @@ export default function SolutionSectionsEditor({
                     />
                     <input
                       type="text"
-                      placeholder="File type (PDF)"
+                      placeholder="Type (PDF)"
                       value={resItem.fileType ?? ""}
                       onChange={(e) => {
                         const items = [...section.items];
                         items[rIdx] = { ...resItem, fileType: e.target.value };
                         updateAt(idx, { ...section, items });
                       }}
-                      className="w-28 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
+                      className="w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
                     />
                     <button
                       type="button"
@@ -1000,28 +900,38 @@ export default function SolutionSectionsEditor({
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="File URL (/api/uploads/...)"
+
+                  <input
+                    type="text"
+                    placeholder="Short description (optional)"
+                    value={resItem.description ?? ""}
+                    onChange={(e) => {
+                      const items = [...section.items];
+                      items[rIdx] = { ...resItem, description: e.target.value };
+                      updateAt(idx, { ...section, items });
+                    }}
+                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
+                  />
+
+                  <fieldset className="space-y-3 rounded-lg border border-stone-200 bg-white p-3.5">
+                    <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                      Document / Brochure *
+                    </legend>
+                    <FileDropzoneField
+                      kind="document"
+                      compact
                       value={resItem.href}
-                      onChange={(e) => {
+                      onChange={(url, meta) => {
                         const items = [...section.items];
-                        items[rIdx] = { ...resItem, href: e.target.value };
-                        updateAt(idx, { ...section, items });
-                      }}
-                      className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
-                    />
-                    <MiniUploadButton
-                      accept="application/pdf,image/*"
-                      label="Upload PDF"
-                      onUploaded={(url) => {
-                        const items = [...section.items];
-                        items[rIdx] = { ...resItem, href: url };
+                        items[rIdx] = {
+                          ...resItem,
+                          href: url,
+                          fileType: meta?.ext || resItem.fileType || "PDF",
+                        };
                         updateAt(idx, { ...section, items });
                       }}
                     />
-                  </div>
+                  </fieldset>
                 </div>
               ))}
             </div>

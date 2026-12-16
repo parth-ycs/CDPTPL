@@ -550,3 +550,48 @@ export async function deleteSolution(id: string): Promise<boolean> {
   }
   return false;
 }
+
+export async function sbuExists(slug: string): Promise<boolean> {
+  const row = await prisma.sbu.findUnique({
+    where: { slug },
+    select: { slug: true },
+  });
+  return row !== null;
+}
+
+export async function createSBU(data: {
+  slug: string;
+  number: string;
+  name: string;
+  eyebrow: string;
+  offerings: string;
+  image: string;
+  imageAlt: string;
+  capabilities?: string[];
+  displayOrder?: number;
+}): Promise<SBU | null> {
+  await prisma.sbu.create({
+    data: {
+      slug: data.slug,
+      number: data.number,
+      name: data.name,
+      eyebrow: data.eyebrow,
+      offerings: data.offerings,
+      image: data.image,
+      imageAlt: data.imageAlt,
+      capabilities: JSON.stringify(data.capabilities ?? []),
+      displayOrder: data.displayOrder ?? 0,
+    },
+  });
+  revalidateTag("solutions", "max");
+  return getSBU(data.slug);
+}
+
+export async function deleteSBU(slug: string): Promise<boolean> {
+  const result = await prisma.sbu.deleteMany({ where: { slug } });
+  if (result.count > 0) {
+    revalidateTag("solutions", "max");
+    return true;
+  }
+  return false;
+}

@@ -28,7 +28,6 @@ export default function BlogActions({
   const [likeCount, setLikeCount] = useState(likes);
   const [liveComments, setLiveComments] = useState(commentCount);
   const [pending, setPending] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   // Sync initial liked state from server (IP + HTTP-only cookie check)
   useEffect(() => {
@@ -95,10 +94,6 @@ export default function BlogActions({
     }
   };
 
-  const toggleSave = () => {
-    setSaved((value) => !value);
-  };
-
   const scrollToComments = () => {
     document
       .getElementById("comments")
@@ -154,27 +149,6 @@ export default function BlogActions({
       </div>
 
       <div className="flex items-center">
-        <button
-          type="button"
-          onClick={toggleSave}
-          aria-pressed={saved}
-          aria-label={saved ? "Remove bookmark" : "Save this article"}
-          className={`${buttonClass} ${saved ? "!text-brand-blue" : ""}`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill={saved ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-          </svg>
-        </button>
-
         <ShareMenu blogId={blogId} title={title} direction={menuDirection} />
       </div>
     </div>

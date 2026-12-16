@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackupDownloadButton from "@/components/admin/BackupDownloadButton";
 import { getBlogs } from "@/lib/db/queries/blogs";
 import { getProjectsCount } from "@/lib/db/queries/projects";
 import { getSolutionsCount } from "@/lib/db/queries/solutions";
@@ -55,8 +56,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <BackupDownloadButton />
+      </div>
+      
       <div className="flex flex-wrap gap-4">
         <Link
           href="/admin/enquiries"

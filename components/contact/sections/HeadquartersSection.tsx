@@ -4,7 +4,7 @@ import Container from "@/components/container";
 import type { ContactSettingsData } from "@/data/contact";
 
 const pillClass =
-  "inline-flex items-center gap-3 rounded-2xl border border-[#102c59]/15 bg-white px-5 py-4 text-base transition hover:border-red-600 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102c59]";
+  "inline-flex items-center gap-3 rounded-2xl border border-[#102c59]/15 bg-white px-5 py-4 text-base transition hover:border-blue-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102c59]";
 
 export default function HeadquartersSection({
   settings: hq,
@@ -50,7 +50,7 @@ export default function HeadquartersSection({
                 className={pillClass}
                 aria-label={`Toll free: ${hq.supportTollFree}`}
               >
-                <Phone className="h-5 w-5 text-red-600" aria-hidden />
+                <Phone className="h-5 w-5 text-blue-400" aria-hidden />
                 {hq.supportTollFree}
               </a>
               <a
@@ -58,7 +58,7 @@ export default function HeadquartersSection({
                 className={pillClass}
                 aria-label={`Email: ${hq.supportEmail}`}
               >
-                <Mail className="h-5 w-5 text-red-600" aria-hidden />
+                <Mail className="h-5 w-5 text-blue-400" aria-hidden />
                 {hq.supportEmail}
               </a>
             </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 
 import { requireAdminApi } from "@/lib/auth/session";
-import { getSBU, updateSBU } from "@/lib/db/queries/solutions";
+import { deleteSBU, getSBU, updateSBU } from "@/lib/db/queries/solutions";
 import { formatZodError, updateSbuSchema } from "@/lib/validation/solutions";
 
 export const runtime = "nodejs";
@@ -53,4 +53,23 @@ export async function PATCH(request: Request, { params }: Context) {
   revalidatePath(`/solutions/${slug}`);
 
   return NextResponse.json({ sbu: updated });
+}
+
+export async function DELETE(_request: Request, { params }: Context) {
+  const unauthorized = await requireAdminApi();
+  if (unauthorized) return unauthorized;
+
+  const { slug } = await params;
+  const existing = await getSBU(slug);
+  if (!existing) {
+    return NextResponse.json({ error: "SBU not found" }, { status: 404 });
+  }
+
+  await deleteSBU(slug);
+
+  revalidatePath("/", "layout");
+  revalidatePath("/solutions");
+  revalidatePath(`/solutions/${slug}`);
+
+  return NextResponse.json({ ok: true });
 }

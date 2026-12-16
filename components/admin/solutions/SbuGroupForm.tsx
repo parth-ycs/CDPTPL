@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
 
 import type { SBUGroupRecord } from "@/data/sbus";
+import FileDropzoneField from "@/components/admin/FileDropzoneField";
 
 type Props = {
   mode: "create" | "edit";
@@ -31,29 +31,8 @@ export default function SbuGroupForm({ mode, initialData, sbus }: Props) {
     initialData?.displayOrder ?? 0,
   );
 
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) setImage(data.url);
-      else setError(data.error || "Image upload failed.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -212,29 +191,20 @@ export default function SbuGroupForm({ mode, initialData, sbus }: Props) {
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-stone-700">
-          Hero image
-        </label>
-        <div className="mt-1.5 flex gap-2">
-          <input
-            type="text"
-            value={image}
-            onChange={(e) => setImage(e.target.value)}
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          />
-          <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
-            <Upload className="h-4 w-4" />
-            {uploading ? "Uploading…" : "Upload"}
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleUpload}
-              className="hidden"
-            />
-          </label>
-        </div>
-      </div>
+      <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
+        <legend className="px-1.5 text-sm font-semibold text-stone-900">
+          Hero image *
+        </legend>
+        <FileDropzoneField
+          kind="image"
+          value={image}
+          onChange={(url) => setImage(url)}
+          alt={title || "Group preview"}
+          placeholder="/images/groups/..."
+          required
+          onError={setError}
+        />
+      </fieldset>
 
       <div className="flex justify-end gap-3">
         <button

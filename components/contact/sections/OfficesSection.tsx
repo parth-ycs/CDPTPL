@@ -4,7 +4,7 @@ import { contactPageData, type ContactOffice } from "@/data/contact";
 const { offices: officeCopy } = contactPageData;
 
 const linkClass =
-  "inline-flex items-center gap-2.5 text-sm font-medium text-[#102c59] underline-offset-4 hover:text-red-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102c59]";
+  "inline-flex items-center gap-2.5 text-sm font-medium text-[#102c59] underline-offset-4 hover:text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102c59]";
 
 export default function OfficesSection({
   offices,
@@ -52,13 +52,13 @@ export default function OfficesSection({
                     href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                     className={linkClass}
                   >
-                    <Phone className="h-4 w-4 text-red-600" aria-hidden />
+                    <Phone className="h-4 w-4 text-blue-400" aria-hidden />
                     {phone}
                   </a>
                 ))}
                 {office.email && (
                   <a href={`mailto:${office.email}`} className={linkClass}>
-                    <Mail className="h-4 w-4 text-red-600" aria-hidden />
+                    <Mail className="h-4 w-4 text-blue-400" aria-hidden />
                     {office.email}
                   </a>
                 )}
@@ -69,7 +69,7 @@ export default function OfficesSection({
                     rel="noopener noreferrer"
                     className={linkClass}
                   >
-                    <MapPin className="h-4 w-4 text-red-600" aria-hidden />
+                    <MapPin className="h-4 w-4 text-blue-400" aria-hidden />
                     View on map
                   </a>
                 )}

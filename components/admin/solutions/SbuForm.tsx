@@ -2,72 +2,89 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import type { SBU } from "@/data/sbus";
+import FileDropzoneField from "@/components/admin/FileDropzoneField";
 
-export default function SbuForm({ initialData }: { initialData: SBU }) {
+type Props = {
+  mode?: "create" | "edit";
+  initialData?: SBU;
+  defaultNumber?: string;
+};
+
+function slugify(v: string) {
+  return v
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export default function SbuForm({
+  mode = "edit",
+  initialData,
+  defaultNumber = "04",
+}: Props) {
   const router = useRouter();
 
-  const [number, setNumber] = useState(initialData.number);
-  const [name, setName] = useState(initialData.name);
-  const [eyebrow, setEyebrow] = useState(initialData.eyebrow);
-  const [offerings, setOfferings] = useState(initialData.offerings);
-  const [image, setImage] = useState(initialData.image);
-  const [imageAlt, setImageAlt] = useState(initialData.imageAlt);
+  const [number, setNumber] = useState(initialData?.number ?? defaultNumber);
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [eyebrow, setEyebrow] = useState(initialData?.eyebrow ?? "");
+  const [offerings, setOfferings] = useState(initialData?.offerings ?? "");
+  const [image, setImage] = useState(initialData?.image ?? "");
   const [capabilities, setCapabilities] = useState<string[]>(
-    initialData.capabilities,
+    initialData?.capabilities ?? [],
   );
 
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) setImage(data.url);
-      else setError(data.error || "Image upload failed.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
 
+    const trimmedName = name.trim();
+    const computedSlug = slugify(trimmedName);
+
+    if (mode === "create" && !computedSlug) {
+      setError("Please enter a valid SBU name.");
+      setSubmitting(false);
+      return;
+    }
+
+    const payload = {
+      ...(mode === "create"
+        ? {
+            slug: computedSlug,
+            displayOrder: Math.max(0, (parseInt(number, 10) || 1) - 1),
+          }
+        : {}),
+      number: number.trim(),
+      name: trimmedName,
+      eyebrow: eyebrow.trim(),
+      offerings: offerings.trim(),
+      image: image.trim(),
+      imageAlt: trimmedName,
+      capabilities: capabilities.map((c) => c.trim()).filter(Boolean),
+    };
+
     try {
-      const res = await fetch(
-        `/api/admin/sbus/${encodeURIComponent(initialData.slug)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            number,
-            name,
-            eyebrow,
-            offerings,
-            image,
-            imageAlt,
-            capabilities: capabilities.map((c) => c.trim()).filter(Boolean),
-          }),
-        },
-      );
+      const url =
+        mode === "create"
+          ? "/api/admin/sbus"
+          : `/api/admin/sbus/${encodeURIComponent(initialData!.slug)}`;
+
+      const res = await fetch(url, {
+        method: mode === "create" ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Failed to update SBU.");
+        setError(data.error || "Failed to save SBU.");
         return;
       }
       router.push("/admin/solutions/sbus");
@@ -93,34 +110,40 @@ export default function SbuForm({ initialData }: { initialData: SBU }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className="block text-sm font-medium text-stone-700">
-            Number
+            Number *
           </label>
           <input
             type="text"
+            required
             value={number}
             onChange={(e) => setNumber(e.target.value)}
+            placeholder="04"
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
           <label className="block text-sm font-medium text-stone-700">
-            Name
+            Name *
           </label>
           <input
             type="text"
+            required
             value={name}
             onChange={(e) => setName(e.target.value)}
+            placeholder="Process Systems"
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
           <label className="block text-sm font-medium text-stone-700">
-            Eyebrow
+            Eyebrow *
           </label>
           <input
             type="text"
+            required
             value={eyebrow}
             onChange={(e) => setEyebrow(e.target.value)}
+            placeholder="SBU 04 · Process Systems"
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
@@ -128,52 +151,31 @@ export default function SbuForm({ initialData }: { initialData: SBU }) {
 
       <div>
         <label className="block text-sm font-medium text-stone-700">
-          Offerings / description
+          Offerings / description *
         </label>
         <textarea
           rows={3}
+          required
           value={offerings}
           onChange={(e) => setOfferings(e.target.value)}
           className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-stone-700">
-            Hero image
-          </label>
-          <div className="mt-1.5 flex gap-2">
-            <input
-              type="text"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-            <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
-              <Upload className="h-4 w-4" />
-              {uploading ? "Uploading…" : "Upload"}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleUpload}
-                className="hidden"
-              />
-            </label>
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-stone-700">
-            Image alt text
-          </label>
-          <input
-            type="text"
-            value={imageAlt}
-            onChange={(e) => setImageAlt(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          />
-        </div>
-      </div>
+      <fieldset className="space-y-3 rounded-xl border border-stone-200 p-4">
+        <legend className="px-1.5 text-sm font-semibold text-stone-900">
+          Hero image *
+        </legend>
+        <FileDropzoneField
+          kind="image"
+          value={image}
+          onChange={(url) => setImage(url)}
+          alt={name || "SBU preview"}
+          placeholder="/images/sbus/..."
+          required
+          onError={setError}
+        />
+      </fieldset>
 
       <div>
         <div className="flex items-center justify-between">
@@ -228,7 +230,11 @@ export default function SbuForm({ initialData }: { initialData: SBU }) {
           disabled={submitting}
           className="rounded-lg bg-stone-900 px-5 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-50"
         >
-          {submitting ? "Saving…" : "Save SBU"}
+          {submitting
+            ? "Saving…"
+            : mode === "create"
+              ? "Create SBU"
+              : "Save SBU"}
         </button>
       </div>
     </form>

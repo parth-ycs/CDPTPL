@@ -83,6 +83,11 @@
   }
 }
 
+::selection {
+  background-color: #12539b; /* Highlight background */
+  color: #ffffff;            /* Highlighted text color */
+}
+
 /* Scrollbar width */
 ::-webkit-scrollbar {
   width: 8px;

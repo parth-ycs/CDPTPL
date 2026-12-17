@@ -9,17 +9,26 @@ export default function FAQsSection({ data }: { data: FAQsSectionData }) {
   const headingId = `${data.id}-heading`;
 
   return (
-    <section id={data.id} aria-labelledby={headingId} className="scroll-mt-28 py-6 md:py-8">
+    <section
+      id={data.id}
+      aria-labelledby={headingId}
+      className="scroll-mt-[88px] py-6 md:py-8"
+    >
       <div className="mx-auto max-w-4xl px-5 md:px-8">
         <div className="max-w-3xl">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-blue">
+          <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.18em] text-brand-blue">
             <span className="h-px w-8 bg-brand-blue" aria-hidden="true" />
             {data.label ?? "FAQs"}
           </p>
-          <h2 id={headingId} className="mt-3 text-3xl font-semibold tracking-tight text-brand-deep md:text-4xl">
+          <h2
+            id={headingId}
+            className="mt-3 font-heading text-h2 font-semibold tracking-tight text-brand-deep"
+          >
             {data.heading}
           </h2>
-          {data.intro && <p className="mt-4 text-base leading-7 text-slate-600">{data.intro}</p>}
+          {data.intro && (
+            <p className="mt-4 text-lead text-muted">{data.intro}</p>
+          )}
         </div>
 
         <div className="mt-10 space-y-3">
@@ -34,7 +43,7 @@ export default function FAQsSection({ data }: { data: FAQsSectionData }) {
                 className={`relative overflow-hidden rounded-2xl border bg-white transition-all duration-300 motion-reduce:transition-none ${
                   isOpen
                     ? "border-brand-blue/30 shadow-md"
-                    : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                    : "border-line hover:border-brand-blue/20 hover:shadow-sm"
                 }`}
               >
                 {/* Left accent bar grows from top when open */}
@@ -66,13 +75,17 @@ export default function FAQsSection({ data }: { data: FAQsSectionData }) {
                     <span
                       aria-hidden="true"
                       className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 motion-reduce:transition-none ${
-                        isOpen ? "bg-brand-blue text-white" : "bg-slate-100 text-brand-blue"
+                        isOpen
+                          ? "bg-brand-blue text-white"
+                          : "bg-pale text-brand-blue"
                       }`}
                     >
                       <span className="absolute h-0.5 w-3.5 rounded bg-current" />
                       <span
                         className={`absolute h-3.5 w-0.5 rounded bg-current transition-transform duration-300 motion-reduce:transition-none ${
-                          isOpen ? "rotate-90 scale-y-0" : "rotate-0 scale-y-100"
+                          isOpen
+                            ? "rotate-90 scale-y-0"
+                            : "rotate-0 scale-y-100"
                         }`}
                       />
                     </span>
@@ -85,12 +98,14 @@ export default function FAQsSection({ data }: { data: FAQsSectionData }) {
                   role="region"
                   aria-labelledby={buttonId}
                   className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${
-                    isOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
+                    isOpen
+                      ? "visible grid-rows-[1fr] opacity-100"
+                      : "invisible grid-rows-[0fr] opacity-0"
                   }`}
                 >
                   <div className="overflow-hidden">
                     <div
-                      className={`px-6 pb-6 pr-12 text-sm leading-7 text-slate-600 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                      className={`px-6 pb-6 pr-12 text-small leading-7 text-muted transition-transform duration-300 ease-out motion-reduce:transition-none ${
                         isOpen ? "translate-y-0" : "-translate-y-2"
                       }`}
                     >

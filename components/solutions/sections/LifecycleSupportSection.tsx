@@ -1,23 +1,70 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
 import type { LifecycleSupportSectionData } from "@/components/solutions/types";
 
-export default function LifecycleSupportSection({ data }: { data: LifecycleSupportSectionData }) {
+const EASE_OUT_POW: [number, number, number, number] = [0.25, 1, 0.5, 1];
+
+export default function LifecycleSupportSection({
+  data,
+}: {
+  data: LifecycleSupportSectionData;
+}) {
+  const reduce = useReducedMotion() ?? false;
+  const headingId = `${data.id}-heading`;
+
+  const fadeUp = (delay = 0) => ({
+    initial: reduce ? false : { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: 0.8, ease: EASE_OUT_POW, delay },
+  });
+
   return (
-    <section id={data.id} className="scroll-mt-28 py-6 md:py-8">
+    <section
+      id={data.id}
+      aria-labelledby={headingId}
+      className="scroll-mt-[88px] py-6 md:py-8"
+    >
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-red">{data.label ?? "Lifecycle support"}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-brand-deep md:text-4xl">{data.heading}</h2>
-          {data.intro && <p className="mt-4 text-base leading-7 text-slate-600">{data.intro}</p>}
-        </div>
-        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Header */}
+        <motion.div className="max-w-3xl" {...fadeUp()}>
+          
+          <h2
+            id={headingId}
+            className="font-heading text-h2 font-semibold tracking-tight text-brand-deep"
+          >
+            {data.heading}
+          </h2>
+          {data.intro && (
+            <p className="mt-4 text-lead text-muted">{data.intro}</p>
+          )}
+        </motion.div>
+
+        {/* Support Cards */}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((item, index) => (
-            <article key={`${item.title}-${index}`} className="rounded-2xl border border-slate-200 p-6 transition-colors hover:border-slate-300">
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand-red">{String(index + 1).padStart(2, "0")}</p>
-              <h3 className="mt-3 text-lg font-semibold text-brand-deep">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
-            </article>
+            <motion.article
+              key={`${item.title}-${index}`}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-6 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-1 hover:border-brand-red/30 hover:bg-pale/40 hover:shadow-md"
+              {...fadeUp((index % 3) * 0.08)}
+            >
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-pale text-caption font-semibold tabular-nums text-brand-red transition-colors duration-300 group-hover:bg-brand-red group-hover:text-white">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <h3 className="mt-4 font-heading text-h3 font-semibold text-brand-deep transition-colors duration-300 group-hover:text-brand-medium">
+                {item.title}
+              </h3>
+
+              <p className="mt-2 text-small leading-6 text-muted">
+                {item.description}
+              </p>
+
+            </motion.article>
           ))}
         </div>
+
       </div>
     </section>
   );

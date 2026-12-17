@@ -15,59 +15,47 @@ export default function ServicesSection({
   const reduce = useReducedMotion() ?? false;
 
   const fadeUp = (delay = 0) => ({
-    initial: reduce ? false : { opacity: 0, y: 24 },
+    initial: reduce ? false : { opacity: 0, y: 20 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.2 },
-    transition: { duration: 0.9, ease: EASE_OUT_POW, delay },
+    transition: { duration: 0.8, ease: EASE_OUT_POW, delay },
   });
 
   return (
     <div className="bg-white text-[#102C59]">
       {/* HEADER */}
       <motion.div {...fadeUp()}>
-        <div className="flex items-center gap-4">
-          <span className="h-[2px] w-10 bg-red-600" />
-        </div>
-
-        <h2 className="mt-5 max-w-[720px] font-heading text-[clamp(1.75rem,3.5vw,3rem)] font-semibold leading-[1.1] tracking-tight">
+        <h2 className="mt-5 font-heading text-h2 font-semibold">
           {data.heading}
         </h2>
 
         {data.intro && (
-          <p className="mt-5 max-w-[560px] text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
             {data.intro}
           </p>
         )}
       </motion.div>
 
-      {/* SERVICES */}
-      <div className="mt-4 grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:gap-x-16">
+      {/* SERVICES: Full-width editorial rows */}
+      <div className="mt-10 border-t border-slate-200">
         {data.items.map((item, index) => (
           <motion.article
             key={item.title}
-            className="group py-4 lg:py-5"
-            {...fadeUp((index % 2) * 0.08)}
+            className="group relative grid grid-cols-1 gap-3 border-b border-slate-200 py-6 transition-colors duration-300 hover:bg-slate-50/70 md:grid-cols-12 md:items-baseline md:gap-8 md:px-3"
+            {...fadeUp(index * 0.05)}
           >
-            {/* Divider: grey base, red accent grows on hover */}
-            <div className="relative h-px w-full bg-slate-200">
-              <span className="absolute left-0 top-0 h-px w-[15%] bg-red-600 transition-[width] duration-[900ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:w-[40%]" />
-            </div>
+            {/* Hover left accent bar */}
+            <span className="text-xs font-semibold tabular-nums text-red-600 md:col-span-1">
+              {pad(index + 1)}
+            </span>
 
-            <div className="mt-6 flex items-start gap-5">
-              <span className="mt-1.5 text-xs font-medium tabular-nums text-red-600">
-                {pad(index + 1)}
-              </span>
+            <h3 className="font-heading text-h3 font-semibold leading-snug tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:translate-x-1 md:col-span-4">
+              {item.title}
+            </h3>
 
-              <div>
-                <h3 className="font-heading text-xl font-semibold leading-snug tracking-tight transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:translate-x-1 sm:text-2xl">
-                  {item.title}
-                </h3>
-
-                <p className="mt-3 max-w-[480px] text-sm leading-7 text-slate-600 sm:text-base">
-                  {item.description}
-                </p>
-              </div>
-            </div>
+            <p className="text-small leading-7 text-slate-600 md:col-span-7">
+              {item.description}
+            </p>
           </motion.article>
         ))}
       </div>

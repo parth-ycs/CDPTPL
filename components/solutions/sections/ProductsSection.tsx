@@ -75,12 +75,12 @@ export default function ProductsSection({
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.9, ease: EASE_OUT_POW }}
       >
-        <h2 className="font-heading text-[clamp(1.5rem,3vw,2.5rem)] font-bold leading-tight text-ink">
+        <h2 className="font-heading font-semibold leading-tight text-h2">
           {data.heading}
         </h2>
 
         {data.intro && (
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted sm:text-base sm:leading-7">
+          <p className="mt-3 text-base leading-6 text-slate-600">
             {data.intro}
           </p>
         )}
@@ -151,26 +151,25 @@ export default function ProductsSection({
                   {...fade(0)}
                   className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-red"
                 >
-                  {active.category}
                 </motion.p>
               )}
 
               <motion.h3
                 {...fade(0.05)}
-                className="font-heading text-2xl font-bold leading-tight text-brand-blue sm:text-3xl"
+                className="font-heading text-h3 font-bold leading-tight text-brand-blue"
               >
                 {active.name}
               </motion.h3>
 
               <motion.p
                 {...fade(0.1)}
-                className="mt-3 max-w-2xl text-sm leading-6 text-muted sm:text-base sm:leading-7"
+                className="mt-3 text-base leading-6 text-slate-600 sm:leading-7"
               >
                 {active.description}
               </motion.p>
 
               {active.specs && active.specs.length > 0 && (
-                <ul className="mt-4 space-y-2 text-sm text-ink sm:text-base">
+                <ul className="mt-4 space-y-2 text-base text-slate-600">
                   {active.specs.map((spec, i) => (
                     <motion.li
                       key={spec}
@@ -179,7 +178,7 @@ export default function ProductsSection({
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-[9px] size-1.5 shrink-0 rounded-full bg-brand-red"
+                        className="mt-[9px] size-1.5 shrink-0 rounded-full bg-brand-blue"
                       />
                       <span>{spec}</span>
                     </motion.li>
@@ -250,7 +249,7 @@ export default function ProductsSection({
 
                   <div className="relative min-w-0 flex-1">
                     <p
-                      className={`font-heading text-sm font-medium leading-5 transition-colors duration-500 ${
+                      className={`font-heading text-small font-medium leading-5 transition-colors duration-500 ${
                         selected
                           ? "text-brand-blue"
                           : "text-ink group-hover:text-brand-blue"

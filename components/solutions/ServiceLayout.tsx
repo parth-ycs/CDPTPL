@@ -105,6 +105,7 @@ export default function ServiceLayout({
           <div className="min-w-0 lg:col-span-3">
             <ServiceSectionRenderer sections={visible} />
           </div>
+          
         </div>
       )}
     </Container>

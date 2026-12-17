@@ -412,7 +412,7 @@ export default function SolutionSectionsEditor({
               {section.items.map((item, iIdx) => (
                 <div
                   key={iIdx}
-                  className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"
+                  className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3.5"
                 >
                   <div className="flex gap-2">
                     <input
@@ -421,7 +421,9 @@ export default function SolutionSectionsEditor({
                       value={item.title}
                       onChange={(e) => {
                         const items = section.items.map((entry, i) =>
-                          i === iIdx ? { ...entry, title: e.target.value } : entry,
+                          i === iIdx
+                            ? { ...entry, title: e.target.value }
+                            : entry,
                         );
                         updateAt(idx, { ...section, items } as ServiceSection);
                       }}
@@ -475,6 +477,67 @@ export default function SolutionSectionsEditor({
                     }}
                     className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
                   />
+
+                  {section.type === "capabilities" && (
+                    <fieldset className="space-y-3 rounded-lg border border-stone-200 bg-white p-3.5">
+                      <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                        Capability image (optional)
+                      </legend>
+                      <FileDropzoneField
+                        kind="image"
+                        compact
+                        value={"image" in item && typeof item.image === "string" ? item.image : ""}
+                        alt={item.title || "Capability image"}
+                        placeholder="/images/capabilities/..."
+                        onChange={(url) => {
+                          const items = section.items.map((entry, i) =>
+                            i === iIdx
+                              ? { ...entry, image: url || undefined }
+                              : entry,
+                          );
+                          updateAt(idx, { ...section, items });
+                        }}
+                      />
+                    </fieldset>
+                  )}
+
+                  {section.type === "standards-certifications" && (
+                    <fieldset className="space-y-3 rounded-lg border border-stone-200 bg-white p-3.5">
+                      <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                        Badge / logo image (optional)
+                      </legend>
+                      <FileDropzoneField
+                        kind="image"
+                        compact
+                        value={
+                          "image" in item && item.image
+                            ? typeof item.image === "string"
+                              ? item.image
+                              : item.image.src
+                            : ""
+                        }
+                        alt={item.title || "Certification badge"}
+                        placeholder="/images/certifications/..."
+                        onChange={(url) => {
+                          const items = section.items.map((entry, i) =>
+                            i === iIdx
+                              ? {
+                                  ...entry,
+                                  image: url
+                                    ? {
+                                        src: url,
+                                        alt:
+                                          entry.title || "Certification badge",
+                                      }
+                                    : undefined,
+                                }
+                              : entry,
+                          );
+                          updateAt(idx, { ...section, items });
+                        }}
+                      />
+                    </fieldset>
+                  )}
                 </div>
               ))}
             </div>
@@ -612,7 +675,7 @@ export default function SolutionSectionsEditor({
 
           {/* Technical Specifications */}
           {section.type === "technical-specifications" && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">
                   Specifications ({section.items.length})
@@ -668,12 +731,58 @@ export default function SolutionSectionsEditor({
                   </button>
                 </div>
               ))}
+
+              <fieldset className="mt-4 space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
+                <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                  Side diagram / photo (optional)
+                </legend>
+                <FileDropzoneField
+                  kind="image"
+                  compact
+                  value={section.image?.src ?? ""}
+                  alt={
+                    section.image?.alt ||
+                    section.heading ||
+                    "Technical specifications diagram"
+                  }
+                  placeholder="/images/specs/..."
+                  onChange={(url) =>
+                    updateAt(idx, {
+                      ...section,
+                      image: url
+                        ? {
+                            src: url,
+                            alt:
+                              section.image?.alt ||
+                              section.heading ||
+                              "Technical specifications",
+                            caption: section.image?.caption ?? "",
+                          }
+                        : undefined,
+                    })
+                  }
+                />
+                {section.image?.src && (
+                  <input
+                    type="text"
+                    placeholder="Image caption (optional)"
+                    value={section.image.caption ?? ""}
+                    onChange={(e) =>
+                      updateAt(idx, {
+                        ...section,
+                        image: { ...section.image!, caption: e.target.value },
+                      })
+                    }
+                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
+                  />
+                )}
+              </fieldset>
             </div>
           )}
 
           {/* Process Flow */}
           {section.type === "process-flow" && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">
                   Steps ({section.steps.length})
@@ -697,7 +806,7 @@ export default function SolutionSectionsEditor({
               {section.steps.map((step, stIdx) => (
                 <div
                   key={stIdx}
-                  className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"
+                  className="space-y-3 rounded-lg border border-stone-200 bg-stone-50 p-3.5"
                 >
                   <div className="flex gap-2">
                     <input
@@ -746,6 +855,32 @@ export default function SolutionSectionsEditor({
                     }}
                     className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
                   />
+
+                  <fieldset className="space-y-3 rounded-lg border border-stone-200 bg-white p-3.5">
+                    <legend className="px-1.5 text-xs font-semibold text-stone-800">
+                      Step image (optional)
+                    </legend>
+                    <FileDropzoneField
+                      kind="image"
+                      compact
+                      value={step.image?.src ?? ""}
+                      alt={step.title || `Step ${stIdx + 1}`}
+                      placeholder="/images/process/..."
+                      onChange={(url) => {
+                        const steps = [...section.steps];
+                        steps[stIdx] = {
+                          ...step,
+                          image: url
+                            ? {
+                                src: url,
+                                alt: step.title || `Step ${stIdx + 1}`,
+                              }
+                            : undefined,
+                        };
+                        updateAt(idx, { ...section, steps });
+                      }}
+                    />
+                  </fieldset>
                 </div>
               ))}
             </div>

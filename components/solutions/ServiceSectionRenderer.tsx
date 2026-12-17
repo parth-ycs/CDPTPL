@@ -18,12 +18,12 @@ export default function ServiceSectionRenderer({
   sections: ServiceSection[];
 }) {
   return (
-    <div className="space-y-16">
+    <div className="divide-y divide-slate-200">
       {sections.map((section) => (
         <section
           key={section.id}
           id={section.id}
-          className="scroll-mt-28"
+          className="scroll-mt-28 py-12 first:pt-0 last:pb-0"
         >
           {(() => {
             switch (section.type) {

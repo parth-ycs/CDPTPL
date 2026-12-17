@@ -15,18 +15,11 @@ export default function OverviewSection({
       "
     >
       {/* Content */}
-      <div className="max-w-2xl">
-        <h2 className="font-heading font-bold tracking-normal text-[clamp(1.5rem,3vw,2.5rem)] leading-tight sm:text-[clamp(2rem,3vw,3.5rem)] lg:text-[clamp(2.5rem,3vw,4rem)]">
+      <div className="flex flex-col gap-2">
+        <h2 className="font-heading font-bold text-h2">
           {data.heading}
         </h2>
-
-        <p
-          className="
-            mt-4 max-w-xl
-            text-sm leading-6 text-white/80
-            sm:text-base sm:leading-7
-          "
-        >
+        <p className="mt-4 text-base text-white/80 ">
           {data.description}
         </p>
       </div>

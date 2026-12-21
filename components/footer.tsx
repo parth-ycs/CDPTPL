@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import Container from "./container";
 import FooterGlobe from "./footer-globe";
+import { CookieSettingsButton } from "@/components/cookie-consent";
 import { FALLBACK_SBUS } from "@/data/sbus";
 
 const QUICK_LINKS = [
@@ -187,7 +188,8 @@ export default function Footer() {
         <div className="relative z-10 border-t border-white/10 bg-[#041326]/35 py-2.5 backdrop-blur-[2px]">
           <Container className="!py-0 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] text-white/90 sm:flex-row sm:justify-between sm:text-left">
             <p>© {new Date().getFullYear()}. Chemdist Group. All Rights Reserved.</p>
-            <div className="flex gap-5 text-white/85">
+            <div className="flex flex-wrap items-center justify-center gap-5 text-white/85 sm:justify-end">
+              <CookieSettingsButton className="transition-colors hover:text-white" />
               <Link href="/privacy-policy" className="transition-colors hover:text-white">
                 Privacy Policy
               </Link>

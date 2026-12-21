@@ -1,9 +1,12 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { inter, baiJamjuree, noaVoren } from "./fonts";
 import SmoothScroll from "@/components/smooth-scroll";
 import { NavigationProvider } from "@/components/navigation-provider";
+import {
+  ConsentedAnalytics,
+  CookieConsentProvider,
+} from "@/components/cookie-consent";
 import { buildNavigationItems } from "@/data/navigation";
 import { getSBUs } from "@/lib/db/queries/solutions";
 
@@ -53,8 +56,10 @@ export default async function RootLayout({
     >
       <body className="antialiased">
         <NavigationProvider items={navigationItems}>
-          <SmoothScroll>{children}</SmoothScroll>
-          {process.env.NODE_ENV === "production" && <Analytics />}
+          <CookieConsentProvider>
+            <SmoothScroll>{children}</SmoothScroll>
+            <ConsentedAnalytics />
+          </CookieConsentProvider>
         </NavigationProvider>
       </body>
     </html>

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { INNOVATION_SHOWCASE_CATEGORY } from "@/data/projects/projects";
 import type { ProjectRecord } from "@/lib/db/queries/projects";
 import type { GlobalCountryRecord } from "@/lib/db/queries/global-presence";
+import FileDropzoneField from "@/components/admin/FileDropzoneField";
 
 type Props = {
   mode: "create" | "edit";
@@ -19,82 +20,9 @@ function slugify(value: string): string {
   return value
     .toLowerCase()
     .trim()
+    .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function ImageField({
-  label,
-  value,
-  onChange,
-  required,
-}: {
-  label: string;
-  value: string;
-  onChange: (url: string) => void;
-  required?: boolean;
-}) {
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    setUploadError(null);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) {
-        setUploadError(data.error || "Image upload failed.");
-        return;
-      }
-      onChange(data.url);
-    } catch {
-      setUploadError("Network error while uploading image.");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  }
-
-  return (
-    <div>
-      <label className="block text-sm font-medium text-stone-700">
-        {label} {required && <span className="text-red-600">*</span>}
-      </label>
-      <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="/images/projects/... or /api/uploads/..."
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-        />
-        <label className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
-          <Upload className="h-4 w-4" />
-          {uploading ? "Uploading…" : "Upload"}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            disabled={uploading}
-            className="hidden"
-          />
-        </label>
-      </div>
-      {uploadError && (
-        <p className="mt-1 text-xs text-red-600">{uploadError}</p>
-      )}
-    </div>
-  );
 }
 
 function PointsEditor({
@@ -163,14 +91,9 @@ export default function ProjectForm({
 }: Props) {
   const router = useRouter();
 
-  const [id, setId] = useState(initialData?.id ?? "");
-  const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [category, setCategory] = useState(initialData?.category ?? "");
 
   // Hero
-  const [heroEyebrow, setHeroEyebrow] = useState(
-    initialData?.hero.eyebrow ?? "",
-  );
   const [heroHeading, setHeroHeading] = useState(
     initialData?.hero.heading ?? "",
   );
@@ -178,9 +101,10 @@ export default function ProjectForm({
     initialData?.hero.description ?? "",
   );
   const [heroImage, setHeroImage] = useState(initialData?.hero.image ?? "");
-  const [heroImageAlt, setHeroImageAlt] = useState(
-    initialData?.hero.imageAlt ?? "",
-  );
+
+  // Auto-derived slug
+  const computedSlug =
+    mode === "edit" ? initialData!.id : slugify(heroHeading);
 
   // Details
   const [location, setLocation] = useState(
@@ -238,9 +162,6 @@ export default function ProjectForm({
   const [overviewImage, setOverviewImage] = useState(
     initialData?.overview.image ?? "",
   );
-  const [overviewImageAlt, setOverviewImageAlt] = useState(
-    initialData?.overview.imageAlt ?? "",
-  );
 
   // Problem (optional)
   const [includeProblem, setIncludeProblem] = useState(
@@ -255,9 +176,6 @@ export default function ProjectForm({
   const [problemImage, setProblemImage] = useState(
     initialData?.problem?.image ?? "",
   );
-  const [problemImageAlt, setProblemImageAlt] = useState(
-    initialData?.problem?.imageAlt ?? "",
-  );
 
   // Solution (required)
   const [solutionHeading, setSolutionHeading] = useState(
@@ -268,9 +186,6 @@ export default function ProjectForm({
   );
   const [solutionImage, setSolutionImage] = useState(
     initialData?.solution.image ?? "",
-  );
-  const [solutionImageAlt, setSolutionImageAlt] = useState(
-    initialData?.solution.imageAlt ?? "",
   );
   const [solutionPoints, setSolutionPoints] = useState<string[]>(
     initialData?.solution.points ?? [""],
@@ -301,20 +216,25 @@ export default function ProjectForm({
     ]),
   );
 
-  function handleHeadingChange(value: string) {
-    setHeroHeading(value);
-    if (mode === "create" && !slugTouched) {
-      setId(slugify(value));
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
 
+    if (mode === "create" && !computedSlug) {
+      setError("Please enter a valid hero heading to generate the URL slug.");
+      setSubmitting(false);
+      return;
+    }
+
+    const overviewAlt =
+      [overviewBefore, overviewHighlight, overviewAfter]
+        .filter(Boolean)
+        .join(" ")
+        .trim() || heroHeading.trim();
+
     const payload = {
-      ...(mode === "create" ? { id: id.trim() } : {}),
+      ...(mode === "create" ? { id: computedSlug } : {}),
       category: category.trim(),
       details: {
         location,
@@ -335,11 +255,11 @@ export default function ProjectForm({
         showOnGlobal,
       },
       hero: {
-        eyebrow: heroEyebrow,
-        heading: heroHeading,
-        description: heroDescription,
-        image: heroImage,
-        imageAlt: heroImageAlt,
+        eyebrow: initialData?.hero.eyebrow ?? "",
+        heading: heroHeading.trim(),
+        description: heroDescription.trim(),
+        image: heroImage.trim(),
+        imageAlt: heroHeading.trim(),
       },
       overview: {
         heading: {
@@ -348,22 +268,22 @@ export default function ProjectForm({
           after: overviewAfter,
         },
         description: overviewDescription,
-        image: overviewImage,
-        imageAlt: overviewImageAlt,
+        image: overviewImage.trim(),
+        imageAlt: overviewAlt,
       },
       problem: includeProblem
         ? {
             heading: problemHeading,
             description: problemDescription,
-            image: problemImage,
-            imageAlt: problemImageAlt,
+            image: problemImage.trim(),
+            imageAlt: problemHeading.trim() || heroHeading.trim(),
           }
         : null,
       solution: {
         heading: solutionHeading,
         description: solutionDescription,
-        image: solutionImage,
-        imageAlt: solutionImageAlt,
+        image: solutionImage.trim(),
+        imageAlt: solutionHeading.trim() || heroHeading.trim(),
         points: solutionPoints.map((p) => p.trim()).filter(Boolean),
       },
       result: includeResult
@@ -410,57 +330,41 @@ export default function ProjectForm({
         </div>
       )}
 
-      {/* Identity & Category */}
+      {/* Classification */}
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-stone-900">
-          Identity & classification
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-stone-900">
+            Classification
+          </h2>
+          {computedSlug && (
+            <span className="rounded-md bg-stone-100 px-2.5 py-1 font-mono text-xs text-stone-600">
+              /projects/{computedSlug}
+            </span>
+          )}
+        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              URL slug <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              value={id}
-              disabled={mode === "edit"}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setId(e.target.value);
-              }}
-              placeholder="addar-reaction-facility"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 disabled:bg-stone-100 disabled:text-stone-500 focus:border-stone-900 focus:outline-none"
-            />
-            <p className="mt-1 text-xs text-stone-500">
-              {mode === "create"
-                ? "Lowercase letters, numbers, and hyphens only."
-                : "Slug cannot be changed after creation."}
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Category <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              list="project-categories"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="PROCESS PLANTS & EPC"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-            <datalist id="project-categories">
-              {categorySuggestions.map((cat) => (
-                <option key={cat} value={cat} />
-              ))}
-            </datalist>
-            <p className="mt-1 text-xs text-stone-500">
-              Use &ldquo;{INNOVATION_SHOWCASE_CATEGORY}&rdquo; to feature this
-              project on the R&amp;D page.
-            </p>
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-stone-700">
+            Category <span className="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            list="project-categories"
+            required
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="PROCESS PLANTS & EPC"
+            className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+          />
+          <datalist id="project-categories">
+            {categorySuggestions.map((cat) => (
+              <option key={cat} value={cat} />
+            ))}
+          </datalist>
+          <p className="mt-1 text-xs text-stone-500">
+            Use &ldquo;{INNOVATION_SHOWCASE_CATEGORY}&rdquo; to feature this
+            project on the R&amp;D page.
+          </p>
         </div>
       </section>
 
@@ -468,32 +372,18 @@ export default function ProjectForm({
       <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
         <h2 className="text-base font-semibold text-stone-900">Hero section</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Eyebrow <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              value={heroEyebrow}
-              onChange={(e) => setHeroEyebrow(e.target.value)}
-              placeholder="Process Plants & EPC"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Heading <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              value={heroHeading}
-              onChange={(e) => handleHeadingChange(e.target.value)}
-              placeholder="Project title"
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-stone-700">
+            Heading <span className="text-red-600">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            value={heroHeading}
+            onChange={(e) => setHeroHeading(e.target.value)}
+            placeholder="Project title"
+            className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+          />
         </div>
 
         <div>
@@ -502,30 +392,27 @@ export default function ProjectForm({
           </label>
           <textarea
             rows={3}
+            required
             value={heroDescription}
             onChange={(e) => setHeroDescription(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ImageField
-            label="Hero image"
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-stone-700">
+            Hero photo <span className="text-red-600">*</span>
+          </label>
+          <FileDropzoneField
+            kind="image"
+            compact
+            required
             value={heroImage}
             onChange={setHeroImage}
-            required
+            alt={heroHeading || "Project hero image"}
+            placeholder="/images/projects/..."
+            onError={setError}
           />
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Hero image alt text <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              value={heroImageAlt}
-              onChange={(e) => setHeroImageAlt(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-          </div>
         </div>
       </section>
 
@@ -759,6 +646,7 @@ export default function ProjectForm({
             </label>
             <input
               type="text"
+              required
               value={overviewBefore}
               onChange={(e) => setOverviewBefore(e.target.value)}
               placeholder="Engineering a"
@@ -798,29 +686,26 @@ export default function ProjectForm({
           </label>
           <textarea
             rows={3}
+            required
             value={overviewDescription}
             onChange={(e) => setOverviewDescription(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ImageField
-            label="Overview image (optional, defaults to hero image)"
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-stone-700">
+            Overview image (optional, defaults to hero image)
+          </label>
+          <FileDropzoneField
+            kind="image"
+            compact
             value={overviewImage}
             onChange={setOverviewImage}
+            alt={heroHeading || "Overview image"}
+            placeholder="/images/projects/..."
+            onError={setError}
           />
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Overview image alt text
-            </label>
-            <input
-              type="text"
-              value={overviewImageAlt}
-              onChange={(e) => setOverviewImageAlt(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-          </div>
         </div>
       </section>
 
@@ -854,6 +739,7 @@ export default function ProjectForm({
               </label>
               <input
                 type="text"
+                required
                 value={problemHeading}
                 onChange={(e) => setProblemHeading(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
@@ -866,29 +752,26 @@ export default function ProjectForm({
               </label>
               <textarea
                 rows={3}
+                required
                 value={problemDescription}
                 onChange={(e) => setProblemDescription(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <ImageField
-                label="Section image (optional)"
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-stone-700">
+                Section image (optional)
+              </label>
+              <FileDropzoneField
+                kind="image"
+                compact
                 value={problemImage}
                 onChange={setProblemImage}
+                alt={problemHeading || "Challenges image"}
+                placeholder="/images/projects/..."
+                onError={setError}
               />
-              <div>
-                <label className="block text-sm font-medium text-stone-700">
-                  Image alt text
-                </label>
-                <input
-                  type="text"
-                  value={problemImageAlt}
-                  onChange={(e) => setProblemImageAlt(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-                />
-              </div>
             </div>
           </div>
         )}
@@ -906,6 +789,7 @@ export default function ProjectForm({
           </label>
           <input
             type="text"
+            required
             value={solutionHeading}
             onChange={(e) => setSolutionHeading(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
@@ -918,6 +802,7 @@ export default function ProjectForm({
           </label>
           <textarea
             rows={3}
+            required
             value={solutionDescription}
             onChange={(e) => setSolutionDescription(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
@@ -930,23 +815,19 @@ export default function ProjectForm({
           onChange={setSolutionPoints}
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ImageField
-            label="Section image (optional)"
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-stone-700">
+            Section image (optional)
+          </label>
+          <FileDropzoneField
+            kind="image"
+            compact
             value={solutionImage}
             onChange={setSolutionImage}
+            alt={solutionHeading || "Solution image"}
+            placeholder="/images/projects/..."
+            onError={setError}
           />
-          <div>
-            <label className="block text-sm font-medium text-stone-700">
-              Image alt text
-            </label>
-            <input
-              type="text"
-              value={solutionImageAlt}
-              onChange={(e) => setSolutionImageAlt(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
-            />
-          </div>
         </div>
       </section>
 
@@ -980,6 +861,7 @@ export default function ProjectForm({
               </label>
               <input
                 type="text"
+                required
                 value={resultHeading}
                 onChange={(e) => setResultHeading(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
@@ -992,6 +874,7 @@ export default function ProjectForm({
               </label>
               <textarea
                 rows={3}
+                required
                 value={resultDescription}
                 onChange={(e) => setResultDescription(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"

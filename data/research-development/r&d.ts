@@ -50,7 +50,7 @@ export const rdSectionData = {
     description:
       "Exploring process innovation, advanced engineering and sustainable technologies to address evolving industrial challenges.",
     image:
-      "/images/r&d/hero/image.png",
+      "/images/r&d/hero/research-and-development.jpg",
     imageAlt: "Industrial engineering and process development",
   },
 

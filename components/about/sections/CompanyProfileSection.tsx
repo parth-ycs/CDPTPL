@@ -53,7 +53,7 @@ export default function CompanyProfileSection() {
                 {description}
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              {/* <div className="mt-4 flex flex-wrap gap-2">
                 {chips.map((chip) => (
                   <span
                     key={chip}
@@ -62,7 +62,7 @@ export default function CompanyProfileSection() {
                     {chip}
                   </span>
                 ))}
-              </div>
+              </div> */}
             </div>
 
             {/* Action */}

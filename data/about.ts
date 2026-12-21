@@ -38,7 +38,7 @@ export const aboutPageData = {
     heading: "Engineering Progress. Enabling Possibilities.",
     description:
       "We bring together engineering expertise, technology and execution capabilities to develop integrated process solutions for industry.",
-    image: "/images/about-us/hero/image.png",
+    image: "/images/about-us/hero/image.jpg",
     imageAlt: "Industrial process equipment and plant infrastructure",
   },
   

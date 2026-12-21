@@ -37,7 +37,7 @@ const detailsSchema = z
 
 const heroSchema = z
   .object({
-    eyebrow: z.string().trim().min(1, "Hero eyebrow is required"),
+    eyebrow: z.string().trim().optional().default(""),
     heading: z.string().trim().min(1, "Hero heading is required"),
     description: z.string().trim().min(1, "Hero description is required"),
     image: z.string().trim().min(1, "Hero image is required"),

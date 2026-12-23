@@ -343,11 +343,7 @@ function ProjectModal({
               </div>
             ) : null}
           </dl>
-          <p className="mt-auto pt-3 text-[11px] leading-4">
-            {formatDms(latitude, "N", "S")}
-            <br />
-            {formatDms(longitude, "E", "W")}
-          </p>
+          
         </div>
 
         <div className="relative min-h-[260px] overflow-hidden lg:min-h-full">
@@ -470,7 +466,7 @@ export default function FeaturedCountryProjects() {
     observer.observe(section);
 
     function onScroll() {
-      const box = section.getBoundingClientRect();
+      const box = section.getBoundingClientRect()
       if (box.bottom < 90 || box.top > window.innerHeight - 90) closeModal();
     }
     window.addEventListener("scroll", onScroll, { passive: true });

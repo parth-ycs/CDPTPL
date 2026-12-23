@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Atom,
@@ -13,7 +12,7 @@ import {
   Settings2,
   type LucideIcon,
 } from "lucide-react";
-
+import { memo, useEffect, useState } from "react";
 import Container from "@/components/container";
 import type { SBUListItem } from "@/data/sbus";
 
@@ -290,7 +289,7 @@ export default function SbuUnitsSection({ sbus }: Props) {
             />
           </div>
 
-          <p className="min-h-[2.8rem] max-w-[640px] text-center text-base font-medium leading-snug tracking-wide text-white/90 sm:text-lg">
+          <p className="flex min-h-[4.25rem] max-w-[640px] items-center justify-center text-center text-base font-medium leading-snug tracking-wide text-white/90 sm:min-h-[3.5rem] sm:text-lg">
             {activeDetail}
           </p>
 
@@ -323,9 +322,16 @@ export default function SbuUnitsSection({ sbus }: Props) {
   );
 }
 
-function SbuBackdrop() {
+const SbuBackdrop = memo(function SbuBackdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      style={{
+        contain: "strict",
+        transform: "translateZ(0)",
+      }}
+    >
       <Image
         src="/images/landing-page/sbu-night-plant.jpg"
         alt=""
@@ -352,14 +358,23 @@ function SbuBackdrop() {
       <div className="sbu-grain" />
       <style>{`
         .sbu-night-plate {
-          transform: scale(1.08);
+          transform: translate3d(0, 0, 0) scale(1.08);
+          transform-origin: center center;
           animation: sbuNightDrift 22s ease-in-out infinite alternate;
           filter: saturate(1.12) contrast(1.08) brightness(0.92);
+          will-change: transform;
+          backface-visibility: hidden;
         }
+
         @keyframes sbuNightDrift {
-          from { transform: scale(1.08) translate3d(0, 0, 0); }
-          to { transform: scale(1.16) translate3d(-1.4%, -1.1%, 0); }
+          from {
+            transform: translate3d(0, 0, 0) scale(1.08);
+          }
+          to {
+            transform: translate3d(-1.4%, -1.1%, 0) scale(1.16);
+          }
         }
+
         .sbu-grain {
           position: absolute;
           inset: 0;
@@ -367,16 +382,18 @@ function SbuBackdrop() {
           mix-blend-mode: overlay;
           background-image: radial-gradient(#000 0.55px, transparent 0.55px);
           background-size: 3px 3px;
+          pointer-events: none;
         }
+
         @media (prefers-reduced-motion: reduce) {
           .sbu-night-plate {
-            animation: none !important;
+            animation: none;
           }
         }
       `}</style>
     </div>
   );
-}
+});
 
 function BrandHex({
   g,
@@ -454,13 +471,9 @@ function BrandHex({
               background: on
                 ? "rgba(90, 150, 220, 0.32)"
                 : "rgba(14, 36, 68, 0.12)",
-              backdropFilter: on
-                ? "blur(6px) saturate(1.2)"
-                : "blur(4px) saturate(1.05)",
-              WebkitBackdropFilter: on
-                ? "blur(6px) saturate(1.2)"
-                : "blur(4px) saturate(1.05)",
-              transition: "background 550ms ease, backdrop-filter 550ms ease",
+              backdropFilter: "blur(5px) saturate(1.12)",
+              WebkitBackdropFilter: "blur(5px) saturate(1.12)",
+              transition: "background 550ms ease, box-shadow 550ms ease",
               boxShadow: on
                 ? "inset 0 0 28px rgba(180, 220, 255, 0.28)"
                 : "none",
@@ -591,7 +604,7 @@ function BrandHex({
                   height={iconSize}
                   className="overflow-visible"
                 >
-                  <div xmlns="http://www.w3.org/1999/xhtml" className="flex h-full w-full items-center justify-center">
+                  <div className="flex h-full w-full items-center justify-center">
                     <Icon
                       size={iconSize}
                       color="#ffffff"

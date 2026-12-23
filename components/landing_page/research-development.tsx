@@ -47,11 +47,11 @@ export default function RDSection() {
 
           {/* LEFT: R&D CONTENT */}
           <div className="flex min-w-0 flex-col items-start">
-            <h2 id="rd-heading" className="section-heading max-w-[620px]">
+            <h2 id="rd-heading" className="text-display font-bold font-heading max-w-[620px]">
               Research and <span className="text-brand-blue">Development</span>
             </h2>
 
-            <p className="mt-7 max-w-[550px] text-[15px] leading-[1.9] text-slate-600 sm:text-base">
+            <p className="mt-7 max-w-[550px] text-base leading-[1.9] text-slate-600 ">
               {rdSectionData.description}
             </p>
 
@@ -60,7 +60,7 @@ export default function RDSection() {
               {rdSectionData.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-4 text-sm font-medium text-brand-blue sm:text-base"
+                  className="flex items-center gap-4 text-base font-medium text-brand-blue"
                 >
                   <span
                     aria-hidden="true"
@@ -210,17 +210,6 @@ export default function RDSection() {
               `}</style>
             </div>
 
-            {/* Decorative Index */}
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-                Innovation in Practice
-              </span>
-
-              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-blue">
-                Discover More
-                <ArrowDownRight size={14} />
-              </span>
-            </div>
           </div>
         </div>
       </Container>
